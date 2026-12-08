@@ -1,0 +1,17 @@
+﻿@model DashboardFilterViewModel
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="w-full pt-16 px-margin py-gutter min-h-screen bg-surface">
+    <main class="flex-1 px-4 sm:px-8 py-6 max-w-[1440px] w-full mx-auto space-y-8">
+        @await Component.InvokeAsync("_DashboardIndexHeaderComponentPartial", new { model = Model })
+        @await Component.InvokeAsync("_DashboardIndexKPICardsComponentPartial", new { filter = Model })
+        @await Component.InvokeAsync("_DashboardIndexRentalAnalyticsComponentPartial", new { filter = Model })
+        @await Component.InvokeAsync("_DashboardIndexFinancialAnalyticsComponentPartial", new { filter = Model })
+        @await Component.InvokeAsync("_DashboardIndexEquipmentandInventoryAnalyticsComponentPartial", new { filter = Model })
+        @await Component.InvokeAsync("_DashboardIndexCustomerAnalyticsComponentPartial", new { filter = Model })
+        @await Component.InvokeAsync("_DashboardIndexOperationalActivityComponentPartial")
+    </main>
+</div>
+@await Component.InvokeAsync("_DashboardIndexScriptComponentPartial")

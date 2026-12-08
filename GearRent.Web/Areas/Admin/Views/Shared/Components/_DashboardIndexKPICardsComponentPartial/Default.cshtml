@@ -1,0 +1,157 @@
+﻿@model DashboardKpiViewModel
+
+<section class="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:grid-cols-5">
+
+    <!-- Total Equipment -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 level-1 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+            <span class="font-body-sm text-body-sm font-semibold text-on-surface-variant uppercase tracking-wider">
+                Total Equipment
+            </span>
+
+            <div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+                <span class="material-symbols-outlined text-[20px]">construction</span>
+            </div>
+        </div>
+
+        <div class="my-3">
+            <p class="font-headline-md text-headline-md text-primary">
+                @Model.TotalEquipment
+            </p>
+
+            <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant mt-1">
+                Active: @Model.ActiveEquipment • Passive: @Model.PassiveEquipment
+            </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 font-label-mono-sm text-label-mono-sm text-secondary">
+            <span class="material-symbols-outlined text-[15px]">inventory_2</span>
+            <span>Current inventory</span>
+        </div>
+    </div>
+
+    <!-- Total Rental Requests -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 level-1 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+            <span class="font-body-sm text-body-sm font-semibold text-on-surface-variant uppercase tracking-wider">
+                Total Rental Requests
+            </span>
+
+            <div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+                <span class="material-symbols-outlined text-[20px]">event_note</span>
+            </div>
+        </div>
+
+        <div class="my-3">
+            <p class="font-headline-md text-headline-md text-primary">
+                @Model.TotalRentalRequests
+            </p>
+
+            <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant mt-1">
+                Selected period volume
+            </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 font-label-mono-sm text-label-mono-sm @(Model.RentalRequestsChangePercentage >= 0 ? "text-secondary" : "text-error")">
+            <span class="material-symbols-outlined text-[15px]">
+                @(Model.RentalRequestsChangePercentage >= 0 ? "trending_up" : "trending_down")
+            </span>
+
+            <span>
+                @($"{(Model.RentalRequestsChangePercentage >= 0 ? "+" : "")}{Model.RentalRequestsChangePercentage:N1}% vs previous period")
+            </span>
+        </div>
+    </div>
+
+    <!-- Total Customers -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 level-1 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+            <span class="font-body-sm text-body-sm font-semibold text-on-surface-variant uppercase tracking-wider">
+                Total Customers
+            </span>
+
+            <div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+                <span class="material-symbols-outlined text-[20px]">group</span>
+            </div>
+        </div>
+
+        <div class="my-3">
+            <p class="font-headline-md text-headline-md text-primary">
+                @Model.TotalCustomers
+            </p>
+
+            <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant mt-1">
+                Registered customers
+            </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 font-label-mono-sm text-label-mono-sm text-secondary">
+            <span class="material-symbols-outlined text-[15px]">person_add</span>
+            <span>+@Model.NewCustomers new in period</span>
+        </div>
+    </div>
+
+    <!-- Approved Rental Value -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 level-1 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+            <span class="font-body-sm text-body-sm font-semibold text-on-surface-variant uppercase tracking-wider">
+                Approved Rental Value
+            </span>
+
+            <div class="w-9 h-9 rounded-lg bg-secondary-container/40 flex items-center justify-center text-secondary shrink-0">
+                <span class="material-symbols-outlined text-[20px]">payments</span>
+            </div>
+        </div>
+
+        <div class="my-3">
+            <p class="font-headline-md text-headline-md text-primary font-label-mono">
+                @Model.ApprovedRentalValue.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-US"))
+            </p>
+
+            <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant mt-1">
+                Committed contract value
+            </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 font-label-mono-sm text-label-mono-sm @(Model.ApprovedRentalValueChangePercentage >= 0 ? "text-secondary" : "text-error")">
+            <span class="material-symbols-outlined text-[15px]">
+                @(Model.ApprovedRentalValueChangePercentage >= 0 ? "trending_up" : "trending_down")
+            </span>
+
+            <span>
+                @($"{(Model.ApprovedRentalValueChangePercentage >= 0 ? "+" : "")}{Model.ApprovedRentalValueChangePercentage:N1}% vs previous period")
+            </span>
+        </div>
+    </div>
+
+    <!-- Pending Approvals -->
+    <div class="bg-tertiary-fixed/25 border border-tertiary-fixed-dim rounded-xl p-4 level-1 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+            <span class="font-body-sm text-body-sm font-semibold text-on-tertiary-fixed-variant uppercase tracking-wider">
+                Pending Approvals
+            </span>
+
+            <div class="w-9 h-9 rounded-lg bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed-variant shrink-0">
+                <span class="material-symbols-outlined text-[20px]">pending_actions</span>
+            </div>
+        </div>
+
+        <div class="my-3">
+            <p class="font-headline-md text-headline-md text-on-tertiary-fixed">
+                @Model.PendingApprovals
+            </p>
+
+            <p class="font-label-mono-sm text-label-mono-sm text-on-tertiary-fixed-variant mt-1">
+                Waiting for approval
+            </p>
+        </div>
+
+        <a class="inline-flex items-center gap-1 font-body-sm text-body-sm font-semibold text-on-tertiary-fixed-variant hover:underline"
+           href="#pending-queue">
+
+            <span>View Requests</span>
+            <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+        </a>
+    </div>
+
+</section>

@@ -1,0 +1,44 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Access Denied";
+}
+
+<main class="w-full min-h-[calc(100vh-80px)] pt-28 pb-space-xl px-margin-mobile md:px-margin bg-surface flex items-start justify-center">
+    <section aria-labelledby="access-denied-heading"
+             class="w-full max-w-lg bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm p-8 md:p-10 text-center">
+
+        <!-- Icon -->
+        <div class="mx-auto mb-6 w-16 h-16 rounded-xl bg-error-container/60 border border-error/20 flex items-center justify-center">
+            <span class="material-symbols-outlined text-error text-3xl" style="font-variation-settings: 'FILL' 1;">shield_lock</span>
+        </div>
+
+        <!-- Status badge -->
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/60 mb-4">
+            <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+            <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">HTTP 403 // PERMISSION REQUIRED</span>
+        </div>
+
+        <h1 id="access-denied-heading" class="font-headline-lg text-headline-lg text-on-surface mb-3">
+            Access Denied
+        </h1>
+
+        <p class="font-body-lg text-body-lg text-on-surface-variant mb-8 leading-relaxed">
+            You do not have permission to view this page or resource. If you believe this is an error,
+            please contact your account administrator to request the appropriate permissions.
+        </p>
+
+        <!-- Actions -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a asp-controller="Home" asp-action="Index"
+               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-primary-container text-on-primary font-body-md text-body-md font-semibold hover:bg-primary transition-all duration-200 active:scale-95">
+                <span class="material-symbols-outlined text-lg">home</span>
+                <span>Return to Homepage</span>
+            </a>
+            <button type="button" onclick="window.history.back()"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md font-semibold hover:bg-surface-container-low transition-all duration-200 active:scale-95">
+                <span class="material-symbols-outlined text-lg">arrow_back</span>
+                <span>Go Back</span>
+            </button>
+        </div>
+    </section>
+</main>

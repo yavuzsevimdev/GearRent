@@ -1,0 +1,589 @@
+﻿@model List<AdminRentalDto>
+@using GearRent.Web.Entities
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Rental Management";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var us = CultureInfo.GetCultureInfo("en-US");
+    var inv = CultureInfo.InvariantCulture;
+    var rentals = Model ?? new List<AdminRentalDto>();
+
+    (string Label, string Badge, string Dot) StatusInfo(RentalStatus s) => s switch
+    {
+        RentalStatus.Pending => ("Pending Review", "bg-tertiary-fixed text-on-tertiary-fixed", "bg-tertiary-container animate-pulse"),
+        RentalStatus.Approved => ("Approved", "bg-secondary-container text-on-secondary-container", "bg-secondary"),
+        RentalStatus.Rejected => ("Rejected", "bg-error-container text-on-error-container", "bg-error"),
+        RentalStatus.Cancelled => ("Cancelled", "bg-surface-container-high text-on-surface-variant", "bg-outline"),
+        RentalStatus.Completed => ("Completed", "bg-primary-fixed text-on-primary-fixed", "bg-primary-container"),
+        _ => (s.ToString(), "bg-surface-container-high text-on-surface-variant", "bg-outline")
+    };
+
+    int Days(AdminRentalDto r) => Math.Max(1, (r.EndDate.Date - r.StartDate.Date).Days + 1);
+    string ShortId(string id) => string.IsNullOrEmpty(id) ? "-" : (id.Length > 6 ? id[^6..] : id).ToUpperInvariant();
+
+    var pending = rentals.Where(x => x.Status == RentalStatus.Pending).ToList();
+    var approved = rentals.Where(x => x.Status == RentalStatus.Approved).ToList();
+    var rejected = rentals.Where(x => x.Status == RentalStatus.Rejected).ToList();
+    var cancelled = rentals.Where(x => x.Status == RentalStatus.Cancelled).ToList();
+    var completed = rentals.Where(x => x.Status == RentalStatus.Completed).ToList();
+
+    var conflictCount = pending.Count(x => x.AvailableForPeriod < x.Quantity);
+    var committedAmount = approved.Sum(x => x.TotalPrice);
+}
+
+<main class="w-full pt-16 px-margin py-gutter min-h-screen bg-surface">
+    <div class="flex flex-col w-full">
+
+        <!-- Header -->
+        <div class="mb-space-lg">
+            <div class="flex items-center gap-space-xs font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider mb-space-xs">
+                <span>Admin Console</span>
+                <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+                <span class="text-primary-container font-semibold">Rental Requests</span>
+            </div>
+            <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Rental Request Management</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant mt-space-xs max-w-3xl">
+                Review customer rental requests, check stock for the requested dates, and approve or reject reservations.
+            </p>
+        </div>
+
+        <!-- Feedback -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="mb-space-md flex items-center gap-2 rounded-lg bg-secondary-container text-on-secondary-container px-4 py-3 font-body-md text-body-md">
+                <span class="material-symbols-outlined text-[20px]">check_circle</span> @TempData["Success"]
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="mb-space-md flex items-center gap-2 rounded-lg bg-error-container text-on-error-container px-4 py-3 font-body-md text-body-md">
+                <span class="material-symbols-outlined text-[20px]">error</span> @TempData["Error"]
+            </div>
+        }
+
+        <!-- Stat cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-lg">
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <span class="font-label-mono-sm text-label-mono-sm text-on-tertiary-container uppercase tracking-wider block">Requires Attention</span>
+                        <div class="flex items-baseline gap-space-xs mt-space-xs">
+                            <span class="font-headline-xl text-headline-xl text-on-surface font-semibold tracking-tight">@pending.Count</span>
+                            <span class="font-label-mono-sm text-label-mono-sm text-on-tertiary-container font-semibold uppercase">Pending</span>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed shadow-sm">
+                        <span class="material-symbols-outlined text-[22px]">pending_actions</span>
+                    </div>
+                </div>
+                <div class="mt-space-md font-body-sm text-body-sm text-on-surface-variant flex items-center gap-space-xs">
+                    <span class="w-2 h-2 rounded-full @(conflictCount > 0 ? "bg-error" : "bg-tertiary-container")"></span>
+                    @conflictCount with stock conflict
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-tertiary-container"></div>
+            </div>
+
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <span class="font-label-mono-sm text-label-mono-sm text-secondary uppercase tracking-wider block">Reserved Fleet</span>
+                        <div class="flex items-baseline gap-space-xs mt-space-xs">
+                            <span class="font-headline-xl text-headline-xl text-on-surface font-semibold tracking-tight">@approved.Count</span>
+                            <span class="font-label-mono-sm text-label-mono-sm text-secondary font-semibold uppercase">Approved</span>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-container shadow-sm">
+                        <span class="material-symbols-outlined text-[22px]">check_circle</span>
+                    </div>
+                </div>
+                <div class="mt-space-md font-body-sm text-body-sm text-on-surface-variant flex items-center justify-between">
+                    <span class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary"></span> @completed.Count completed</span>
+                    <span class="font-label-mono-sm text-label-mono-sm text-secondary font-medium">$@committedAmount.ToString("#,##0.00", us) committed</span>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-secondary"></div>
+            </div>
+
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <span class="font-label-mono-sm text-label-mono-sm text-error uppercase tracking-wider block">Declined</span>
+                        <div class="flex items-baseline gap-space-xs mt-space-xs">
+                            <span class="font-headline-xl text-headline-xl text-on-surface font-semibold tracking-tight">@rejected.Count</span>
+                            <span class="font-label-mono-sm text-label-mono-sm text-error font-semibold uppercase">Rejected</span>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-error-container flex items-center justify-center text-on-error-container shadow-sm">
+                        <span class="material-symbols-outlined text-[22px]">block</span>
+                    </div>
+                </div>
+                <div class="mt-space-md font-body-sm text-body-sm text-on-surface-variant flex items-center gap-space-xs">
+                    <span class="w-2 h-2 rounded-full bg-error"></span> Rejected by admin
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-error"></div>
+            </div>
+
+            <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider block">Customer Withdrawn</span>
+                        <div class="flex items-baseline gap-space-xs mt-space-xs">
+                            <span class="font-headline-xl text-headline-xl text-on-surface font-semibold tracking-tight">@cancelled.Count</span>
+                            <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant font-semibold uppercase">Cancelled</span>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface-variant shadow-sm">
+                        <span class="material-symbols-outlined text-[22px]">cancel</span>
+                    </div>
+                </div>
+                <div class="mt-space-md font-body-sm text-body-sm text-on-surface-variant flex items-center gap-space-xs">
+                    <span class="w-2 h-2 rounded-full bg-outline"></span> Cancelled by customer
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-outline"></div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-md">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+                <div class="relative w-full sm:w-96">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+                    <input id="table-search" type="text" placeholder="Search by customer, email, equipment or request #..."
+                           class="w-full h-10 pl-9 pr-space-md bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest shadow-sm" />
+                </div>
+                <div class="flex items-center gap-space-sm self-end xl:self-auto">
+                    <button id="export-csv-btn" type="button"
+                            class="inline-flex items-center gap-space-xs h-10 px-space-md bg-surface-container-low text-on-surface font-label-mono text-label-mono rounded-lg hover:bg-surface-container transition-colors shadow-sm">
+                        <span class="material-symbols-outlined text-[18px]">download</span><span>Export CSV</span>
+                    </button>
+                    <button id="print-roster-btn" type="button"
+                            class="inline-flex items-center gap-space-xs h-10 px-space-md bg-surface-container-low text-on-surface font-label-mono text-label-mono rounded-lg hover:bg-surface-container transition-colors shadow-sm">
+                        <span class="material-symbols-outlined text-[18px]">print</span><span>Print Roster</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-space-xs mt-space-md pt-space-sm">
+                <button type="button" data-filter="all" class="filter-tab px-3 py-1.5 rounded-full font-label-mono-sm text-label-mono-sm bg-primary text-on-primary font-medium shadow-sm transition-colors">All Requests (@rentals.Count)</button>
+                <button type="button" data-filter="Pending" class="filter-tab px-3 py-1.5 rounded-full font-label-mono-sm text-label-mono-sm bg-surface-container-high text-on-surface font-medium hover:bg-surface-container transition-colors">Pending Review (@pending.Count)</button>
+                <button type="button" data-filter="Approved" class="filter-tab px-3 py-1.5 rounded-full font-label-mono-sm text-label-mono-sm bg-surface-container-high text-on-surface font-medium hover:bg-surface-container transition-colors">Approved (@approved.Count)</button>
+                <button type="button" data-filter="Completed" class="filter-tab px-3 py-1.5 rounded-full font-label-mono-sm text-label-mono-sm bg-surface-container-high text-on-surface font-medium hover:bg-surface-container transition-colors">Completed (@completed.Count)</button>
+                <button type="button" data-filter="Rejected" class="filter-tab px-3 py-1.5 rounded-full font-label-mono-sm text-label-mono-sm bg-surface-container-high text-on-surface font-medium hover:bg-surface-container transition-colors">Rejected (@rejected.Count)</button>
+                <button type="button" data-filter="Cancelled" class="filter-tab px-3 py-1.5 rounded-full font-label-mono-sm text-label-mono-sm bg-surface-container-high text-on-surface font-medium hover:bg-surface-container transition-colors">Cancelled (@cancelled.Count)</button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="w-full min-w-0 max-w-full bg-surface-container-lowest rounded-xl shadow-sm mb-space-lg overflow-hidden">
+            @if (!rentals.Any())
+            {
+                <div class="text-center py-space-xl flex flex-col items-center">
+                    <span class="material-symbols-outlined text-[48px] text-outline">assignment</span>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface mt-2">No rental requests found</h3>
+                    <p class="font-body-md text-body-md text-on-surface-variant">Customer rental requests will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="w-full max-w-full min-w-0 overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-surface-container-low text-on-surface-variant font-label-mono-sm text-label-mono-sm uppercase tracking-wider">
+                                <th class="py-3 px-3">Request</th>
+                                <th class="py-3 px-3">Customer</th>
+                                <th class="py-3 px-3">Equipment</th>
+                                <th class="py-3 px-3">Period</th>
+                                <th class="py-3 px-3">Rate &amp; Total</th>
+                                <th class="py-3 px-3">Status</th>
+                                <th class="py-3 px-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requests-tbody" class="divide-y divide-surface-container font-body-md text-body-md text-on-surface">
+                            @foreach (var r in rentals)
+                            {
+                                var info = StatusInfo(r.Status);
+                                var days = Days(r);
+                                var isPending = r.Status == RentalStatus.Pending;
+                                var hasConflict = isPending && r.AvailableForPeriod < r.Quantity;
+                                var dimmed = r.Status == RentalStatus.Rejected || r.Status == RentalStatus.Cancelled;
+                                var periodText = $"{r.StartDate.ToString("MMM dd, yyyy", inv)} - {r.EndDate.ToString("MMM dd, yyyy", inv)}";
+                                var totalText = "$" + r.TotalPrice.ToString("#,##0.00", us);
+
+                                <tr class="request-row hover:bg-surface-container-low/60 transition-colors @(hasConflict ? "bg-tertiary-fixed/10" : "") @(dimmed ? "opacity-85" : "")"
+                                    data-status="@r.Status"
+                                    data-id="@ShortId(r.RentalId)"
+                                    data-customer="@r.CustomerName"
+                                    data-email="@r.CustomerEmail"
+                                    data-equipment="@r.EquipmentName"
+                                    data-start="@r.StartDate.ToString("yyyy-MM-dd", inv)"
+                                    data-end="@r.EndDate.ToString("yyyy-MM-dd", inv)"
+                                    data-qty="@r.Quantity"
+                                    data-total="@r.TotalPrice.ToString("0.00", inv)">
+
+                                    <!-- Request -->
+                                    <td class="py-3 px-3 whitespace-nowrap align-middle">
+                                        <div class="flex flex-col">
+                                            <span class="font-label-mono text-label-mono font-bold @(dimmed ? "text-outline" : "text-primary-container")">#@ShortId(r.RentalId)</span>
+                                            <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant mt-0.5">@r.RequestDate.ToString("MMM dd, HH:mm", inv)</span>
+                                        </div>
+                                    </td>
+
+                                    <!-- Customer -->
+                                    <td class="py-3 px-3 align-middle">
+                                        <div class="flex flex-col">
+                                            <span class="font-body-md text-body-md font-semibold text-on-surface leading-tight truncate max-w-[150px]" title="@r.CustomerName">@r.CustomerName</span>
+                                            <span class="font-label-mono-sm text-label-mono-sm text-outline mt-0.5 truncate max-w-[150px]" title="@r.CustomerEmail">@r.CustomerEmail</span>
+                                        </div>
+                                    </td>
+
+                                    <!-- Equipment -->
+                                    <td class="py-3 px-3 align-middle">
+                                        <div class="flex items-center gap-space-sm">
+                                            @if (!string.IsNullOrWhiteSpace(r.EquipmentImage))
+                                            {
+                                                <img src="@r.EquipmentImage" alt="@r.EquipmentName" loading="lazy"
+                                                     class="w-11 h-11 rounded-lg object-cover bg-surface-container flex-shrink-0 @(dimmed ? "grayscale" : "")" />
+                                            }
+                                            else
+                                            {
+                                                <div class="w-11 h-11 rounded-lg bg-surface-container flex items-center justify-center text-outline flex-shrink-0">
+                                                    <span class="material-symbols-outlined text-[20px]">image</span>
+                                                </div>
+                                            }
+                                            <div class="flex flex-col min-w-0">
+                                                <span class="font-body-md text-body-md font-semibold text-on-surface leading-snug truncate max-w-[150px]" title="@r.EquipmentName">@r.EquipmentName</span>
+                                                <span class="font-label-mono-sm text-label-mono-sm text-primary mt-0.5 font-medium whitespace-nowrap">Stock: @r.StockQuantity</span>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <!-- Period (2 lines) -->
+                                    <td class="py-3 px-3 whitespace-nowrap align-middle">
+                                        <div class="flex flex-col gap-0.5">
+                                            <span class="font-label-mono text-label-mono text-on-surface">@r.StartDate.ToString("MMM dd, yyyy", inv)</span>
+                                            <span class="font-label-mono text-label-mono text-on-surface-variant">→ @r.EndDate.ToString("MMM dd, yyyy", inv)</span>
+                                            <span class="mt-0.5 w-fit px-2 py-0.5 rounded-full bg-surface-container font-label-mono-sm text-label-mono-sm text-on-surface font-semibold">@days @(days == 1 ? "Day" : "Days")</span>
+                                        </div>
+                                    </td>
+
+                                    <!-- Total -->
+                                    <td class="py-3 px-3 whitespace-nowrap align-middle">
+                                        <div class="flex flex-col">
+                                            <span class="font-headline-sm text-[18px] leading-6 font-bold @(dimmed ? "text-outline" : "text-on-surface")">@totalText</span>
+                                            <span class="font-label-mono-sm text-label-mono-sm text-outline mt-0.5">@r.Quantity × $@r.DailyPrice.ToString("#,##0.##", us)/day</span>
+                                        </div>
+                                    </td>
+
+                                    <!-- Status + stock audit -->
+                                    <td class="py-3 px-3 align-middle">
+                                        <div class="flex flex-col gap-1 items-start">
+                                            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full @info.Badge font-label-mono-sm text-label-mono-sm font-semibold uppercase whitespace-nowrap">
+                                                <span class="w-1.5 h-1.5 rounded-full @info.Dot"></span> @info.Label
+                                            </span>
+
+                                            @if (isPending)
+                                            {
+                                                if (hasConflict)
+                                                {
+                                                    <span class="inline-flex items-center gap-1 font-label-mono-sm text-label-mono-sm text-error font-semibold whitespace-nowrap"
+                                                          title="Requested @r.Quantity, available @Math.Max(0, r.AvailableForPeriod)">
+                                                        <span class="material-symbols-outlined text-[14px]">warning</span>
+                                                        Only @Math.Max(0, r.AvailableForPeriod) of @r.StockQuantity free
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="inline-flex items-center gap-1 font-label-mono-sm text-label-mono-sm text-secondary font-semibold whitespace-nowrap"
+                                                          title="@(r.AvailableForPeriod - r.Quantity) left after approval">
+                                                        <span class="material-symbols-outlined text-[14px]">inventory_2</span>
+                                                        @r.AvailableForPeriod of @r.StockQuantity free
+                                                    </span>
+                                                }
+                                            }
+                                            else if (r.Status == RentalStatus.Approved)
+                                            {
+                                                <span class="inline-flex items-center gap-1 font-label-mono-sm text-label-mono-sm text-on-surface-variant font-semibold whitespace-nowrap">
+                                                    <span class="material-symbols-outlined text-[14px] text-secondary">lock</span> Reserved
+                                                </span>
+                                            }
+
+                                            @if (!string.IsNullOrWhiteSpace(r.AdminNote))
+                                            {
+                                                <span class="font-body-sm text-body-sm text-on-surface-variant truncate max-w-[170px]" title="@r.AdminNote">
+                                                    <span class="material-symbols-outlined text-[13px] align-middle">sticky_note_2</span> @r.AdminNote
+                                                </span>
+                                            }
+                                        </div>
+                                    </td>
+
+                                    <!-- Actions (icon buttons) -->
+                                    <td class="py-3 px-3 whitespace-nowrap align-middle text-right">
+                                        <div class="flex items-center justify-end gap-1.5">
+
+                                            <a asp-action="Details" asp-route-id="@r.RentalId"
+                                               title="View details" aria-label="View details"
+                                               class="w-9 h-9 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors flex items-center justify-center">
+                                                <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                            </a>
+
+                                            @if (isPending)
+                                            {
+                                                <button type="button"
+                                                        title="@(hasConflict ? "Not enough stock for these dates" : "Approve")" aria-label="Approve"
+                                                        data-action="approve"
+                                                        data-id="@r.RentalId" data-ref="@ShortId(r.RentalId)"
+                                                        data-customer="@r.CustomerName" data-equipment="@r.EquipmentName"
+                                                        data-dates="@periodText (@days @(days == 1 ? "Day" : "Days"))"
+                                                        data-total="@totalText"
+                                                        data-stock="@r.AvailableForPeriod of @r.StockQuantity"
+                                                        data-post="@(r.AvailableForPeriod - r.Quantity)"
+                                                        disabled="@hasConflict"
+                                                        class="open-modal-btn w-9 h-9 bg-secondary text-on-secondary rounded-lg hover:bg-on-secondary-container transition-all shadow-sm flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed">
+                                                    <span class="material-symbols-outlined text-[18px]">check</span>
+                                                </button>
+                                                <button type="button"
+                                                        title="Reject" aria-label="Reject"
+                                                        data-action="reject"
+                                                        data-id="@r.RentalId" data-ref="@ShortId(r.RentalId)"
+                                                        data-customer="@r.CustomerName" data-equipment="@r.EquipmentName"
+                                                        class="open-modal-btn w-9 h-9 bg-error-container text-on-error-container rounded-lg hover:bg-error hover:text-on-error transition-all shadow-sm flex items-center justify-center">
+                                                    <span class="material-symbols-outlined text-[18px]">close</span>
+                                                </button>
+                                            }
+                                            else if (r.Status == RentalStatus.Approved)
+                                            {
+                                                <form asp-action="Complete" method="post" class="inline-flex">
+                                                    <input type="hidden" name="id" value="@r.RentalId" />
+                                                    <button type="submit" title="Mark completed" aria-label="Mark completed"
+                                                            class="w-9 h-9 bg-primary text-on-primary rounded-lg hover:bg-primary-container transition-colors shadow-sm flex items-center justify-center">
+                                                        <span class="material-symbols-outlined text-[18px]">task_alt</span>
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            <tr id="no-match-row" class="hidden">
+                                <td colspan="7" class="py-space-xl text-center font-body-md text-body-md text-on-surface-variant">
+                                    No requests match your search or filter.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="px-space-md py-3.5 bg-surface-container-low font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                    Showing <strong id="visible-count" class="text-on-surface">@rentals.Count</strong> of <strong class="text-on-surface">@rentals.Count</strong> rental requests
+                </div>
+            }
+        </div>
+    </div>
+</main>
+
+<!-- Approve modal -->
+<div id="approve-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-surface-container-lowest rounded-xl shadow-xl w-full max-w-xl overflow-hidden">
+        <div class="px-space-lg py-space-md bg-secondary text-on-secondary flex items-center justify-between">
+            <div class="flex items-center gap-space-sm">
+                <span class="material-symbols-outlined text-[24px]">assignment_turned_in</span>
+                <div>
+                    <h3 class="font-headline-sm text-headline-sm leading-tight text-on-secondary">Approve Rental Reservation</h3>
+                    <span class="font-label-mono-sm text-label-mono-sm text-on-secondary/80">Reserve the requested units for these dates</span>
+                </div>
+            </div>
+            <button type="button" data-close-modal class="w-8 h-8 rounded-lg text-on-secondary/80 hover:text-on-secondary hover:bg-on-secondary/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <form asp-action="Approve" method="post">
+            <input type="hidden" name="id" id="approve-id" />
+            <div class="p-space-lg space-y-space-md">
+                <div class="p-space-md rounded-xl bg-surface-container-low space-y-2 font-body-md text-body-md">
+                    <div class="flex justify-between"><span class="text-on-surface-variant font-label-mono-sm text-label-mono-sm uppercase">Request</span><span id="approve-ref" class="font-label-mono text-label-mono font-bold text-primary-container"></span></div>
+                    <div class="flex justify-between"><span class="text-on-surface-variant font-label-mono-sm text-label-mono-sm uppercase">Customer</span><span id="approve-customer" class="font-semibold text-on-surface"></span></div>
+                    <div class="flex justify-between gap-4"><span class="text-on-surface-variant font-label-mono-sm text-label-mono-sm uppercase">Equipment</span><span id="approve-equipment" class="font-medium text-on-surface text-right"></span></div>
+                    <div class="flex justify-between gap-4"><span class="text-on-surface-variant font-label-mono-sm text-label-mono-sm uppercase">Period</span><span id="approve-dates" class="font-label-mono text-label-mono text-on-surface font-medium text-right"></span></div>
+                    <div class="flex justify-between pt-2"><span class="text-on-surface-variant font-label-mono-sm text-label-mono-sm uppercase font-semibold">Total</span><span id="approve-total" class="font-headline-sm text-headline-sm font-bold text-secondary"></span></div>
+                </div>
+
+                <div class="p-space-md rounded-xl bg-secondary-container/20">
+                    <div class="flex items-center gap-space-xs text-secondary font-label-mono-sm text-label-mono-sm font-semibold uppercase mb-1">
+                        <span class="material-symbols-outlined text-[18px]">verified</span> Stock Check
+                    </div>
+                    <p class="font-body-sm text-body-sm text-on-surface">
+                        Available for these dates: <strong id="approve-stock" class="text-secondary"></strong> units.
+                        After approval: <strong id="approve-post" class="text-on-surface"></strong> units left.
+                    </p>
+                </div>
+
+                <div>
+                    <label for="approve-note" class="block font-label-mono-sm text-label-mono-sm uppercase text-on-surface-variant font-medium mb-1">Note to customer (optional)</label>
+                    <textarea id="approve-note" name="adminNote" rows="3" maxlength="500"
+                              class="w-full p-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm"></textarea>
+                </div>
+            </div>
+            <div class="px-space-lg py-space-md bg-surface-container-low flex items-center justify-end gap-space-sm">
+                <button type="button" data-close-modal class="px-space-md py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-mono text-label-mono hover:bg-surface-container transition-colors shadow-sm">Cancel</button>
+                <button type="submit" class="px-space-lg py-2.5 rounded-lg bg-secondary text-on-secondary font-label-mono text-label-mono font-semibold hover:bg-on-secondary-container transition-all shadow-sm flex items-center gap-space-xs">
+                    <span class="material-symbols-outlined text-[18px]">done</span> Confirm &amp; Approve
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Reject modal -->
+<div id="reject-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-surface-container-lowest rounded-xl shadow-xl w-full max-w-lg overflow-hidden">
+        <div class="px-space-lg py-space-md bg-error text-on-error flex items-center justify-between">
+            <div class="flex items-center gap-space-sm">
+                <span class="material-symbols-outlined text-[24px]">cancel</span>
+                <div>
+                    <h3 class="font-headline-sm text-headline-sm leading-tight text-on-error">Reject Rental Request</h3>
+                    <span class="font-label-mono-sm text-label-mono-sm text-on-error/80">The note is shown to the customer</span>
+                </div>
+            </div>
+            <button type="button" data-close-modal class="w-8 h-8 rounded-lg text-on-error/80 hover:text-on-error hover:bg-on-error/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        <form asp-action="Reject" method="post">
+            <input type="hidden" name="id" id="reject-id" />
+            <div class="p-space-lg space-y-space-md">
+                <div class="p-space-sm rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface">
+                    Declining <strong id="reject-ref" class="font-label-mono text-label-mono text-error"></strong>
+                    for <span id="reject-customer" class="font-semibold"></span> (<span id="reject-equipment"></span>).
+                </div>
+                <div>
+                    <label for="reject-reason" class="block font-label-mono-sm text-label-mono-sm uppercase text-on-surface-variant font-medium mb-1">Quick reason</label>
+                    <select id="reject-reason"
+                            class="w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm">
+                        <option value="">Select a reason...</option>
+                        <option>Equipment is not available for the selected dates.</option>
+                        <option>Requested quantity exceeds our available fleet.</option>
+                        <option>The equipment is scheduled for maintenance during these dates.</option>
+                        <option>We could not verify the account details.</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="reject-note" class="block font-label-mono-sm text-label-mono-sm uppercase text-on-surface-variant font-medium mb-1">Rejection note *</label>
+                    <textarea id="reject-note" name="adminNote" rows="4" maxlength="500" required
+                              placeholder="Explain why the request was rejected or suggest alternative dates..."
+                              class="w-full p-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm"></textarea>
+                </div>
+            </div>
+            <div class="px-space-lg py-space-md bg-surface-container-low flex items-center justify-end gap-space-sm">
+                <button type="button" data-close-modal class="px-space-md py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-mono text-label-mono hover:bg-surface-container transition-colors shadow-sm">Dismiss</button>
+                <button type="submit" class="px-space-lg py-2.5 rounded-lg bg-error text-on-error font-label-mono text-label-mono font-semibold hover:bg-on-error-container transition-all shadow-sm flex items-center gap-space-xs">
+                    <span class="material-symbols-outlined text-[18px]">block</span> Confirm Rejection
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+               (function () {
+               const rows = Array.from(document.querySelectorAll('#requests-tbody .request-row'));
+               const tabs = document.querySelectorAll('.filter-tab');
+               const search = document.getElementById('table-search');
+               const noMatch = document.getElementById('no-match-row');
+                   const countEl = document.getElementById('visible-count');
+               let activeFilter = 'all';
+
+               // ---- Filter + search ----
+               function apply() {
+                       const q = (search.value || '').toLowerCase().trim();
+                   let visible = 0;
+                   rows.forEach(row => {
+                       const okTab = activeFilter === 'all' || row.dataset.status === activeFilter;
+                       const okText = !q || row.innerText.toLowerCase().includes(q);
+                           row.style.display = (okTab && okText) ? '' : 'none';
+                       if (okTab && okText) visible++;
+                   });
+                   if (noMatch) noMatch.classList.toggle('hidden', visible > 0 || rows.length === 0);
+                   if (countEl) countEl.textContent = visible;
+                   }
+
+               tabs.forEach(tab => tab.addEventListener('click', () => {
+                   tabs.forEach(t => {
+                       t.classList.remove('bg-primary', 'text-on-primary');
+                           t.classList.add('bg-surface-container-high', 'text-on-surface');
+                   });
+                   tab.classList.add('bg-primary', 'text-on-primary');
+                   tab.classList.remove('bg-surface-container-high', 'text-on-surface');
+                   activeFilter = tab.dataset.filter;
+                       apply();
+               }));
+               if (search) search.addEventListener('input', apply);
+
+               // ---- Modals ----
+                   const approveModal = document.getElementById('approve-modal');
+               const rejectModal  = document.getElementById('reject-modal');
+               const show = m => { m.classList.remove('hidden'); m.classList.add('flex'); };
+               const hide = m => { m.classList.add('hidden'); m.classList.remove('flex'); };
+               const set  = (id, v) => { document.getElementById(id).textContent = v; };
+
+               document.querySelectorAll('.open-modal-btn').forEach(btn => btn.addEventListener('click', () => {
+                   const d = btn.dataset;
+                   if (d.action === 'approve') {
+                       document.getElementById('approve-id').value = d.id;
+                           document.getElementById('approve-note').value = '';
+                       set('approve-ref', '#' + d.ref);
+                       set('approve-customer', d.customer);
+                       set('approve-equipment', d.equipment);
+                       set('approve-dates', d.dates);
+                           set('approve-total', d.total);
+                       set('approve-stock', d.stock);
+                       set('approve-post', d.post);
+                       show(approveModal);
+                   } else {
+                           document.getElementById('reject-id').value = d.id;
+                       document.getElementById('reject-note').value = '';
+                       document.getElementById('reject-reason').value = '';
+                       set('reject-ref', '#' + d.ref);
+                       set('reject-customer', d.customer);
+                           set('reject-equipment', d.equipment);
+                       show(rejectModal);
+                   }
+               }));
+
+            document.getElementById('reject-reason').addEventListener('change', function () {
+                if (this.value) document.getElementById('reject-note').value = this.value;
+            });
+
+               [approveModal, rejectModal].forEach(m => {
+                   m.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => hide(m)));
+                   m.addEventListener('click', e => { if (e.target === m) hide(m); });
+               });
+               document.addEventListener('keydown', e => {
+                   if (e.key === 'Escape') { hide(approveModal); hide(rejectModal); }
+               });
+
+               // ---- CSV export (visible rows) ----
+               document.getElementById('export-csv-btn').addEventListener('click', () => {
+                   const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+                const lines = [['Request', 'Customer', 'Email', 'Equipment', 'Start', 'End', 'Quantity', 'Total', 'Status']
+                       .map(esc).join(',')];
+                rows.filter(r => r.style.display !== 'none').forEach(r => {
+                       const d = r.dataset;
+                    lines.push([d.id, d.customer, d.email, d.equipment, d.start, d.end, d.qty, d.total, d.status]
+                           .map(esc).join(','));
+                });
+                   const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+                   const a = document.createElement('a');
+                      a.href = URL.createObjectURL(blob);
+                      a.download = 'rental-requests.csv';
+                   a.click();
+                   URL.revokeObjectURL(a.href);
+               });
+
+            document.getElementById('print-roster-btn').addEventListener('click', () => window.print());
+        })();
+    </script>
+}

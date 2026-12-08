@@ -1,0 +1,306 @@
+﻿@model List<ReviewListDto>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Review Management";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var inv = CultureInfo.InvariantCulture;
+    var reviews = Model ?? new List<ReviewListDto>();
+
+    var total = reviews.Count;
+    var approvedCount = reviews.Count(x => x.IsApproved);
+    var pendingCount = total - approvedCount;
+}
+
+<main class="w-full pt-16 px-margin py-gutter min-h-screen bg-surface">
+    <div class="flex flex-col w-full gap-space-lg">
+
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
+            <div class="space-y-1">
+                <h1 class="font-headline-md text-headline-md text-primary tracking-tight">Review Management</h1>
+                <p class="font-body-md text-body-md text-on-surface-variant">Manage customer feedback and review approval requests.</p>
+            </div>
+            <div class="inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/60 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+                <span class="font-label-mono text-label-mono text-primary">@total Total @(total == 1 ? "Review" : "Reviews")</span>
+            </div>
+        </header>
+
+        <!-- Feedback -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="flex items-center gap-2 rounded-lg bg-secondary-container text-on-secondary-container px-4 py-3 font-body-md text-body-md">
+                <span class="material-symbols-outlined text-[20px]">check_circle</span> @TempData["SuccessMessage"]
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="flex items-center gap-2 rounded-lg bg-error-container text-on-error-container px-4 py-3 font-body-md text-body-md">
+                <span class="material-symbols-outlined text-[20px]">error</span> @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <!-- Statistics -->
+        <section aria-label="Review Statistics" class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+            <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-5 shadow-sm flex items-center justify-between">
+                <div class="space-y-1">
+                    <p class="font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider">Total Reviews</p>
+                    <p class="font-headline-md text-headline-md text-primary">@total</p>
+                </div>
+                <div class="w-11 h-11 rounded-lg bg-primary-fixed/50 text-primary-container flex items-center justify-center">
+                    <span class="material-symbols-outlined">reviews</span>
+                </div>
+            </div>
+
+            <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-5 shadow-sm flex items-center justify-between">
+                <div class="space-y-1">
+                    <p class="font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider">Pending Reviews</p>
+                    <p class="font-headline-md text-headline-md text-on-tertiary-fixed-variant">@pendingCount</p>
+                </div>
+                <div class="w-11 h-11 rounded-lg bg-tertiary-fixed/60 text-on-tertiary-container flex items-center justify-center">
+                    <span class="material-symbols-outlined">pending_actions</span>
+                </div>
+            </div>
+
+            <div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-5 shadow-sm flex items-center justify-between">
+                <div class="space-y-1">
+                    <p class="font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider">Approved Reviews</p>
+                    <p class="font-headline-md text-headline-md text-secondary">@approvedCount</p>
+                </div>
+                <div class="w-11 h-11 rounded-lg bg-secondary-container/40 text-secondary flex items-center justify-center">
+                    <span class="material-symbols-outlined">verified</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Table -->
+        <section aria-label="Customer Reviews" class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl shadow-sm overflow-hidden">
+            @if (reviews.Any())
+            {
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-surface-container-low/70 border-b border-outline-variant/50">
+                                <th scope="col" class="px-6 py-3.5 font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider">Customer</th>
+                                <th scope="col" class="px-6 py-3.5 font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider">Review Title</th>
+                                <th scope="col" class="px-6 py-3.5 font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider">Rating</th>
+                                <th scope="col" class="px-6 py-3.5 font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider">Submission Date</th>
+                                <th scope="col" class="px-6 py-3.5 font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider">Status</th>
+                                <th scope="col" class="px-6 py-3.5 font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant/40">
+                            @foreach (var item in reviews)
+                            {
+                                var rating = Math.Clamp(item.Rating, 0, 5);
+                                var created = item.CreatedDate.ToLocalTime();
+
+                                <tr class="hover:bg-surface-container-low/40 transition-colors">
+                                    <td class="px-6 py-4 whitespace-nowrap font-body-md text-body-md font-semibold text-primary">@item.UserName</td>
+
+                                    <td class="px-6 py-4 font-body-md text-body-md text-on-surface max-w-xs truncate" title="@item.Subject">@item.Subject</td>
+
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div aria-label="@rating out of 5 stars" class="flex items-center gap-0.5 text-on-tertiary-container">
+                                            @for (var i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= rating)
+                                                {
+                                                    <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="material-symbols-outlined text-[18px] text-outline-variant">star</span>
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+
+                                    <td class="px-6 py-4 whitespace-nowrap font-label-mono text-label-mono text-on-surface-variant">@created.ToString("MMM dd, yyyy", inv)</td>
+
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        @if (item.IsApproved)
+                                        {
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container font-label-mono-sm text-label-mono-sm uppercase">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Approved
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tertiary-fixed/70 text-on-tertiary-fixed-variant font-label-mono-sm text-label-mono-sm uppercase">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span> Pending
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="px-6 py-4 whitespace-nowrap text-right">
+                                        <button type="button"
+                                                class="review-detail-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-primary font-body-sm text-body-sm font-semibold transition-colors"
+                                                data-id="@item.Id"
+                                                data-username="@item.UserName"
+                                                data-subject="@item.Subject"
+                                                data-message="@item.Message"
+                                                data-rating="@rating"
+                                                data-date="@created.ToString("MMM dd, yyyy HH:mm", inv)"
+                                                data-approved="@(item.IsApproved ? "true" : "false")">
+                                            <span class="material-symbols-outlined text-[16px]">visibility</span> View
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-space-xl flex flex-col items-center">
+                    <span class="material-symbols-outlined text-[48px] text-outline">reviews</span>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface mt-2">No reviews found</h3>
+                    <p class="font-body-md text-body-md text-on-surface-variant">Customer reviews will appear here.</p>
+                </div>
+            }
+        </section>
+    </div>
+</main>
+
+<!-- Review details modal -->
+<div id="review-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading"
+     class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-primary/60 backdrop-blur-sm">
+    <div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl w-full max-w-lg shadow-xl overflow-hidden">
+
+        <div class="px-6 py-4 border-b border-outline-variant/40 flex items-center justify-between bg-surface-container-low/50">
+            <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-primary-container">rate_review</span>
+                <h2 id="modal-heading" class="font-headline-sm text-headline-sm text-primary">Review Details</h2>
+            </div>
+            <button type="button" data-close-modal aria-label="Close modal"
+                    class="p-1.5 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <div class="px-6 py-5 space-y-5 max-h-[70vh] overflow-y-auto">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider">Customer</p>
+                    <p id="modal-customer-name" class="font-title-md text-title-md text-primary mt-0.5 break-words"></p>
+                </div>
+                <div id="modal-status-badge"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 py-3 border-y border-outline-variant/30">
+                <div>
+                    <p class="font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider mb-1">Rating</p>
+                    <div id="modal-rating-stars" class="flex items-center gap-0.5 text-on-tertiary-container"></div>
+                </div>
+                <div class="text-left sm:text-right">
+                    <p class="font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider mb-1">Submission Date</p>
+                    <p id="modal-submission-date" class="font-label-mono text-label-mono text-on-surface"></p>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <p class="font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider">Review Title</p>
+                <h3 id="modal-review-title" class="font-title-md text-title-md text-primary break-words"></h3>
+            </div>
+
+            <div class="space-y-2">
+                <p class="font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider">Full Review Message</p>
+                <p id="modal-review-message"
+                   class="font-body-md text-body-md text-on-surface-variant leading-relaxed bg-surface-container-low/50 p-4 rounded-lg border border-outline-variant/30 whitespace-pre-wrap break-words"></p>
+            </div>
+        </div>
+
+        <div class="px-6 py-4 bg-surface-container-low/50 border-t border-outline-variant/40 flex flex-wrap items-center justify-between gap-3">
+
+            <form asp-action="Delete" method="post" id="delete-review-form"
+                  onsubmit="return confirm('Are you sure you want to delete this review?');">
+                <input type="hidden" name="id" id="delete-review-id" />
+                <button type="submit"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-error hover:bg-on-error-container text-on-error font-body-md text-body-md font-semibold transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">delete</span> Delete Review
+                </button>
+            </form>
+
+            <div class="flex items-center gap-2.5">
+                <button type="button" data-close-modal
+                        class="px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-primary font-body-md text-body-md font-semibold transition-colors">
+                    Close
+                </button>
+
+                <form asp-action="Approve" method="post" id="approve-review-form">
+                    <input type="hidden" name="id" id="approve-review-id" />
+                    <button type="submit" id="approve-review-btn"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary font-body-md text-body-md font-semibold transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">check_circle</span> Approve Review
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function() {
+            const modal = document.getElementById('review-modal');
+            if (!modal) return;
+
+            const show = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };
+            const hide = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+
+            const starsHtml = rating => {
+                let html = '';
+                for (let i = 1; i <= 5; i++) {
+                    html += i <= rating
+                        ? '<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: \'FILL\' 1;">star</span>'
+                        : '<span class="material-symbols-outlined text-[20px] text-outline-variant">star</span>';
+                }
+                return html;
+            };
+
+            const badgeHtml = approved => approved
+                ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container font-label-mono-sm text-label-mono-sm uppercase"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Approved</span>'
+                : '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tertiary-fixed/70 text-on-tertiary-fixed-variant font-label-mono-sm text-label-mono-sm uppercase"><span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span> Pending</span>';
+
+            const approveBtn = document.getElementById('approve-review-btn');
+
+            document.querySelectorAll('.review-detail-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const d = btn.dataset;
+                    const rating = Math.min(5, Math.max(0, parseInt(d.rating, 10) || 0));
+                    const approved = d.approved === 'true';
+
+                    document.getElementById('modal-customer-name').textContent = d.username;
+                    document.getElementById('modal-review-title').textContent = d.subject;
+                    document.getElementById('modal-review-message').textContent = d.message;
+                    document.getElementById('modal-submission-date').textContent = d.date;
+                    document.getElementById('modal-rating-stars').innerHTML = starsHtml(rating);
+                    document.getElementById('modal-status-badge').innerHTML = badgeHtml(approved);
+
+                    document.getElementById('delete-review-id').value = d.id;
+                    document.getElementById('approve-review-id').value = d.id;
+
+                    if (approved) {
+                        approveBtn.disabled = true;
+                        approveBtn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-body-md text-body-md font-semibold cursor-not-allowed';
+                        approveBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">verified</span> Already Approved';
+                    } else {
+                        approveBtn.disabled = false;
+                        approveBtn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary font-body-md text-body-md font-semibold transition-colors';
+                        approveBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">check_circle</span> Approve Review';
+                    }
+
+                    show();
+                });
+            });
+
+            modal.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', hide));
+            modal.addEventListener('click', e => { if (e.target === modal) hide(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+        })();
+    </script>
+}

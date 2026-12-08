@@ -1,0 +1,60 @@
+
+# Build outputs
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Aa]rtifacts/
+publish/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.cache
+
+# Rider / JetBrains
+.idea/
+*.sln.iml
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+logs/
+
+# Test results
+[Tt]est[Rr]esult*/
+[Bb]enchmark[Rr]esult*/
+
+# Sensitive configuration
+.env
+.env.*
+!.env.example
+secrets.json
+Secret.json
+appsettings.Development.json
+
+# Local databases and MongoDB data
+*.mdf
+*.ldf
+/data/
+/mongo-data/
+
+# Publish and deployment
+*.publishsettings
+*.pubxml.user
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.swp

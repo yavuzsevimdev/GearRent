@@ -1,0 +1,112 @@
+﻿@model LoginViewModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Login";
+}
+
+<main class="w-full min-h-[calc(100vh-80px)] pt-28 pb-space-xl px-4 sm:px-6 lg:px-8 bg-surface flex items-start justify-center">
+    <div class="w-full max-w-md">
+
+        <!-- Authentication card -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-8">
+
+            <!-- Header -->
+            <div class="mb-6">
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface-container-low text-primary font-label-mono-sm text-label-mono-sm mb-3">
+                    <span class="material-symbols-outlined text-[14px]">lock</span>
+                    <span>FLEET PORTAL ACCESS</span>
+                </div>
+                <h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Sign In to GearRent</h1>
+                <p class="font-body-md text-body-md text-on-surface-variant mt-1.5">
+                    Access your equipment rentals, quotes, and fleet reservations.
+                </p>
+            </div>
+
+            <!-- Model-level errors (e.g. invalid credentials) -->
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Any()))
+            {
+                <div class="mb-6 p-3.5 rounded-lg bg-error-container border border-error/20 text-on-error-container flex items-start gap-2.5" role="alert" aria-live="polite">
+                    <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5">error</span>
+                    <div class="font-body-sm text-body-sm">
+                        <p class="font-semibold">Authentication failed</p>
+                        <div asp-validation-summary="ModelOnly"></div>
+                    </div>
+                </div>
+            }
+
+            <!-- Login form -->
+            <form asp-controller="Account" asp-action="Login" method="post" class="space-y-5">
+                <input asp-for="ReturnUrl" type="hidden" />
+
+                <!-- Email -->
+                <div>
+                    <label asp-for="Email" class="block font-body-md text-body-md font-medium text-on-surface mb-1.5">Email Address</label>
+                    <input asp-for="Email" autocomplete="email" placeholder="operator@@company.com"
+                           class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3.5 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-shadow" />
+                    <span asp-validation-for="Email" class="block mt-1 font-label-mono text-label-mono text-error min-h-[16px]"></span>
+                </div>
+
+                <!-- Password -->
+                <div>
+                    <label asp-for="Password" class="block font-body-md text-body-md font-medium text-on-surface mb-1.5">Password</label>
+                    <div class="relative">
+                        <input asp-for="Password" autocomplete="current-password" placeholder="Enter your password"
+                               class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-3.5 pr-11 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-shadow" />
+                        <button type="button" id="toggle-password" aria-label="Show password" aria-pressed="false"
+                                class="absolute inset-y-0 right-0 flex items-center px-3 text-on-surface-variant hover:text-primary focus:outline-none focus:text-primary transition-colors">
+                            <span class="material-symbols-outlined text-[20px]" id="toggle-password-icon">visibility</span>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="block mt-1 font-label-mono text-label-mono text-error min-h-[16px]"></span>
+                </div>
+
+                <!-- Remember me -->
+                <div class="flex items-center justify-between pt-1">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                        <input asp-for="RememberMe" type="checkbox"
+                               class="h-4 w-4 rounded border-outline-variant text-primary-container focus:ring-primary-container" />
+                        <span class="font-body-md text-body-md text-on-surface-variant">Remember Me</span>
+                    </label>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit"
+                        class="w-full min-h-[44px] bg-secondary hover:bg-on-secondary-container text-on-secondary font-body-md text-body-md font-semibold rounded-lg px-4 py-2.5 transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 shadow-sm">
+                    <span>Login</span>
+                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </button>
+            </form>
+
+            <!-- Register link -->
+            <div class="mt-6 pt-6 border-t border-outline-variant/60 text-center">
+                <p class="font-body-md text-body-md text-on-surface-variant">
+                    New to GearRent?
+                    <a asp-controller="Account" asp-action="Register"
+                       class="font-semibold text-primary hover:text-on-primary-fixed-variant hover:underline transition-colors ml-1">Create an account</a>
+                </p>
+            </div>
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (function() {
+            const input = document.getElementById('Password');
+            const button = document.getElementById('toggle-password');
+            const icon = document.getElementById('toggle-password-icon');
+            if (!input || !button || !icon) return;
+
+            button.addEventListener('click', function() {
+                const isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+                icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+                button.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+                button.setAttribute('aria-pressed', String(isPassword));
+            });
+        })();
+    </script>
+}

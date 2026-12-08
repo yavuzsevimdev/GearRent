@@ -1,0 +1,296 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<main>
+	<section class="relative bg-on-surface text-on-primary overflow-hidden grid-pattern-dark">
+		<div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-secondary/20 blur-3xl pointer-events-none"></div>
+		<div class="absolute bottom-0 left-0 w-72 h-72 rounded-full bg-secondary-fixed-dim/10 blur-3xl pointer-events-none"></div>
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10">
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+				<div class="lg:col-span-6 space-y-6">
+					<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary/20 border border-secondary-fixed-dim/40 text-secondary-fixed">
+						<span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
+						<span class="font-label-mono-sm text-label-mono-sm tracking-wider uppercase">CONTACT GEARRENT</span>
+					</div>
+					<h1 class="font-headline-xl-mobile md:font-headline-xl text-headline-xl-mobile md:text-headline-xl tracking-tight text-on-primary">
+						Let's Make <span class="text-secondary-fixed-dim">Something Happen.</span>
+					</h1>
+					<p class="font-body-lg text-body-lg text-inverse-on-surface/85 max-w-xl"> Questions, rental assistance or feedback? Whatever you need, the GearRent team is ready to help. </p>
+					<div class="pt-2 flex flex-wrap items-center gap-4">
+						<a class="inline-flex items-center gap-2 bg-secondary hover:bg-on-secondary-container text-on-secondary font-body-md text-body-md font-semibold px-7 py-3.5 rounded-lg shadow-lg transition-all duration-200 active:scale-95" href="#contact-form-section">
+							<span>Get in Touch</span>
+							<span class="material-symbols-outlined text-lg">arrow_downward</span>
+						</a>
+						<a class="inline-flex items-center gap-2 border border-outline text-inverse-on-surface hover:border-secondary-fixed-dim hover:text-secondary-fixed font-body-md text-body-md font-medium px-6 py-3.5 rounded-lg transition-colors duration-200" href="#faq-section">
+							<span>View FAQs</span>
+						</a>
+					</div>
+				</div>
+				<div class="lg:col-span-6 relative">
+					<div class="relative rounded-xl p-2 bg-secondary/20 border border-secondary-fixed-dim/30 shadow-2xl">
+						<div class="absolute -top-4 -right-4 w-20 h-20 border-t-4 border-r-4 border-secondary-fixed-dim rounded-tr-xl pointer-events-none"></div>
+						<div class="absolute -bottom-4 -left-4 w-20 h-20 border-b-4 border-l-4 border-secondary-fixed-dim rounded-bl-xl pointer-events-none"></div>
+						<div class="overflow-hidden rounded-lg aspect-[16/10] bg-primary-container">
+							<img alt="GearRent heavy equipment fleet yard" class="w-full h-full object-cover" src="https://fleetbear.com/assets/hero-equipment-yard-xeTt3poo.jpg" />
+						</div>
+						<div class="absolute bottom-6 left-6 bg-on-surface/95 border border-secondary-fixed-dim/40 backdrop-blur-sm px-4 py-2.5 rounded-lg shadow-xl flex items-center gap-3">
+							<div class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-on-secondary">
+								<span class="material-symbols-outlined text-base">verified</span>
+							</div>
+							<div>
+								<p class="font-label-mono-sm text-label-mono-sm text-secondary-fixed uppercase tracking-wider">Fleet &amp; Rental Support</p>
+								<p class="font-body-sm text-body-sm text-inverse-on-surface">Ready for your next jobsite</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+	<section class="py-16 lg:py-20 bg-surface">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+				<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-7 shadow-sm hover:shadow-xl hover:border-secondary transition-all duration-200 flex flex-col justify-between group">
+					<div>
+						<div class="w-12 h-12 rounded-lg bg-secondary text-on-secondary flex items-center justify-center mb-6 group-hover:scale-105 transition-transform duration-200">
+							<span class="material-symbols-outlined text-2xl">mail</span>
+						</div>
+						<h2 class="font-headline-sm text-headline-sm text-on-surface mb-2">Email Support</h2>
+						<p class="font-body-md text-body-md text-on-surface-variant mb-6"> Reach out to our support team whenever you need assistance. </p>
+					</div>
+					<div class="pt-4 border-t border-outline-variant/50">
+						<span class="font-label-mono text-label-mono text-secondary font-semibold">[Support Email]</span>
+					</div>
+				</div>
+				<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-7 shadow-sm hover:shadow-xl hover:border-secondary transition-all duration-200 flex flex-col justify-between group">
+					<div>
+						<div class="w-12 h-12 rounded-lg bg-secondary text-on-secondary flex items-center justify-center mb-6 group-hover:scale-105 transition-transform duration-200">
+							<span class="material-symbols-outlined text-2xl">inventory_2</span>
+						</div>
+						<h2 class="font-headline-sm text-headline-sm text-on-surface mb-2">Rental Assistance</h2>
+						<p class="font-body-md text-body-md text-on-surface-variant mb-6"> Need help with an equipment rental? We're here to guide you. </p>
+					</div>
+					<div class="pt-4 border-t border-outline-variant/50">
+						<a class="inline-flex items-center gap-1.5 font-body-md text-body-md font-semibold text-secondary hover:text-on-secondary-container transition-colors" href="#contact-form-section">
+							<span>Get Rental Help</span>
+							<span class="material-symbols-outlined text-lg">arrow_forward</span>
+						</a>
+					</div>
+				</div>
+				<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-7 shadow-sm hover:shadow-xl hover:border-secondary transition-all duration-200 flex flex-col justify-between group">
+					<div>
+						<div class="w-12 h-12 rounded-lg bg-secondary text-on-secondary flex items-center justify-center mb-6 group-hover:scale-105 transition-transform duration-200">
+							<span class="material-symbols-outlined text-2xl">headset_mic</span>
+						</div>
+						<h2 class="font-headline-sm text-headline-sm text-on-surface mb-2">Customer Support</h2>
+						<p class="font-body-md text-body-md text-on-surface-variant mb-6"> We're committed to making your GearRent experience smooth. </p>
+					</div>
+					<div class="pt-4 border-t border-outline-variant/50">
+						<a class="inline-flex items-center gap-1.5 font-body-md text-body-md font-semibold text-secondary hover:text-on-secondary-container transition-colors" href="#contact-form-section">
+							<span>Contact Support</span>
+							<span class="material-symbols-outlined text-lg">arrow_forward</span>
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+	<section class="py-12 lg:py-20 bg-surface-container-low" id="contact-form-section">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+				<div class="lg:col-span-5 bg-on-surface text-on-primary rounded-xl p-8 lg:p-10 relative overflow-hidden grid-pattern-dark flex flex-col justify-between shadow-xl">
+					<div class="absolute top-0 right-0 w-32 h-32 bg-secondary/20 rounded-bl-full pointer-events-none"></div>
+					<div class="relative z-10 space-y-4">
+						<span class="inline-block font-label-mono-sm text-label-mono-sm uppercase tracking-wider text-secondary-fixed-dim">DIRECT INQUIRY</span>
+						<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-primary"> We'd Love to Hear From You. </h2>
+						<p class="font-body-md text-body-md text-inverse-on-surface/80"> Send us your questions, feedback, or equipment rental-related requests. Our team is ready to connect you with the right machinery. </p>
+					</div>
+					<div class="relative z-10 my-8">
+						<div class="rounded-xl overflow-hidden border-2 border-secondary/50 shadow-lg aspect-[4/3] bg-primary-container">
+							<img alt="GearRent specialist inspecting equipment on site" class="w-full h-full object-cover" src="https://dsafetys.com/wp-content/uploads/2025/03/digger-inspection-1024x576.jpg" />
+						</div>
+					</div>
+					<div class="relative z-10 flex items-center gap-3 pt-4 border-t border-outline/40">
+						<span class="material-symbols-outlined text-secondary-fixed-dim">verified_user</span>
+						<p class="font-body-sm text-body-sm text-inverse-on-surface/90 font-medium"> Our team reviews every inquiry carefully. </p>
+					</div>
+				</div>
+				<div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl p-8 lg:p-10 shadow-lg">
+					<div class="mb-8" id="form-header">
+						<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Send Us a Message</h3>
+						<p class="font-body-md text-body-md text-on-surface-variant">Fill out the form below and we will get back to you promptly.</p>
+					</div>
+					<form class="space-y-6" id="contact-form" novalidate="">
+						<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+							<div>
+								<label class="block font-body-md text-body-md font-semibold text-on-surface mb-2" for="full-name">
+									Full Name <span class="text-secondary">*</span>
+								</label>
+								<input class="w-full h-12 px-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-colors" id="full-name" name="full-name" placeholder="Alex Morgan" required="" type="text" />
+							</div>
+							<div>
+								<label class="block font-body-md text-body-md font-semibold text-on-surface mb-2" for="email-address">
+									Email Address <span class="text-secondary">*</span>
+								</label>
+								<input class="w-full h-12 px-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-colors" id="email-address" name="email-address" placeholder="alex@company.com" required="" type="email" />
+							</div>
+						</div>
+						<div>
+							<label class="block font-body-md text-body-md font-semibold text-on-surface mb-2" for="subject">
+								Subject <span class="text-secondary">*</span>
+							</label>
+							<input class="w-full h-12 px-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-colors" id="subject" name="subject" placeholder="Equipment availability or rental inquiry" required="" type="text" />
+						</div>
+						<div>
+							<label class="block font-body-md text-body-md font-semibold text-on-surface mb-2" for="message">
+								Message <span class="text-secondary">*</span>
+							</label>
+							<textarea class="w-full p-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-colors resize-y" id="message" name="message" placeholder="Tell us about your project timeline, equipment needs, or question..." required="" rows="5"></textarea>
+						</div>
+						<div class="flex items-start gap-3">
+							<input class="mt-1 h-4 w-4 rounded border-outline-variant text-secondary focus:ring-secondary" id="privacy-consent" name="privacy-consent" required="" type="checkbox" />
+							<label class="font-body-sm text-body-sm text-on-surface-variant" for="privacy-consent"> I agree to the privacy policy and consent to GearRent processing my inquiry. </label>
+						</div>
+						<div class="hidden p-3.5 rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm font-medium" id="form-error"> Please fill in all required fields and accept the privacy consent. </div>
+						<button class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-secondary hover:bg-on-secondary-container text-on-secondary font-body-md text-body-md font-semibold px-8 py-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 active:scale-95" type="submit">
+							<span>Send Message</span>
+							<span class="material-symbols-outlined text-lg">send</span>
+						</button>
+					</form>
+					<div class="hidden py-12 text-center space-y-4" id="form-success">
+						<div class="w-16 h-16 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center mx-auto">
+							<span class="material-symbols-outlined text-4xl">check_circle</span>
+						</div>
+						<h3 class="font-headline-md text-headline-md text-on-surface">Message Sent Successfully</h3>
+						<p class="font-body-md text-body-md text-on-surface-variant max-w-md mx-auto"> Thank you for reaching out to GearRent. Our team has received your inquiry and will review it carefully. </p>
+						<button class="mt-4 inline-flex items-center gap-2 border border-outline-variant hover:border-secondary text-on-surface hover:text-secondary font-body-md text-body-md font-semibold px-5 py-2.5 rounded-lg transition-colors" id="reset-form-btn" type="button"> Send Another Message </button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+	<section class="py-16 lg:py-24 bg-surface" id="faq-section">
+		<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+			<div class="text-center mb-12">
+				<span class="font-label-mono-sm text-label-mono-sm uppercase tracking-wider text-secondary font-semibold">SUPPORT &amp; ANSWERS</span>
+				<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mt-2"> Frequently Asked Questions </h2>
+			</div>
+			<div class="space-y-4" id="faq-accordion">
+				<div class="faq-item bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden transition-colors duration-200">
+					<button aria-expanded="false" class="faq-trigger w-full flex items-center justify-between p-6 text-left focus:outline-none" type="button">
+						<span class="font-title-md text-title-md text-on-surface pr-4">How can I rent equipment on GearRent?</span>
+						<span class="faq-icon material-symbols-outlined text-secondary transition-transform duration-200">add</span>
+					</button>
+					<div class="faq-content hidden px-6 pb-6">
+						<p class="font-body-md text-body-md text-on-surface-variant"> Browse our Equipment catalog, select the machinery that fits your project requirements, choose your rental dates, and submit a rental request directly through the platform. </p>
+					</div>
+				</div>
+				<div class="faq-item bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden transition-colors duration-200">
+					<button aria-expanded="false" class="faq-trigger w-full flex items-center justify-between p-6 text-left focus:outline-none" type="button">
+						<span class="font-title-md text-title-md text-on-surface pr-4">Do I need an account to submit a rental request?</span>
+						<span class="faq-icon material-symbols-outlined text-secondary transition-transform duration-200">add</span>
+					</button>
+					<div class="faq-content hidden px-6 pb-6">
+						<p class="font-body-md text-body-md text-on-surface-variant"> Yes, creating a GearRent account allows you to submit rental requests, track approval status, manage active bookings, and access your rental documentation in one place. </p>
+					</div>
+				</div>
+				<div class="faq-item bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden transition-colors duration-200">
+					<button aria-expanded="false" class="faq-trigger w-full flex items-center justify-between p-6 text-left focus:outline-none" type="button">
+						<span class="font-title-md text-title-md text-on-surface pr-4">When is my rental request confirmed?</span>
+						<span class="faq-icon material-symbols-outlined text-secondary transition-transform duration-200">add</span>
+					</button>
+					<div class="faq-content hidden px-6 pb-6">
+						<p class="font-body-md text-body-md text-on-surface-variant"> Your rental request is confirmed once equipment availability is verified and you receive an official confirmation notification in your GearRent account. </p>
+					</div>
+				</div>
+				<div class="faq-item bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden transition-colors duration-200">
+					<button aria-expanded="false" class="faq-trigger w-full flex items-center justify-between p-6 text-left focus:outline-none" type="button">
+						<span class="font-title-md text-title-md text-on-surface pr-4">Can I cancel a rental request?</span>
+						<span class="faq-icon material-symbols-outlined text-secondary transition-transform duration-200">add</span>
+					</button>
+					<div class="faq-content hidden px-6 pb-6">
+						<p class="font-body-md text-body-md text-on-surface-variant"> Yes, you can cancel a pending rental request from your account dashboard or reach out to our support team for assistance with confirmed bookings. </p>
+					</div>
+				</div>
+				<div class="faq-item bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden transition-colors duration-200">
+					<button aria-expanded="false" class="faq-trigger w-full flex items-center justify-between p-6 text-left focus:outline-none" type="button">
+						<span class="font-title-md text-title-md text-on-surface pr-4">How can I get help with an existing rental?</span>
+						<span class="faq-icon material-symbols-outlined text-secondary transition-transform duration-200">add</span>
+					</button>
+					<div class="faq-content hidden px-6 pb-6">
+						<p class="font-body-md text-body-md text-on-surface-variant"> Use the contact form above with your rental details in the subject line, or reach out via our Customer Support channel for prompt assistance. </p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+	<section class="bg-secondary text-on-secondary relative overflow-hidden grid-pattern-green">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 relative z-10">
+			<div class="flex flex-col lg:flex-row items-center justify-between gap-8 text-center lg:text-left">
+				<div class="space-y-3 max-w-2xl">
+					<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-secondary"> Your Next Project Starts Here. </h2>
+					<p class="font-body-lg text-body-lg text-secondary-fixed"> Find the right equipment and make your next project happen with GearRent. </p>
+				</div>
+				<a class="inline-flex items-center gap-2 bg-on-surface hover:bg-primary text-on-primary font-body-md text-body-md font-semibold px-8 py-4 rounded-lg shadow-lg transition-all duration-200 active:scale-95 shrink-0" href="#">
+					<span>Explore Equipment</span>
+					<span class="material-symbols-outlined text-lg">arrow_forward</span>
+				</a>
+			</div>
+		</div>
+	</section>
+</main>
+<script>
+		const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+	const mobileMenu = document.getElementById('mobile-menu');
+		const mobileMenuIcon = document.getElementById('mobile-menu-icon');
+	mobileMenuBtn.addEventListener('click', () => {
+				const isExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+			mobileMenuBtn.setAttribute('aria-expanded', !isExpanded);
+		mobileMenu.classList.toggle('hidden');
+			mobileMenuIcon.textContent = isExpanded ? 'menu' : 'close';
+			});
+		const contactForm = document.getElementById('contact-form');
+		const formHeader = document.getElementById('form-header');
+		const formSuccess = document.getElementById('form-success');
+		const formError = document.getElementById('form-error');
+		const resetFormBtn = document.getElementById('reset-form-btn');
+		contactForm.addEventListener('submit', (e) => {
+				e.preventDefault();
+			if (!contactForm.checkValidity()) {
+			formError.classList.remove('hidden');
+					return;
+				}
+				formError.classList.add('hidden');
+			contactForm.classList.add('hidden');
+				formHeader.classList.add('hidden');
+			formSuccess.classList.remove('hidden');
+			});
+			resetFormBtn.addEventListener('click', () => {
+			contactForm.reset();
+				formSuccess.classList.add('hidden');
+			contactForm.classList.remove('hidden');
+			formHeader.classList.remove('hidden');
+			});
+		const faqItems = document.querySelectorAll('.faq-item');
+		faqItems.forEach((item) => {
+			const trigger = item.querySelector('.faq-trigger');
+			const content = item.querySelector('.faq-content');
+	const icon = item.querySelector('.faq-icon');
+				trigger.addEventListener('click', () => {
+	const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+				faqItems.forEach((otherItem) => {
+		otherItem.querySelector('.faq-trigger').setAttribute('aria-expanded', 'false');
+				otherItem.querySelector('.faq-content').classList.add('hidden');
+		otherItem.querySelector('.faq-icon').textContent = 'add';
+						otherItem.classList.remove('border-secondary');
+	});
+	if (!isOpen) {
+			trigger.setAttribute('aria-expanded', 'true');
+				content.classList.remove('hidden');
+				icon.textContent = 'remove';
+				item.classList.add('border-secondary');
+					}
+				});
+			});
+</script>

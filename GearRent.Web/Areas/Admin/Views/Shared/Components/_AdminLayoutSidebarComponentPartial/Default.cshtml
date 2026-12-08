@@ -1,0 +1,148 @@
+﻿<aside class="fixed left-0 top-0 h-full w-72 bg-primary-container z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="flex flex-col">
+        <div class="h-16 px-gutter flex items-center justify-between">
+            <div class="flex items-center gap-space-sm">
+                <div class="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-on-secondary text-[20px]">precision_manufacturing</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-headline-sm text-headline-sm text-on-primary tracking-tight leading-none">GearRent</span>
+                    <span class="font-label-mono-sm text-label-mono-sm text-secondary-fixed-dim uppercase tracking-wider mt-space-xs">Operations Hub</span>
+                </div>
+            </div>
+        </div>
+        <div class="px-gutter-sm my-space-sm">
+            <div class="h-[1px] bg-primary/40 w-full"></div>
+        </div>
+        <div class="px-gutter-sm">
+            <span class="px-space-md font-label-mono-sm text-label-mono-sm text-on-primary-container uppercase tracking-wider">Fleet Navigation</span>
+            
+            @{
+                var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+            }
+
+            <nav class="mt-space-sm space-y-space-xs">
+
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
+                   class="flex items-center justify-between px-space-md py-2.5 rounded-lg transition-colors group
+                    @(currentController == "Dashboard"
+                 ? "bg-primary text-on-primary font-title-md shadow-sm"
+                 : "text-on-primary-container hover:bg-primary/50 hover:text-on-primary")">
+
+                    <div class="flex items-center gap-space-md">
+                        <span class="material-symbols-outlined text-[20px]">grid_view</span>
+                        <span class="font-body-md text-body-md">Dashboard</span>
+                    </div>
+                </a>
+
+                <a asp-area="Admin" asp-controller="Equipment" asp-action="Index"
+                   class="flex items-center justify-between px-space-md py-2.5 rounded-lg transition-colors group
+                    @(currentController == "Equipment"
+                 ? "bg-primary text-on-primary font-title-md shadow-sm"
+                 : "text-on-primary-container hover:bg-primary/50 hover:text-on-primary")">
+
+                    <div class="flex items-center gap-space-md">
+                        <span class="material-symbols-outlined text-[20px]">construction</span>
+                        <span class="font-body-md text-body-md">Equipment Management</span>
+                    </div>
+                </a>
+
+                <a asp-area="Admin" asp-controller="Category" asp-action="Index"
+                   class="flex items-center justify-between px-space-md py-2.5 rounded-lg transition-colors group
+                    @(currentController == "Category"
+                 ? "bg-primary text-on-primary font-title-md shadow-sm"
+                 : "text-on-primary-container hover:bg-primary/50 hover:text-on-primary")">
+
+                    <div class="flex items-center gap-space-md">
+                        <span class="material-symbols-outlined text-[20px]">category</span>
+                        <span class="font-body-md text-body-md">Category Management</span>
+                    </div>
+                </a>
+
+                <a asp-area="Admin" asp-controller="Rental" asp-action="Index"
+                   class="flex items-center justify-between px-space-md py-2.5 rounded-lg transition-colors group
+                    @(currentController == "Rental"
+                 ? "bg-primary text-on-primary font-title-md shadow-sm"
+                 : "text-on-primary-container hover:bg-primary/50 hover:text-on-primary")">
+
+                    <div class="flex items-center gap-space-md">
+                        <span class="material-symbols-outlined text-[20px]">assignment</span>
+                        <span class="font-body-md text-body-md">Rental Requests</span>
+                    </div>
+
+                    <span class="bg-secondary text-on-secondary font-label-mono-sm text-label-mono-sm px-2 py-0.5 rounded-full">
+                        @ViewBag.PendingRentals pending
+                    </span>
+                </a>
+
+                <a asp-area="Admin"
+                   asp-controller="Review"
+                   asp-action="Index"
+                   class="flex items-center justify-between px-space-md py-2.5 rounded-lg transition-colors group
+                    @(currentController == "Review"
+                ? "bg-primary text-on-primary font-title-md shadow-sm"
+                : "text-on-primary-container hover:bg-primary/50 hover:text-on-primary")">
+
+                    <div class="flex items-center gap-space-md">
+                        <span class="material-symbols-outlined text-[20px]">reviews</span>
+                        <span class="font-body-md text-body-md">Review Management</span>
+                    </div>
+
+                    @if (ViewBag.PendingReviewCount > 0)
+                    {
+                        <span class="bg-secondary text-on-secondary font-label-mono-sm text-label-mono-sm px-2 py-0.5 rounded-full">
+                            @ViewBag.PendingReviewCount pending
+                        </span>
+                    }
+                </a>
+
+                <a asp-area="Admin" asp-controller="User" asp-action="Index"
+                   class="flex items-center justify-between px-space-md py-2.5 rounded-lg transition-colors group
+                    @(currentController == "User"
+                 ? "bg-primary text-on-primary font-title-md shadow-sm"
+                 : "text-on-primary-container hover:bg-primary/50 hover:text-on-primary")">
+
+                    <div class="flex items-center gap-space-md">
+                        <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
+                        <span class="font-body-md text-body-md">User Management</span>
+                    </div>
+                </a>
+
+            </nav>
+
+        </div>
+    </div>
+    <div class="p-gutter-sm pb-space-lg">
+        <a asp-area="" asp-controller="Home" asp-action="Index" target="_blank" rel="noopener"
+           class="group block p-space-md rounded-lg bg-primary/60 hover:bg-primary/80 transition-colors mb-space-sm">
+            <div class="flex items-center justify-between gap-space-sm">
+                <div class="flex items-center gap-space-sm">
+                    <span class="material-symbols-outlined text-[18px] text-secondary-fixed">storefront</span>
+                    <span class="font-label-mono-sm text-label-mono-sm text-on-primary uppercase tracking-wide">View Live Site</span>
+                </div>
+                <span class="material-symbols-outlined text-[18px] text-on-primary-container transition-transform group-hover:translate-x-1">arrow_outward</span>
+            </div>
+            <p class="font-label-mono-sm text-label-mono-sm text-on-primary-container mt-space-xs">Open the public storefront in a new tab</p>
+        </a>
+        <form asp-area=""
+              asp-controller="Account"
+              asp-action="Logout"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <button type="submit"
+                    class="w-full flex items-center gap-space-md px-space-md py-2.5 rounded-lg text-on-primary-container hover:bg-error-container hover:text-on-error-container transition-colors text-left">
+
+                <span class="material-symbols-outlined text-[20px]">
+                    logout
+                </span>
+
+                <span class="font-body-md text-body-md">
+                    Logout
+                </span>
+
+            </button>
+        </form>
+    </div>
+</aside>

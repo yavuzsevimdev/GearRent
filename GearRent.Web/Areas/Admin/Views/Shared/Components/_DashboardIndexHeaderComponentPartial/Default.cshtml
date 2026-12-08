@@ -1,0 +1,125 @@
+﻿@model DashboardFilterViewModel
+<section class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+
+    <div>
+        <div class="flex items-center gap-3 mb-1">
+
+            <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">
+                Dashboard
+            </h1>
+
+            <span class="px-2.5 py-1 rounded-full bg-surface-container text-primary font-label-mono-sm text-label-mono-sm">
+                <span id="current-date">
+                    @Model.EndDate.ToString("dddd, MMMM dd, yyyy", System.Globalization.CultureInfo.GetCultureInfo("en-US"))
+                </span>
+            </span>
+
+        </div>
+
+        <p class="font-body-lg text-body-lg text-on-surface-variant">
+            Monitor your rental business performance and operations.
+        </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+
+        <div class="inline-flex flex-wrap items-center bg-surface-container-lowest border border-outline-variant rounded-lg p-1 level-1"
+             id="date-range-pills">
+
+            <button type="button" data-range="today"
+                    class="date-range-btn px-3 py-1.5 rounded font-body-sm text-body-sm font-medium">
+                Today
+            </button>
+
+            <button type="button" data-range="7d"
+                    class="date-range-btn px-3 py-1.5 rounded font-body-sm text-body-sm font-medium">
+                Last 7 Days
+            </button>
+
+            <button type="button" data-range="30d"
+                    class="date-range-btn px-3 py-1.5 rounded font-body-sm text-body-sm font-medium">
+                Last 30 Days
+            </button>
+
+            <button type="button" data-range="90d"
+                    class="date-range-btn px-3 py-1.5 rounded font-body-sm text-body-sm font-medium">
+                Last 90 Days
+            </button>
+
+            <button type="button" data-range="year"
+                    class="date-range-btn px-3 py-1.5 rounded font-body-sm text-body-sm font-medium">
+                This Year
+            </button>
+
+            <button type="button" data-range="custom"
+                    class="date-range-btn px-3 py-1.5 rounded font-body-sm text-body-sm font-medium inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px]">calendar_month</span>
+                Custom Range
+            </button>
+
+        </div>
+        <div id="custom-date-panel"
+             class="hidden flex flex-wrap items-end gap-3 p-3 bg-surface-container-lowest border border-outline-variant rounded-lg">
+
+            <div class="flex flex-col gap-1">
+                <label for="custom-start-date"
+                       class="font-label-sm text-label-sm text-on-surface-variant">
+                    Start Date
+                </label>
+
+                <input type="date"
+                       id="custom-start-date"
+                       value="@(Model.Range == "custom" ? Model.StartDate.ToString("yyyy-MM-dd") : "")"
+                       class="px-3 py-2 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm" />
+            </div>
+
+            <div class="flex flex-col gap-1">
+                <label for="custom-end-date"
+                       class="font-label-sm text-label-sm text-on-surface-variant">
+                    End Date
+                </label>
+
+                <input type="date"
+                       id="custom-end-date"
+                       value="@(Model.Range == "custom" ? Model.EndDate.ToString("yyyy-MM-dd") : "")"
+                       class="px-3 py-2 rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm" />
+            </div>
+
+            <button type="button"
+                    id="apply-custom-date"
+                    class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-body-sm font-semibold">
+                Apply
+            </button>
+
+            <button type="button"
+                    id="cancel-custom-date"
+                    class="px-3 py-2 rounded-lg border border-outline-variant text-on-surface font-body-sm">
+                Cancel
+            </button>
+
+        </div>
+
+        <button id="refresh-btn"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md font-medium hover:bg-surface-container-low transition-colors level-1"
+                type="button">
+
+            <span class="material-symbols-outlined text-[18px]" id="refresh-icon">
+                refresh
+            </span>
+
+            <span>Refresh</span>
+
+        </button>
+
+        <button id="export-report-btn"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary-container text-on-primary font-body-md text-body-md font-semibold hover:bg-primary transition-colors level-1"
+                type="button">
+
+            <span class="material-symbols-outlined text-[18px]">download</span>
+            <span>Export Report</span>
+
+        </button>
+
+    </div>
+
+</section>

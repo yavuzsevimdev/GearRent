@@ -1,0 +1,18 @@
+﻿User Tarafı
+✅*Navbar Dinamik hale gelecek aktif controllera göre değişecek
+✅*Navbar Ekipman arama kısmı aktif olacak
+✅*Navbar Request Equipment butonu Equipment Index sayfasına yönlendirecek
+✅*Home tarafında view all categories bağlantısı /Category/Index sayfasına yönlendirecek
+✅*Featured Equipment kısmı fiyatlar dolar olarak gösterilecek
+✅*Footer alanı dinamik hale gelecek kısımlar dinamikleştirelecek
+✅*About Us ve Contact sayfaları tasarlatılacak 
+✅*Account Settings sayfası tasarlanacak
+*Contact sayfası backend tarafı kodlanacak
+
+
+
+Admin Tarafı
+*Equipment Index sayfası sayfalama tarafı düzenlenecek
+*Category Index sayfası sayfalama tarafı düzenlenecek
+*Rental Index sayfası sayfalama tarafı düzenlenecek
+*User Yönetim sayfası tasarlanacak

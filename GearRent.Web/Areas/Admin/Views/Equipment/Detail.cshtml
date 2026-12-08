@@ -1,0 +1,308 @@
+﻿@model GearRent.Web.Areas.Admin.Models.EquipmentDetailViewModel
+@using System.Globalization
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = Model.Name;
+
+    var us = CultureInfo.GetCultureInfo("en-US");
+    var inv = CultureInfo.InvariantCulture;
+
+    var images = Model.Images ?? new List<string>();
+    var specs = Model.Specifications?.ToList() ?? new List<KeyValuePair<string, string>>();
+    var highlights = specs.Take(3).ToList();
+
+    var dispatched = Math.Max(0, Model.StockQuantity - Model.CurrentlyAvailable);
+    var readyPct = Math.Clamp(Model.AvailabilityRatio, 0, 100);
+    var readyWidth = readyPct.ToString("0.##", inv);            // CSS için nokta şart (tr-TR virgül üretir)
+    var dispatchedWidth = (100 - readyPct).ToString("0.##", inv);
+}
+
+<main class="w-full pt-16 px-margin py-gutter min-h-screen bg-surface">
+    <div class="flex flex-col w-full">
+
+        <!-- Breadcrumb & Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
+            <div class="flex flex-col gap-space-xs">
+                <nav class="flex items-center gap-2">
+                    <a class="font-label-mono text-label-mono text-on-surface-variant hover:text-primary transition-colors" asp-controller="Dashboard" asp-action="Index">Admin</a>
+                    <span class="material-symbols-outlined text-outline text-[14px]">chevron_right</span>
+                    <a class="font-label-mono text-label-mono text-on-surface-variant hover:text-primary transition-colors" asp-action="Index">Equipment</a>
+                    <span class="material-symbols-outlined text-outline text-[14px]">chevron_right</span>
+                    <span class="font-label-mono text-label-mono text-primary font-semibold">@Model.Name</span>
+                </nav>
+
+                <div class="flex flex-wrap items-center gap-space-sm mt-1">
+                    <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">@Model.Name</h1>
+                    <div class="flex items-center gap-2">
+                        @if (Model.IsActive)
+                        {
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-mono-sm text-label-mono-sm font-semibold tracking-wide">
+                                <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span> ACTIVE
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error-container text-on-error-container font-label-mono-sm text-label-mono-sm font-semibold tracking-wide">
+                                <span class="w-1.5 h-1.5 rounded-full bg-error"></span> INACTIVE
+                            </span>
+                        }
+                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-mono-sm text-label-mono-sm">
+                            @Model.Id
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-space-sm">
+                <a asp-action="Index"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors shadow-sm font-body-md text-body-md font-semibold">
+                    <span class="material-symbols-outlined text-[18px]">arrow_back</span> Back to Equipment
+                </a>
+                <a asp-action="Edit" asp-route-id="@Model.Id"
+                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-secondary text-on-secondary hover:bg-on-secondary-container transition-colors shadow-sm font-body-md text-body-md font-semibold">
+                    <span class="material-symbols-outlined text-[18px]">edit_note</span> Edit Equipment
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+
+            <!-- LEFT -->
+            <div class="lg:col-span-8 flex flex-col gap-space-lg">
+
+                <!-- Gallery -->
+                <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+                    <div class="relative w-full aspect-[16/10] overflow-hidden rounded-lg bg-surface-container-high">
+                        @if (images.Any())
+                        {
+                            <img id="mainShowcaseImg" src="@images[0]" alt="@Model.Name"
+                                 class="w-full h-full object-cover transition-opacity duration-300" />
+                            <div class="absolute top-4 left-4 bg-primary/80 backdrop-blur-md px-3 py-1.5 rounded-lg text-on-primary font-label-mono-sm text-label-mono-sm flex items-center gap-2 shadow-sm">
+                                <span class="material-symbols-outlined text-[16px] text-secondary-fixed">photo_camera</span>
+                                <span id="activeImgLabel">Cover Image</span>
+                            </div>
+                            <div class="absolute bottom-4 right-4 bg-surface-container-lowest/90 backdrop-blur-md px-2.5 py-1 rounded font-label-mono-sm text-label-mono-sm text-on-surface shadow-sm">
+                                <span id="activeImgCounter">1</span> / @images.Count
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-outline">
+                                <span class="material-symbols-outlined text-[56px]">image</span>
+                                <span class="font-label-mono text-label-mono">No images available</span>
+                            </div>
+                        }
+                    </div>
+
+                    @if (images.Count > 1)
+                    {
+                        <div class="grid grid-cols-4 gap-space-sm mt-space-md" id="thumbnailContainer">
+                            @for (var i = 0; i < images.Count; i++)
+                            {
+                                <button type="button" data-index="@i" data-src="@images[i]"
+                                        class="thumb-btn group relative aspect-[16/10] rounded-lg overflow-hidden bg-surface-container focus:outline-none @(i == 0 ? "ring-2 ring-secondary" : "ring-0")">
+                                    <img src="@images[i]" alt="@Model.Name - @(i + 1)"
+                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                                    @if (i == 0)
+                                    {
+                                        <div class="absolute inset-x-0 bottom-0 bg-primary/70 py-1 px-1.5 text-center">
+                                            <span class="font-label-mono-sm text-label-mono-sm text-on-primary block truncate">Cover</span>
+                                        </div>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <!-- Overview -->
+                <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
+                    <div class="flex items-center justify-between pb-space-sm">
+                        <div class="flex items-center gap-space-sm">
+                            <span class="material-symbols-outlined text-primary text-[22px]">description</span>
+                            <h2 class="font-headline-sm text-headline-sm text-primary">Equipment Overview</h2>
+                        </div>
+                        <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant bg-surface-container px-2.5 py-1 rounded">
+                            @Model.CategoryName
+                        </span>
+                    </div>
+
+                    <p class="font-body-lg text-body-lg text-on-surface leading-relaxed whitespace-pre-line">@Model.Description</p>
+
+                    @if (highlights.Any())
+                    {
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md pt-space-sm mt-space-xs">
+                            @foreach (var h in highlights)
+                            {
+                                <div class="p-space-md rounded-lg bg-surface-container-low flex flex-col">
+                                    <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider truncate" title="@h.Key">@h.Key</span>
+                                    <span class="font-headline-sm text-headline-sm text-primary mt-1 break-words">@h.Value</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <!-- Specifications -->
+                <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-space-sm">
+                            <span class="material-symbols-outlined text-primary text-[22px]">tune</span>
+                            <h2 class="font-headline-sm text-headline-sm text-primary">Technical Specifications</h2>
+                        </div>
+                        <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant bg-surface-container px-2.5 py-1 rounded">
+                            @specs.Count items
+                        </span>
+                    </div>
+
+                    @if (specs.Any())
+                    {
+                        <div class="rounded-lg overflow-hidden">
+                            @for (var i = 0; i < specs.Count; i++)
+                            {
+                                <div class="flex justify-between items-center gap-space-md py-2.5 px-4 @(i % 2 == 0 ? "bg-surface-container-low" : "bg-surface-container-lowest")">
+                                    <span class="font-body-md text-body-md text-on-surface-variant">@specs[i].Key</span>
+                                    <span class="font-label-mono text-label-mono font-semibold text-primary text-right break-words">@specs[i].Value</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="font-body-md text-body-md text-on-surface-variant">No specifications have been added for this equipment.</p>
+                    }
+                </div>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="lg:col-span-4 flex flex-col gap-space-lg lg:sticky lg:top-20">
+
+                <!-- Pricing -->
+                <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between">
+                        <span class="font-label-mono-sm text-label-mono-sm uppercase tracking-wider text-on-surface-variant">Daily Rental Price</span>
+                        <span class="material-symbols-outlined text-secondary text-[20px]">payments</span>
+                    </div>
+                    <div class="mt-space-sm flex items-baseline gap-1">
+                        <span class="font-headline-xl text-headline-xl text-primary font-bold tracking-tight">$@Model.DailyPrice.ToString("N2", us)</span>
+                        <span class="font-body-lg text-body-lg text-on-surface-variant font-medium">/ day</span>
+                    </div>
+                </div>
+
+                <!-- Fleet Inventory -->
+                <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+                    <h3 class="font-headline-sm text-headline-sm text-primary">Fleet Inventory</h3>
+
+                    <div class="flex flex-col gap-space-xs">
+                        <div class="flex justify-between items-end font-label-mono-sm text-label-mono-sm">
+                            <span class="text-on-surface-variant">Availability Ratio</span>
+                            <span class="font-bold text-secondary">@readyPct.ToString("0.#", inv)% Ready</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-surface-container flex overflow-hidden">
+                            <div class="bg-secondary h-full" style="width: @(readyWidth)%;"></div>
+                            <div class="bg-primary-container h-full" style="width: @(dispatchedWidth)%;"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant mt-1">
+                            <span class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span> @Model.CurrentlyAvailable Available
+                            </span>
+                            <span class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span> @dispatched Dispatched
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col divide-y divide-surface-container-high text-body-md font-body-md">
+                        <div class="flex justify-between items-center py-2.5">
+                            <span class="text-on-surface-variant">Total Stock</span>
+                            <span class="font-label-mono text-label-mono font-bold text-primary">@Model.StockQuantity @(Model.StockQuantity == 1 ? "Unit" : "Units")</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2.5">
+                            <span class="text-on-surface-variant">Currently Available</span>
+                            <span class="font-label-mono text-label-mono font-bold text-secondary">@Model.CurrentlyAvailable Ready</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2.5">
+                            <span class="text-on-surface-variant">Active Customer Leases</span>
+                            <span class="font-label-mono text-label-mono font-bold text-on-surface">@Model.ActiveCustomerLeases Committed</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2.5">
+                            <span class="text-on-surface-variant">Category</span>
+                            <span class="font-body-md text-body-md font-semibold text-primary text-right">@Model.CategoryName</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2.5">
+                            <span class="text-on-surface-variant">Registration Date</span>
+                            <span class="font-label-mono text-label-mono text-on-surface">@Model.CreatedDate.ToString("MMM dd, yyyy", inv)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Operations -->
+                <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+                    <h3 class="font-headline-sm text-headline-sm text-primary">Quick Operations</h3>
+                    <div class="flex flex-col gap-space-sm">
+                        <div class="p-space-md rounded-lg bg-surface-container-low flex items-center justify-between">
+                            <div class="flex flex-col">
+                                <span class="font-body-md text-body-md font-semibold text-primary">Equipment Status</span>
+                                @if (Model.IsActive)
+                                {
+                                    <span class="font-body-sm text-body-sm text-secondary">Catalog Visible &amp; Available</span>
+                                }
+                                else
+                                {
+                                    <span class="font-body-sm text-body-sm text-error font-medium">Inactive / Hidden from Catalog</span>
+                                }
+                            </div>
+                            <span class="w-3 h-3 rounded-full @(Model.IsActive ? "bg-secondary" : "bg-error")"></span>
+                        </div>
+
+                        <button type="button" onclick="window.print()"
+                                class="w-full flex items-center justify-center gap-space-sm px-4 py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-body-md text-body-md font-semibold transition-colors">
+                            <span class="material-symbols-outlined text-[18px]">print</span> Print Specification Sheet
+                        </button>
+
+                        <a asp-action="Edit" asp-route-id="@Model.Id"
+                           class="w-full flex items-center justify-center gap-space-sm px-4 py-2.5 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors font-body-md text-body-md font-semibold">
+                            <span class="material-symbols-outlined text-[18px]">edit</span> Edit Equipment
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        (function() {
+            const showcase = document.getElementById('mainShowcaseImg');
+            if (!showcase) return;
+
+            const label = document.getElementById('activeImgLabel');
+            const counter = document.getElementById('activeImgCounter');
+            const buttons = document.querySelectorAll('.thumb-btn');
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const index = parseInt(btn.dataset.index, 10);
+
+                    showcase.style.opacity = '0.3';
+                    setTimeout(() => {
+                        showcase.src = btn.dataset.src;
+                        showcase.style.opacity = '1';
+                    }, 150);
+
+                    label.textContent = index === 0 ? 'Cover Image' : 'Image ' + (index + 1);
+                    counter.textContent = index + 1;
+
+                    buttons.forEach(b => {
+                        const active = b === btn;
+                        b.classList.toggle('ring-2', active);
+                        b.classList.toggle('ring-secondary', active);
+                        b.classList.toggle('ring-0', !active);
+                    });
+                });
+            });
+        })();
+    </script>
+}

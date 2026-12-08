@@ -1,0 +1,288 @@
+﻿@model CreateCategoryDto
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<main class="w-full pt-16 px-margin py-gutter min-h-screen bg-surface">
+    <div class="flex flex-col w-full">
+        <div class="w-full max-w-5xl mx-auto flex flex-col gap-space-lg">
+            <!-- Page Header -->
+            <div class="flex flex-col gap-space-sm">
+                <nav aria-label="Breadcrumb" class="flex items-center gap-space-sm font-label-mono text-label-mono text-on-surface-variant">
+                    <a class="hover:text-primary transition-colors" href="#">Admin</a>
+                    <span class="text-outline">/</span>
+                    <a class="hover:text-primary transition-colors" href="#">Categories</a>
+                    <span class="text-outline">/</span>
+                    <span class="text-on-surface font-medium">Create</span>
+                </nav>
+                <div class="flex flex-col gap-space-xs">
+                    <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Create New Category</h1>
+                    <p class="font-body-lg text-body-lg text-on-surface-variant">Add a new equipment category to your GearRent inventory.</p>
+                </div>
+            </div>
+            <!-- Two-Column Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+                <!-- Left/Main Column (2/3 width) -->
+                <div class="lg:col-span-8 bg-surface-container-lowest rounded-xl shadow-sm p-space-xl">
+                    <form asp-area="Admin"
+                          asp-controller="Category"
+                          asp-action="Create"
+                          method="post"
+                          class="flex flex-col gap-space-lg"
+                          id="create-category-form"
+                          novalidate>
+                        <!-- Category Name -->
+                        <div class="flex flex-col gap-space-xs">
+                            <label class="font-title-md text-title-md text-on-surface flex items-center gap-space-xs" for="category-name">
+                                <span>Category Name</span>
+                                <span aria-hidden="true" class="text-error">*</span>
+                            </label>
+                            <input class="w-full h-11 px-space-md bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:shadow-md transition-all" id="category-name" asp-for="Name" placeholder="Enter category name" required="" type="text" />
+                            <p class="font-label-mono text-label-mono text-error min-h-[16px] hidden" id="name-error"></p>
+                        </div>
+                        <!-- Description -->
+                        <div class="flex flex-col gap-space-xs">
+                            <label class="font-title-md text-title-md text-on-surface" for="category-description"> Description </label>
+                            <textarea class="w-full p-space-md bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:shadow-md transition-all resize-y" id="category-description" asp-for="Description" placeholder="Describe this equipment category" rows="4"></textarea>
+                            <p class="font-label-mono text-label-mono text-error min-h-[16px] hidden" id="description-error"></p>
+                        </div>
+                        <!-- Category Image URL -->
+                        <div class="flex flex-col gap-space-xs">
+                            <label class="font-title-md text-title-md text-on-surface" for="category-image-url"> Category Image URL </label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">link</span>
+                                <input class="w-full h-11 pl-10 pr-space-md bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:shadow-md transition-all" id="category-image-url" asp-for="ImageUrl" placeholder="https://..." type="url" />
+                            </div>
+                            <p class="font-label-mono text-label-mono text-on-surface-variant"> Enter a direct image URL (JPG, PNG, or WebP) to represent this category. </p>
+                            <p class="font-label-mono text-label-mono text-error min-h-[16px] hidden" id="url-error"></p>
+                        </div>
+                        <!-- Status Toggle -->
+
+                        <div class="flex flex-col gap-2">
+                            <label class="font-title-md text-title-md text-on-surface" for="category-status"> Status </label>
+
+                            <div class="flex items-center gap-3">
+                                <button type="button"
+                                        id="status-toggle"
+                                        role="switch"
+                                        aria-checked="true"
+                                        aria-label="Category status"
+                                        class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-secondary transition-colors duration-200">
+
+                                    <span id="status-toggle-knob"
+                                          class="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 translate-x-5 rounded-full bg-white shadow-sm transition-transform duration-200">
+                                    </span>
+                                </button>
+
+                                <span id="status-badge"
+                                      class="inline-flex items-center gap-1.5 rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold text-on-secondary-container">
+                                    <span class="h-2 w-2 rounded-full bg-secondary"></span>
+                                    Active
+                                </span>
+
+                                <input asp-for="IsActive"
+                                       type="checkbox"
+                                       id="status-input"
+                                       class="hidden"
+                                       checked />
+                            </div>
+
+                            <p class="text-xs text-on-surface-variant">
+                                Determines whether this category is active and visible on the platform.
+                            </p>
+                        </div>
+
+                        <!-- Form Feedback Banner -->
+                        <div class="hidden p-space-md rounded-lg font-body-md text-body-md items-center gap-space-sm" id="form-feedback"></div>
+                        <!-- Form Actions -->
+                        <div class="flex flex-wrap items-center justify-end gap-space-md pt-space-md">
+                            <button class="h-11 px-space-lg rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md font-semibold hover:bg-surface-container transition-colors cursor-pointer" id="cancel-btn" type="button"> Cancel </button>
+                            <button class="h-11 px-space-lg rounded-lg bg-secondary text-on-secondary font-body-md text-body-md font-semibold hover:bg-on-secondary-fixed-variant transition-colors flex items-center gap-space-sm shadow-sm cursor-pointer" id="save-btn" type="submit">
+                                <span class="material-symbols-outlined text-[20px]">check</span>
+                                <span>Save Category</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <!-- Right Column (1/3 width) -->
+                <div class="lg:col-span-4 flex flex-col gap-gutter">
+                    <!-- Live Image Preview Card -->
+                    <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+                        <div class="flex items-center justify-between">
+                            <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider"> Live Image Preview </span>
+                            <span class="material-symbols-outlined text-outline text-[18px]">visibility</span>
+                        </div>
+                        <div class="w-full aspect-[16/10] rounded-lg bg-surface-container-low flex flex-col items-center justify-center overflow-hidden relative p-space-md text-center" id="preview-container">
+                            <div class="flex flex-col items-center gap-space-sm text-on-surface-variant" id="preview-placeholder">
+                                <div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-primary-container text-[24px]">image</span>
+                                </div>
+                                <span class="font-body-sm text-body-sm">Image preview will appear here</span>
+                            </div>
+                            <img alt="Category preview" class="hidden w-full h-full object-cover rounded-lg" id="preview-image" src="" />
+                        </div>
+                        <div class="flex items-center justify-between pt-space-xs">
+                            <span class="font-headline-sm text-headline-sm text-on-surface truncate min-w-0" id="preview-title"> Untitled Category </span>
+                            <span class="font-label-mono-sm text-label-mono-sm text-on-secondary-container bg-secondary-container px-2.5 py-0.5 rounded-full uppercase shrink-0" id="preview-status-pill"> Active </span>
+                        </div>
+                    </div>
+                    <!-- Informational Card -->
+                    <div class="bg-surface-container-low rounded-xl p-space-lg flex flex-col gap-space-sm">
+                        <div class="flex items-center gap-space-sm text-primary-container">
+                            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">info</span>
+                            <h2 class="font-title-md text-title-md text-on-surface">Catalog Organization</h2>
+                        </div>
+                        <p class="font-body-md text-body-md text-on-surface-variant"> Categories are used to organize equipment in the public catalog and enable customers to filter machinery by type. </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function() {
+            const form = document.getElementById('create-category-form');
+            const nameInput = document.getElementById('category-name');
+            const descInput = document.getElementById('category-description');
+            const urlInput = document.getElementById('category-image-url');
+            const statusToggle = document.getElementById('status-toggle');
+            const statusKnob = document.getElementById('status-toggle-knob');
+            const statusBadge = document.getElementById('status-badge');
+            const statusInput = document.getElementById('status-input');
+            const nameError = document.getElementById('name-error');
+            const urlError = document.getElementById('url-error');
+            const formFeedback = document.getElementById('form-feedback');
+            const previewPlaceholder = document.getElementById('preview-placeholder');
+            const previewImage = document.getElementById('preview-image');
+            const previewTitle = document.getElementById('preview-title');
+            const previewStatusPill = document.getElementById('preview-status-pill');
+            const cancelBtn = document.getElementById('cancel-btn');
+            let isActive = true;
+            // Live title sync
+            nameInput.addEventListener('input', function() {
+                const val = nameInput.value.trim();
+                previewTitle.textContent = val || 'Untitled Category';
+                if (val) {
+                    nameError.classList.add('hidden');
+                    nameError.textContent = '';
+                }
+            });
+            // Live image URL preview
+            urlInput.addEventListener('input', function() {
+                const url = urlInput.value.trim();
+                urlError.classList.add('hidden');
+                urlError.textContent = '';
+                if (!url) {
+                    previewImage.classList.add('hidden');
+                    previewImage.src = '';
+                    previewPlaceholder.classList.remove('hidden');
+                    return;
+                }
+                try {
+                    new URL(url);
+                    previewImage.src = url;
+                } catch (e) {
+                    previewImage.classList.add('hidden');
+                    previewPlaceholder.classList.remove('hidden');
+                }
+            });
+            previewImage.addEventListener('load', function() {
+                if (urlInput.value.trim()) {
+                    previewPlaceholder.classList.add('hidden');
+                    previewImage.classList.remove('hidden');
+                }
+            });
+            previewImage.addEventListener('error', function() {
+                if (urlInput.value.trim()) {
+                    previewImage.classList.add('hidden');
+                    previewPlaceholder.classList.remove('hidden');
+                    urlError.textContent = 'Unable to load image from the provided URL.';
+                    urlError.classList.remove('hidden');
+                }
+            });
+            // Status toggle
+            statusToggle.addEventListener('click', function () {
+
+                isActive = !isActive;
+
+                // Checkbox değerini güncelle
+                statusInput.checked = isActive;
+
+                statusToggle.setAttribute('aria-checked', String(isActive));
+
+                if (isActive) {
+
+                    statusToggle.classList.remove('bg-outline');
+                    statusToggle.classList.add('bg-secondary');
+
+                    statusKnob.classList.remove('translate-x-1');
+                    statusKnob.classList.add('translate-x-6');
+
+                    statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-mono-sm text-label-mono-sm uppercase';
+
+                    statusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>Active';
+
+                    previewStatusPill.className = 'font-label-mono-sm text-label-mono-sm text-on-secondary-container bg-secondary-container px-2.5 py-0.5 rounded-full uppercase shrink-0';
+
+                    previewStatusPill.textContent = 'Active';
+
+                } else {
+
+                    statusToggle.classList.remove('bg-secondary');
+                    statusToggle.classList.add('bg-outline');
+
+                    statusKnob.classList.remove('translate-x-6');
+                    statusKnob.classList.add('translate-x-1');
+
+                    statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-mono-sm text-label-mono-sm uppercase';
+
+                    statusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>Inactive';
+
+                    previewStatusPill.className = 'font-label-mono-sm text-label-mono-sm text-on-surface-variant bg-surface-container-high px-2.5 py-0.5 rounded-full uppercase shrink-0';
+
+                    previewStatusPill.textContent = 'Inactive';
+                }
+            });
+            // Cancel reset
+            cancelBtn.addEventListener('click', function() {
+                form.reset();
+                previewTitle.textContent = 'Untitled Category';
+                previewImage.classList.add('hidden');
+                previewImage.src = '';
+                previewPlaceholder.classList.remove('hidden');
+                nameError.classList.add('hidden');
+                urlError.classList.add('hidden');
+                formFeedback.classList.add('hidden');
+                if (!isActive) {
+                    statusToggle.click();
+                }
+            });
+            // Form submission validation
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                let valid = true;
+                formFeedback.classList.add('hidden');
+                const nameVal = nameInput.value.trim();
+                if (!nameVal) {
+                    nameError.textContent = 'Category name is required.';
+                    nameError.classList.remove('hidden');
+                    valid = false;
+                } else {
+                    nameError.classList.add('hidden');
+                }
+                const urlVal = urlInput.value.trim();
+                if (urlVal) {
+                    try {
+                        new URL(urlVal);
+                    } catch (err) {
+                        urlError.textContent = 'Please enter a valid URL starting with http:// or https://';
+                        urlError.classList.remove('hidden');
+                        valid = false;
+                    }
+                }
+                if (valid) {
+                    form.submit();
+                }
+            });
+        })();
+    </script>
+</main>

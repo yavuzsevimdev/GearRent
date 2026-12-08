@@ -1,0 +1,687 @@
+﻿@model GearRent.Web.DTOs.Equipment.EquipmentListDto
+@using GearRent.Web.DTOs.Equipment
+@using System.Globalization
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = Model.Name;
+
+    var us = CultureInfo.GetCultureInfo("en-US");
+    var inv = CultureInfo.InvariantCulture;
+
+    var categoryName = string.IsNullOrWhiteSpace(Model.CategoryName) ? "Equipment" : Model.CategoryName;
+    var images = Model.Images ?? new List<string>();
+    var specs = (Model.Specifications ?? new Dictionary<string, string>()).ToList();
+    var highlights = specs.Take(4).ToList();
+    var inStock = Model.StockQuantity > 0;
+
+    var related = (ViewBag.RelatedEquipments as IEnumerable<EquipmentListDto>) ?? Enumerable.Empty<EquipmentListDto>();
+    var relatedList = related.ToList();
+}
+
+<main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]">
+    <div class="flex flex-col w-full">
+
+        <!-- Breadcrumbs -->
+        <section class="w-full px-gutter py-space-md">
+            <div class="max-w-[1440px] mx-auto">
+                <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 font-label-mono text-label-mono text-on-surface-variant">
+                    <a class="hover:text-primary transition-colors flex items-center gap-1" asp-controller="Home" asp-action="Index">
+                        <span class="material-symbols-outlined text-[16px]">home</span>
+                        <span>Home</span>
+                    </a>
+                    <span class="text-outline-variant">/</span>
+                    <a class="hover:text-primary transition-colors" asp-action="Index">Equipment</a>
+                    <span class="text-outline-variant">/</span>
+                    <a class="hover:text-primary transition-colors" asp-action="Index" asp-route-categoryId="@Model.CategoryId">@categoryName</a>
+                    <span class="text-outline-variant">/</span>
+                    <span class="text-on-surface font-semibold truncate max-w-[220px] sm:max-w-none">@Model.Name</span>
+                </nav>
+            </div>
+        </section>
+
+        <!-- Header -->
+        <header class="w-full px-gutter pb-space-lg">
+            <div class="max-w-[1440px] mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+                <div class="flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-3 py-1 rounded-full bg-primary-container text-on-primary font-label-mono-sm text-label-mono-sm tracking-wide uppercase">@categoryName</span>
+                        @if (inStock)
+                        {
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/10 text-secondary font-label-mono-sm text-label-mono-sm font-semibold">
+                                <span class="relative flex h-2 w-2">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+                                </span>
+                                @Model.StockQuantity @(Model.StockQuantity == 1 ? "Unit" : "Units") Available
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error-container text-on-error-container font-label-mono-sm text-label-mono-sm font-semibold">
+                                <span class="w-2 h-2 rounded-full bg-error"></span> Out of Stock
+                            </span>
+                        }
+                    </div>
+                    <h1 class="font-headline-xl text-headline-xl text-primary tracking-tight">@Model.Name</h1>
+                </div>
+
+                <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-md flex flex-col justify-center min-w-[280px]">
+                    <div class="flex items-baseline gap-2">
+                        <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">Daily Rate:</span>
+                        <div class="flex items-baseline">
+                            <span class="font-headline-lg text-headline-lg text-primary font-bold">$@Model.DailyPrice.ToString("#,##0.00", us)</span>
+                            <span class="font-body-md text-body-md text-on-surface-variant ml-1">/ day</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Workspace -->
+        <div class="w-full px-gutter pb-space-xl">
+            <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+
+                <!-- LEFT -->
+                <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-space-lg min-w-0">
+
+                    <!-- Gallery -->
+                    <article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+                        <div class="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-surface-container">
+                            @if (images.Any())
+                            {
+                                <img id="main-gallery-view" src="@images[0]" alt="@Model.Name"
+                                     class="w-full h-full object-cover transition-all duration-300" />
+                                <div class="absolute bottom-4 right-4 bg-surface-container-lowest/90 backdrop-blur-md px-3 py-1 rounded-md text-on-surface font-label-mono-sm text-label-mono-sm shadow-sm flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[16px]">photo_camera</span>
+                                    <span id="gallery-counter">Image 1 of @images.Count</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-outline">
+                                    <span class="material-symbols-outlined text-[56px]">image</span>
+                                    <span class="font-label-mono text-label-mono">No images available</span>
+                                </div>
+                            }
+                        </div>
+
+                        @if (images.Count > 1)
+                        {
+                            <div class="grid grid-cols-4 gap-space-sm mt-space-md">
+                                @for (var i = 0; i < images.Count; i++)
+                                {
+                                    <button type="button" data-src="@images[i]" data-index="@(i + 1)"
+                                            class="gallery-thumb group relative aspect-[16/10] rounded-lg overflow-hidden bg-surface-container transition-all @(i == 0 ? "ring-2 ring-secondary" : "ring-1 ring-outline-variant/40 hover:ring-primary")">
+                                        <img src="@images[i]" alt="@Model.Name - @(i + 1)" loading="lazy"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </article>
+
+                    <!-- Key highlights (first 4 specs) -->
+                    @if (highlights.Any())
+                    {
+                        <section class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm">
+                            @foreach (var h in highlights)
+                            {
+                                <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-2 min-w-0">
+                                    <span class="font-label-mono-sm text-label-mono-sm uppercase text-on-surface-variant truncate" title="@h.Key">@h.Key</span>
+                                    <p class="font-headline-sm text-headline-sm text-on-surface font-bold break-words">@h.Value</p>
+                                </div>
+                            }
+                        </section>
+                    }
+
+                    <!-- Description -->
+                    <article class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-secondary text-[24px]">description</span>
+                            <h2 class="font-headline-sm text-headline-sm text-primary font-bold">Equipment Profile</h2>
+                        </div>
+                        <p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed whitespace-pre-line">@Model.Description</p>
+                    </article>
+
+                    <!-- Specifications -->
+                    <article class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-secondary text-[24px]">tune</span>
+                                <h2 class="font-headline-sm text-headline-sm text-primary font-bold">Technical Specifications</h2>
+                            </div>
+                            <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant bg-surface-container-high px-2.5 py-1 rounded">@specs.Count items</span>
+                        </div>
+
+                        @if (specs.Any())
+                        {
+                            <div class="rounded-lg overflow-hidden">
+                                @for (var i = 0; i < specs.Count; i++)
+                                {
+                                    <div class="flex justify-between items-center gap-space-md py-2.5 px-space-md @(i % 2 == 0 ? "bg-surface-container-low" : "bg-surface-container-lowest")">
+                                        <span class="font-body-md text-body-md text-on-surface-variant">@specs[i].Key</span>
+                                        <span class="font-label-mono text-label-mono text-on-surface font-semibold text-right break-words">@specs[i].Value</span>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="font-body-md text-body-md text-on-surface-variant">No specifications have been added for this equipment.</p>
+                        }
+                    </article>
+                </section>
+
+                <!-- RIGHT: Rental estimate -->
+                <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24">
+                    <div class="bg-surface-container-lowest rounded-xl shadow-xl overflow-hidden">
+                        <div class="bg-primary px-space-lg py-space-md text-on-primary">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-label-mono-sm text-label-mono-sm uppercase tracking-wider text-secondary-fixed">Rental Estimate</span>
+                                @if (inStock)
+                                {
+                                    <span id="header-stock-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/10 text-secondary font-label-mono-sm text-label-mono-sm font-semibold">
+                                        <span class="relative flex h-2 w-2">
+                                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                                            <span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+                                        </span>
+                                        <span id="header-stock-text">@Model.StockQuantity @(Model.StockQuantity == 1 ? "Unit" : "Units") Available</span>
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span id="panel-stock-badge" class="inline-flex items-center gap-1 font-label-mono-sm text-label-mono-sm px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-bold">● @Model.StockQuantity in Stock</span>
+                                }
+                            </div>
+                            <h2 class="font-headline-sm text-headline-sm font-bold text-on-primary">Rental Request Calculator</h2>
+                            <p class="font-body-md text-body-md text-on-primary-container mt-1">Instant estimate based on daily rate</p>
+                        </div>
+
+                        <form id="rental-calculator-form" method="post" asp-controller="Rental" asp-action="Create"
+                              class="p-space-lg flex flex-col gap-space-md">
+                            @Html.AntiForgeryToken()
+                            @if (TempData["RentalSuccess"] != null)
+                            {
+                                <div class="alert alert-success">
+                                    @TempData["RentalSuccess"]
+                                </div>
+                            }
+
+                            @if (TempData["RentalError"] != null)
+                            {
+                                <div class="alert alert-danger">
+                                    @TempData["RentalError"]
+                                </div>
+                            }
+                            <input type="hidden" name="EquipmentId" value="@Model.Id" />
+
+                            <div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded-lg">
+                                <span class="font-body-md text-body-md text-on-surface-variant">Daily Equipment Rate</span>
+                                <span class="font-label-mono text-title-md font-bold text-primary">$@Model.DailyPrice.ToString("#,##0.00", us) <span class="font-normal text-body-sm text-on-surface-variant">/ day</span></span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+                                <div class="flex flex-col gap-1">
+                                    <label for="rental-start-date" class="font-label-mono-sm text-label-mono-sm font-semibold uppercase text-on-surface-variant flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-[16px] text-secondary">calendar_today</span> Start Date
+                                    </label>
+                                    <input id="rental-start-date" name="StartDate" type="date" required
+                                           class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg font-label-mono text-label-mono text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" />
+                                </div>
+                                <div class="flex flex-col gap-1">
+                                    <label for="rental-end-date" class="font-label-mono-sm text-label-mono-sm font-semibold uppercase text-on-surface-variant flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-[16px] text-secondary">event_available</span> End Date
+                                    </label>
+                                    <input id="rental-end-date" name="EndDate" type="date" required
+                                           class="w-full px-3 py-2 bg-surface-container-lowest rounded-lg font-label-mono text-label-mono text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" />
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col gap-1">
+                                <div class="flex items-center justify-between">
+                                    <label for="rental-qty" class="font-label-mono-sm text-label-mono-sm font-semibold uppercase text-on-surface-variant flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-[16px] text-secondary">format_list_numbered</span> Quantity (Units)
+                                    </label>
+                                    <span id="max-available-text" class="font-label-mono-sm text-label-mono-sm text-secondary font-medium">Max Available: @Model.StockQuantity</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" id="qty-decrement"
+                                            class="w-11 h-11 flex items-center justify-center rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-bold text-headline-sm transition-colors active:scale-95">
+                                        −
+                                    </button>
+                                    <input id="rental-qty" name="Quantity" type="number" min="1" max="@Math.Max(1, Model.StockQuantity)" value="1" readonly
+                                           class="flex-1 text-center py-2 bg-surface-container-lowest rounded-lg font-headline-sm text-headline-sm font-bold text-primary focus:outline-none shadow-sm" />
+                                    <button type="button" id="qty-increment"
+                                            class="w-11 h-11 flex items-center justify-center rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-bold text-headline-sm transition-colors active:scale-95">
+                                        +
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-2 mt-space-xs">
+                                <div class="flex justify-between items-center text-body-md text-on-surface-variant">
+                                    <span>Daily Equipment Rate</span>
+                                    <span class="font-label-mono text-label-mono font-medium text-on-surface">$@Model.DailyPrice.ToString("#,##0.00", us)</span>
+                                </div>
+                                <div class="flex justify-between items-center text-body-md text-on-surface-variant">
+                                    <span class="flex items-center gap-1">
+                                        Rental Duration
+                                        <span class="material-symbols-outlined text-[14px] text-outline cursor-help" title="Inclusive: (End Date - Start Date) + 1">info</span>
+                                    </span>
+                                    <span id="calc-duration-text" class="font-label-mono text-label-mono font-bold text-primary">-</span>
+                                </div>
+                                <div class="flex justify-between items-center text-body-md text-on-surface-variant">
+                                    <span>Quantity</span>
+                                    <span id="calc-qty-text" class="font-label-mono text-label-mono font-medium text-on-surface">1 Unit</span>
+                                </div>
+                                <p class="text-[11px] font-label-mono text-outline py-1">* Estimated Total = Days × $@Model.DailyPrice.ToString("#,##0.00", us) × Quantity</p>
+                                <div class="pt-2 bg-surface-container-high/60 -mx-space-md px-space-md pb-2 mt-1 rounded-b-xl flex items-baseline justify-between">
+                                    <span class="font-title-md text-title-md font-bold text-primary">Estimated Total</span>
+                                    <span id="calc-final-total" class="font-headline-md text-headline-md font-bold text-primary">$0.00</span>
+                                </div>
+                            </div>
+                            <button type="submit" id="submit-request-btn"
+                                    class="w-full py-3.5 px-space-md bg-secondary hover:bg-secondary/90 text-on-secondary rounded-lg font-title-md text-title-md font-bold transition-all shadow-md flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed">
+                                <span class="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+                                <span id="submit-btn-label">Submit Rental Request</span>
+                            </button>
+
+                            @if (User?.Identity?.IsAuthenticated == true)
+                            {
+                                <div class="flex items-start gap-2 pt-1">
+                                    <span class="material-symbols-outlined text-[16px] text-outline mt-0.5">account_circle</span>
+                                    <p class="font-body-sm text-body-sm text-on-surface-variant">Logged in as <strong>@User.Identity.Name</strong>.</p>
+                                </div>
+                            }
+                        </form>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- Related equipment -->
+        @if (relatedList.Any())
+        {
+            <section class="w-full bg-surface-container-low py-space-xl px-gutter">
+                <div class="max-w-[1440px] mx-auto flex flex-col gap-space-lg">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-space-sm">
+                        <div>
+                            <span class="font-label-mono-sm text-label-mono-sm uppercase tracking-wider text-secondary font-semibold">Fleet Complement</span>
+                            <h2 class="font-headline-lg text-headline-lg text-primary font-bold">More in @categoryName</h2>
+                        </div>
+                        <a asp-action="Index" asp-route-categoryId="@Model.CategoryId"
+                           class="inline-flex items-center gap-1 font-title-md text-body-md text-secondary hover:text-on-secondary-fixed-variant font-semibold transition-colors">
+                            <span>View All @categoryName</span>
+                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+                        @foreach (var item in relatedList)
+                        {
+                            var itemSpecs = (item.Specifications ?? new Dictionary<string, string>()).Take(3).Select(s => s.Value);
+                            <article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col">
+                                <a asp-action="Detail" asp-route-id="@item.Id" class="relative block aspect-[16/10] bg-surface-container">
+                                    @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                    {
+                                        <img src="@item.ImageUrl" alt="@item.Name" loading="lazy" class="w-full h-full object-cover" />
+                                    }
+                                    else
+                                    {
+                                        <div class="absolute inset-0 flex items-center justify-center text-outline">
+                                            <span class="material-symbols-outlined text-[48px]">image</span>
+                                        </div>
+                                    }
+                                    @if (item.StockQuantity > 0)
+                                    {
+                                        <span class="absolute top-3 left-3 bg-secondary text-on-secondary px-2.5 py-0.5 rounded-full font-label-mono-sm text-label-mono-sm font-semibold">@item.StockQuantity Available</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="absolute top-3 left-3 bg-error text-on-error px-2.5 py-0.5 rounded-full font-label-mono-sm text-label-mono-sm font-semibold">Out of Stock</span>
+                                    }
+                                </a>
+                                <div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
+                                    <div>
+                                        <h3 class="font-title-md text-title-md text-on-surface font-bold">@item.Name</h3>
+                                        @if (itemSpecs.Any())
+                                        {
+                                            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">@string.Join(" • ", itemSpecs)</p>
+                                        }
+                                        else
+                                        {
+                                            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">@item.Description</p>
+                                        }
+                                    </div>
+                                    <div class="pt-space-sm flex items-center justify-between">
+                                        <div>
+                                            <span class="font-headline-sm text-headline-sm font-bold text-primary">$@item.DailyPrice.ToString("#,##0.00", us)</span>
+                                            <span class="font-body-sm text-body-sm text-on-surface-variant">/ day</span>
+                                        </div>
+                                        <a asp-action="Detail" asp-route-id="@item.Id"
+                                           class="px-space-md py-2 bg-primary-container text-on-primary rounded-lg font-body-md text-body-md font-semibold hover:bg-primary transition-colors">View Spec</a>
+                                    </div>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                </div>
+            </section>
+        }
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        (function() {
+            const DAILY_PRICE = @Model.DailyPrice.ToString("0.####", inv);
+            const EQUIPMENT_ID = '@Model.Id';
+                    const STOCK_URL = '@Url.Action("AvailableStock", "Equipment")';
+
+            let availableStock = 0;
+            let stockRequestId = 0;
+
+            // ---------- Gallery ----------
+                    const mainView = document.getElementById('main-gallery-view');
+            const counter = document.getElementById('gallery-counter');
+                const thumbs = document.querySelectorAll('.gallery-thumb');
+                 const total = thumbs.length;
+
+                     thumbs.forEach(thumb => {
+                    thumb.addEventListener('click', () => {
+                    thumbs.forEach(t => {
+                        t.classList.remove('ring-2', 'ring-secondary');
+                                t.classList.add('ring-1', 'ring-outline-variant/40');
+                    });
+                    thumb.classList.remove('ring-1', 'ring-outline-variant/40');
+                        thumb.classList.add('ring-2', 'ring-secondary');
+
+                        mainView.style.opacity = '0.5';
+                    setTimeout(() => {
+                        mainView.src = thumb.dataset.src;
+                        if (counter) counter.textContent = 'Image ' + thumb.dataset.index + ' of ' + total;
+                                mainView.style.opacity = '1';
+                    }, 150);
+                });
+            });
+
+                        // ---------- Calculator ----------
+            const form = document.getElementById('rental-calculator-form');
+            const startInput = document.getElementById('rental-start-date');
+            const endInput = document.getElementById('rental-end-date');
+            const qtyInput = document.getElementById('rental-qty');
+                    const decBtn = document.getElementById('qty-decrement');
+            const incBtn = document.getElementById('qty-increment');
+            const durationEl = document.getElementById('calc-duration-text');
+            const qtyEl = document.getElementById('calc-qty-text');
+                    const totalEl = document.getElementById('calc-final-total');
+
+            const maxAvailableEl = document.getElementById('max-available-text');
+            const submitBtn = document.getElementById('submit-request-btn');
+            const submitLabel = document.getElementById('submit-btn-label');
+
+            const headerBadge = document.getElementById('header-stock-badge');
+            const headerText = document.getElementById('header-stock-text');
+            const panelBadge = document.getElementById('panel-stock-badge');
+
+                    const HEADER_OK = ['bg-secondary/10', 'text-secondary'];
+            const HEADER_BAD = ['bg-error-container', 'text-on-error-container'];
+                const PANEL_OK = ['bg-secondary-container', 'text-on-secondary-container'];
+                    const PANEL_BAD = ['bg-error-container', 'text-on-error-container'];
+
+                // idle: tarih yok | checking: istek sürüyor | ready: stok bilgisi güncel | error: istek başarısız
+                let stockState = 'idle';
+                 let submitting = false;
+                 let stockAbort = null;
+
+                    const fmtDate = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                const money = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                const parse = v => { const p = v.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+
+                const now = new Date();
+                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+            const later = new Date(tomorrow.getFullYear(), tomorrow.getMonth(), tomorrow.getDate() + 2);
+
+            startInput.min = fmtDate(today);
+                endInput.min = fmtDate(tomorrow);
+                startInput.value = fmtDate(tomorrow);
+            endInput.value = fmtDate(later);
+
+                function setBadge(el, ok, okClasses, badClasses) {
+                if (!el) return;
+                el.classList.remove(...(ok ? badClasses : okClasses));
+                el.classList.add(...(ok ? okClasses : badClasses));
+                    }
+
+            // Stok bilgisini ekrandaki yazı ve rozetlere yansıtır
+            function renderAvailability() {
+                        if (stockState === 'checking') {
+                    maxAvailableEl.textContent = 'Checking...';
+                    return;
+                    }
+
+                        if (stockState === 'idle') {
+                            maxAvailableEl.textContent = 'Max Available: -';
+                            return;
+                        }
+
+                        const ok = stockState === 'ready' && availableStock >= 1;
+
+                        if (stockState === 'ready') {
+                            maxAvailableEl.textContent = 'Max Available: ' + availableStock;
+                            if (headerText) headerText.textContent = ok
+                                ? availableStock + (availableStock === 1 ? ' Unit' : ' Units') + ' Available'
+                                : 'Unavailable for selected dates';
+                            if (panelBadge) panelBadge.textContent = ok ? '● ' + availableStock + ' Available' : '● Unavailable';
+                        } else {
+                            maxAvailableEl.textContent = 'Availability check failed';
+                            if (headerText) headerText.textContent = 'Availability unknown';
+                            if (panelBadge) panelBadge.textContent = '● Unknown';
+                        }
+
+                        setBadge(headerBadge, ok, HEADER_OK, HEADER_BAD);
+                        setBadge(panelBadge, ok, PANEL_OK, PANEL_BAD);
+
+                        // Yeşil "ping" noktası sadece stok varken görünsün
+                        if (headerBadge && headerBadge.firstElementChild) {
+                            headerBadge.firstElementChild.classList.toggle('hidden', !ok);
+                        }
+                    }
+
+                    // Buton ve miktar kontrollerinin tek merkezden durumu
+                    function refreshControls() {
+                        const ready = stockState === 'ready';
+                        const hasStock = ready && availableStock >= 1;
+                        const qty = parseInt(qtyInput.value, 10) || 1;
+
+                        const decOff = !hasStock || qty <= 1;
+                        const incOff = !hasStock || qty >= availableStock;
+
+                        decBtn.disabled = decOff;
+                        incBtn.disabled = incOff;
+
+                        [[decBtn, decOff], [incBtn, incOff]].forEach(([btn, off]) => {
+                            btn.classList.toggle('opacity-40', off);
+                            btn.classList.toggle('cursor-not-allowed', off);
+                        });
+
+                        incBtn.title = hasStock && qty >= availableStock ? 'Maximum available quantity reached' : '';
+
+                        submitBtn.disabled = !hasStock || submitting;
+
+                        if (!submitting) {
+                            const labels = {
+                                idle: 'Select Rental Dates',
+                                checking: 'Checking Availability...',
+                                error: 'Availability Unavailable'
+                            };
+                            submitLabel.textContent = labels[stockState] ||
+                                (availableStock >= 1 ? 'Submit Rental Request' : 'Currently Unavailable');
+                        }
+                    }
+
+                    function calculate() {
+                        if (!startInput.value || !endInput.value) {
+                            durationEl.textContent = '-';
+                            totalEl.textContent = money(0);
+                            refreshControls();
+                            return;
+                        }
+
+                        const start = parse(startInput.value);
+                        const end = parse(endInput.value);
+                        const days = Math.max(1, Math.round((end - start) / 86400000) + 1);
+
+                        let qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+
+                        // Sadece stok bilgisi güncelken üst sınırla; kontrol sürerken kullanıcının seçimini bozma
+                        if (stockState === 'ready') {
+                            qty = Math.min(Math.max(1, availableStock), qty);
+                        }
+
+                        qtyInput.value = qty;
+
+                        durationEl.textContent = days + (days === 1 ? ' Day' : ' Days');
+                        qtyEl.textContent = qty + (qty === 1 ? ' Unit' : ' Units');
+                        totalEl.textContent = money(days * DAILY_PRICE * qty);
+
+                        refreshControls();
+                    }
+
+                    // İstek göndermeden önce tarihleri düzeltir. Geçerli aralık varsa true döner.
+                    function normalizeDates() {
+                        const todayStr = fmtDate(today);
+
+                        if (startInput.value && startInput.value < todayStr) {
+                            startInput.value = todayStr;
+                        }
+
+                        if (startInput.value) {
+                            endInput.min = startInput.value;
+
+                            if (endInput.value && endInput.value < startInput.value) {
+                                endInput.value = startInput.value;
+                            }
+                        }
+
+                        return !!(startInput.value && endInput.value);
+                    }
+
+                    async function checkAvailableStock() {
+                        const requestId = ++stockRequestId;
+
+                        // Önceki isteği iptal et
+                        if (stockAbort) stockAbort.abort();
+                        stockAbort = new AbortController();
+
+                        stockState = 'checking';
+                        renderAvailability();
+                        refreshControls();
+
+                        try {
+                            const params = new URLSearchParams({
+                                id: EQUIPMENT_ID,
+                                startDate: startInput.value,
+                                endDate: endInput.value
+                            });
+
+                            const response = await fetch(`${STOCK_URL}?${params}`, {
+                                signal: stockAbort.signal,
+                                headers: { 'Accept': 'application/json' }
+                            });
+
+                            if (!response.ok) {
+                                throw new Error('Availability could not be checked (HTTP ' + response.status + ').');
+                            }
+
+                            const data = await response.json();
+
+                            // Daha yeni bir istek gönderildiyse eski sonucu kullanma
+                            if (requestId !== stockRequestId) return;
+
+                            if (!data || data.success !== true || !Number.isFinite(Number(data.availableStock))) {
+                                throw new Error('Unexpected availability response.');
+                            }
+
+                            availableStock = Math.max(0, parseInt(data.availableStock, 10));
+                            stockState = 'ready';
+                        }
+                        catch (error) {
+                            if (requestId !== stockRequestId) return;
+
+                            availableStock = 0;
+                            stockState = 'error';
+                            console.error(error);
+                        }
+
+                        renderAvailability();
+                        calculate();
+                    }
+
+                    function onDatesChanged() {
+                        if (!normalizeDates()) {
+                            // Tarih eksik: uçuştaki isteği geçersiz kıl ve eski stokla gönderimi kapat
+                            stockRequestId++;
+                            if (stockAbort) stockAbort.abort();
+
+                            availableStock = 0;
+                            stockState = 'idle';
+
+                            renderAvailability();
+                            calculate();
+                            return;
+                        }
+
+                        calculate();
+                        checkAvailableStock();
+                    }
+
+                    decBtn.addEventListener('click', () => {
+                        const cur = parseInt(qtyInput.value, 10) || 1;
+
+                        if (cur > 1) {
+                            qtyInput.value = cur - 1;
+                            calculate();
+                        }
+                    });
+
+                    incBtn.addEventListener('click', () => {
+                        const cur = parseInt(qtyInput.value, 10) || 1;
+
+                        if (cur < availableStock) {
+                            qtyInput.value = cur + 1;
+                            calculate();
+                        }
+                    });
+
+                    startInput.addEventListener('change', onDatesChanged);
+                    endInput.addEventListener('change', onDatesChanged);
+
+                    // Form gönderimi: stok bilgisi güncel değilse veya miktar aşılıyorsa gönderme
+                    form.addEventListener('submit', e => {
+                        const qty = parseInt(qtyInput.value, 10) || 1;
+
+                        if (submitting || stockState !== 'ready' || availableStock < 1 || qty > availableStock) {
+                            e.preventDefault();
+                            return;
+                        }
+
+                        submitting = true;
+                        submitBtn.disabled = true;
+                        submitLabel.textContent = 'Submitting...';
+                    });
+
+                    // Geri tuşuyla sayfaya dönüldüğünde (bfcache) durumu sıfırla ve stoğu yeniden sorgula
+                    window.addEventListener('pageshow', e => {
+                        if (e.persisted) {
+                            submitting = false;
+                            onDatesChanged();
+                        }
+                    });
+
+                    onDatesChanged();
+                })();
+    </script>
+}

@@ -1,0 +1,851 @@
+﻿@model List<EquipmentListDto>
+@{
+	Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<main class="w-full pt-16 px-margin py-gutter min-h-screen bg-surface">
+	<div class="flex flex-col w-full">
+		<!-- Top Control Bar / Header -->
+		<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
+			<div class="flex flex-col">
+				<div class="flex items-center gap-space-xs font-label-mono-sm text-label-mono-sm text-outline uppercase tracking-wider mb-space-xs">
+					<span>Admin</span>
+					<span>/</span>
+					<span class="text-secondary font-semibold">Equipment</span>
+				</div>
+				<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Equipment Management</h1>
+				<p class="font-body-md text-body-md text-on-surface-variant mt-1">Manage industrial heavy equipment inventory, telemetry states, and rental dispatch rates.</p>
+			</div>
+			<div class="flex items-center gap-space-sm self-start md:self-auto">
+				<a class="flex items-center gap-space-xs px-space-md py-2.5 rounded-lg bg-secondary hover:bg-secondary/90 text-on-secondary font-title-md text-title-md shadow-sm transition-all transform active:scale-95" href="/Admin/Equipment/Create">
+					<span class="material-symbols-outlined text-[20px]">add</span>
+					<span>Add New Equipment</span>
+				</a>
+			</div>
+		</div>
+		<!-- 4 Compact KPI Fleet Metrics Cards -->
+		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter mb-space-lg">
+			<!-- Total Equipment -->
+			<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+				<div class="flex items-center justify-between">
+					<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">Total Equipment</span>
+					<div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+						<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+					</div>
+				</div>
+				<div class="mt-space-sm flex items-baseline gap-space-xs">
+					<span class="font-headline-md text-headline-md text-primary tracking-tight">@ViewBag.TotalEquipment</span>
+					<span class="font-body-sm text-body-sm text-on-surface-variant">Registered models</span>
+				</div>
+				<div class="mt-space-sm flex items-center gap-1.5 font-label-mono-sm text-label-mono-sm text-secondary">
+					<span class="material-symbols-outlined text-[14px]">insights</span>
+					<span>100% telemetry synced</span>
+				</div>
+			</div>
+			<!-- Active Equipment -->
+			<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+				<div class="flex items-center justify-between">
+					<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">
+						Active Equipment
+					</span>
+					<div class="w-8 h-8 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-container">
+						<span class="material-symbols-outlined text-[18px]">verified</span>
+					</div>
+				</div>
+
+				<div class="mt-space-sm flex items-baseline gap-space-xs">
+					<span class="font-headline-md text-headline-md text-secondary tracking-tight">
+						@ViewBag.ActiveEquipment
+					</span>
+					<span class="font-body-sm text-body-sm text-on-surface-variant">
+						Active models
+					</span>
+				</div>
+
+				<div class="mt-space-sm flex items-center gap-1.5 font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+					<span class="w-2 h-2 rounded-full bg-secondary-fixed-dim"></span>
+					<span>@ViewBag.FleetUtilization% fleet utilization</span>
+				</div>
+			</div>
+			<!-- Inactive Equipment -->
+			<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+				<div class="flex items-center justify-between">
+					<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">
+						Inactive Equipment
+					</span>
+					<div class="w-8 h-8 rounded-lg bg-error-container flex items-center justify-center text-on-error-container">
+						<span class="material-symbols-outlined text-[18px]">build</span>
+					</div>
+				</div>
+
+				<div class="mt-space-sm flex items-baseline gap-space-xs">
+					<span class="font-headline-md text-headline-md text-error tracking-tight">
+						@ViewBag.InactiveEquipment
+					</span>
+					<span class="font-body-sm text-body-sm text-on-surface-variant">
+						Inactive models
+					</span>
+				</div>
+
+				<div class="mt-space-sm flex items-center gap-1.5 font-label-mono-sm text-label-mono-sm text-error">
+					<span class="material-symbols-outlined text-[14px]">schedule</span>
+					<span>@ViewBag.InactiveEquipmentRate% of total equipment</span>
+				</div>
+			</div>	
+			<!-- Total Stock Machines -->
+			<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+				<div class="flex items-center justify-between">
+					<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">
+						Total Stock
+					</span>
+					<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+						<span class="material-symbols-outlined text-[18px]">precision_manufacturing</span>
+					</div>
+				</div>
+
+				<div class="mt-space-sm flex items-baseline gap-space-xs">
+					<span class="font-headline-md text-headline-md text-primary tracking-tight">
+						@ViewBag.TotalStock
+					</span>
+					<span class="font-body-sm text-body-sm text-on-surface-variant">
+						Physical machines
+					</span>
+				</div>
+
+				<div class="mt-space-sm flex items-center gap-1.5 font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+					<span class="material-symbols-outlined text-[14px]">domain</span>
+					<span>Across @ViewBag.EquipmentCategoryCount categories</span>
+				</div>
+			</div>
+		</div>
+		<!-- Filter Toolbar Card -->
+		<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm mb-gutter flex flex-col gap-space-md">
+			<div class="flex flex-col lg:flex-row gap-space-md items-stretch lg:items-center justify-between">
+				<!-- Search Input -->
+				<div class="relative flex-1 min-w-[280px]">
+					<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+					<input class="w-full h-11 pl-10 pr-4 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" id="searchInput" placeholder="Search equipment by model, SKU or tag..." type="text" />
+				</div>
+				<!-- Dropdown Selectors Group -->
+				<div class="flex flex-wrap items-center gap-space-sm">
+					<!-- Category Dropdown -->
+					<div class="relative min-w-[200px]">
+						<select class="w-full h-11 appearance-none bg-surface-container-low pl-3.5 pr-9 rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shadow-sm"
+							id="categorySelect">
+
+						<option value="ALL">All Categories</option>
+
+						@foreach (var category in ViewBag.Categories)
+						{
+							<option value="@category.Name">@category.Name</option>
+						}
+
+					</select>
+						<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
+					</div>
+					<!-- Price Range Dropdown -->
+					<div class="relative min-w-[170px]">
+						<select class="w-full h-11 appearance-none bg-surface-container-low pl-3.5 pr-9 rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer shadow-sm" id="priceSelect">
+							<option value="ALL">All Daily Rates</option>
+							<option value="UNDER_200">Under $200 / day</option>
+							<option value="200_400">$200 - $400 / day</option>
+							<option value="OVER_400">$400+ / day</option>
+						</select>
+						<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
+					</div>
+					<!-- Clear Button -->
+					<button class="h-11 px-3.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-mono-sm text-label-mono-sm flex items-center gap-1.5 shadow-sm" id="clearFiltersBtn">
+						<span class="material-symbols-outlined text-[16px]">restart_alt</span>
+						<span>Clear Filters</span>
+					</button>
+				</div>
+			</div>
+			<!-- Status Tabs / Pills Sub-row -->
+			<div class="flex items-center justify-between pt-space-xs">
+				<div class="flex items-center gap-space-xs" id="statusFilterGroup">
+					<button class="status-tab px-3 py-1.5 rounded-full font-label-mono-sm text-label-mono-sm transition-all bg-primary text-on-primary shadow-sm" data-status="ALL"> All (@ViewBag.TotalEquipment) </button>
+					<button class="status-tab px-3 py-1.5 rounded-full font-label-mono-sm text-label-mono-sm transition-all bg-surface-container-low text-on-surface-variant hover:bg-surface-container" data-status="ACTIVE"> Active (@ViewBag.ActiveEquipment) </button>
+					<button class="status-tab px-3 py-1.5 rounded-full font-label-mono-sm text-label-mono-sm transition-all bg-surface-container-low text-on-surface-variant hover:bg-surface-container" data-status="INACTIVE"> Inactive (@ViewBag.InactiveEquipment) </button>
+				</div>
+				<div class="hidden sm:flex items-center gap-2 font-label-mono-sm text-label-mono-sm text-outline">
+					<span>Sort:</span>
+					<span class="text-on-surface font-semibold">Model SKU (A-Z)</span>
+				</div>
+			</div>
+		</div>
+		<!-- Equipment Data Table Container -->
+		<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden mb-space-lg" id="tableContainer">
+			<div class="overflow-x-auto">
+				<table class="w-full text-left border-collapse">
+					<thead>
+						<tr class="bg-surface-container-low text-on-surface-variant font-label-mono-sm text-label-mono-sm uppercase tracking-wider">
+							<th class="py-3.5 px-space-md">Asset Unit</th>
+							<th class="py-3.5 px-space-md">Model &amp; SKU</th>
+							<th class="py-3.5 px-space-md">Category</th>
+							<th class="py-3.5 px-space-md">Daily Rental Rate</th>
+							<th class="py-3.5 px-space-md text-center">Stock Qty</th>
+							<th class="py-3.5 px-space-md">Status</th>
+							<th class="py-3.5 px-space-md text-right">Actions</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-surface-container font-body-sm text-body-sm text-on-surface" id="equipmentTableBody">
+
+						@if (Model.Any())
+						{
+							@foreach (var item in Model)
+							{
+								<tr class="equipment-row hover:bg-surface-container-low/40 transition-colors"
+									data-category="@item.CategoryName"
+									data-model="@item.Name"
+									data-price="@item.DailyPrice"
+									data-sku="@item.Id"
+									data-status="@(item.IsActive ? "ACTIVE" : "INACTIVE")">
+
+									<!-- Asset Image -->
+									<td class="py-3 px-space-md">
+										<div class="w-16 h-12 rounded-lg bg-surface-container overflow-hidden flex-shrink-0 relative">
+											<img class="w-full h-full object-cover"
+												 src="@item.ImageUrl"
+												 alt="@item.Name" />
+										</div>
+									</td>
+
+									<!-- Model & SKU -->
+									<td class="py-3 px-space-md">
+										<div class="flex flex-col">
+											<span class="font-title-md text-title-md font-semibold text-primary leading-tight">
+												@item.Name
+											</span>
+											<span class="font-label-mono-sm text-label-mono-sm text-outline tracking-wider mt-0.5">
+												@item.Id
+											</span>
+										</div>
+									</td>
+
+									<!-- Category -->
+									<td class="py-3 px-space-md">
+										<span class="px-2.5 py-1 rounded-md bg-surface-container-high text-primary font-label-mono-sm text-label-mono-sm font-medium">
+											@item.CategoryName
+										</span>
+									</td>
+
+									<!-- Daily Rental Rate -->
+									<td class="py-3 px-space-md">
+										<div class="flex items-baseline gap-1">
+											<span class="font-label-mono text-label-mono font-semibold text-primary">
+												$@item.DailyPrice.ToString("N2")
+											</span>
+											<span class="text-outline font-label-mono-sm text-label-mono-sm">
+												/ day
+											</span>
+										</div>
+									</td>
+
+									<!-- Stock Quantity -->
+									<td class="py-3 px-space-md text-center">
+										<span class="font-label-mono text-label-mono font-bold text-primary">
+											@item.StockQuantity
+										</span>
+										<span class="block font-label-mono-sm text-label-mono-sm text-outline">
+											Units
+										</span>
+									</td>
+
+									<!-- Status -->
+									<td class="py-3 px-space-md">
+										@if (item.IsActive)
+										{
+											<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-mono-sm text-label-mono-sm font-semibold">
+												<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+												ACTIVE
+											</span>
+										}
+										else
+										{
+											<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-mono-sm text-label-mono-sm font-semibold">
+												<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+												INACTIVE
+											</span>
+										}
+									</td>
+
+									<!-- Actions -->
+									<td class="py-3 px-space-md text-right">
+										<div class="flex items-center justify-end gap-1">
+
+											<a asp-action="Detail"
+											   asp-route-id="@item.Id"
+											   class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors"
+											   title="View Detail">
+												<span class="material-symbols-outlined text-[18px]">visibility</span>
+											</a>
+
+											<a asp-action="Edit"
+											   asp-route-id="@item.Id"
+											   class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors"
+											   title="Edit Specification">
+												<span class="material-symbols-outlined text-[18px]">edit</span>
+											</a>
+
+											<a class="p-1.5 rounded-lg text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors"
+													href="/Admin/Equipment/Delete/@item.Id"
+													title="Delete Equipment">
+
+												<span class="material-symbols-outlined text-[18px]">
+													delete
+												</span>
+											</a>
+
+										</div>
+									</td>
+
+								</tr>
+							}
+						}
+					</tbody>				
+					</table>
+			</div>
+			@if(Model.Count() == 0)
+			{
+				<!-- Empty State Container (Hidden by default, shown via toggle) -->
+				<div id="emptyStateContainer"
+					 class="hidden flex-col items-center justify-center py-16 px-space-md text-center">
+					<div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center text-outline mb-space-md">
+						<span class="material-symbols-outlined text-[42px]">precision_manufacturing</span>
+					</div>
+					<h3 class="font-headline-sm text-headline-sm text-primary">No Equipment Found</h3>
+					<p class="font-body-md text-body-md text-on-surface-variant max-w-md mt-1 mb-space-lg"> No industrial assets match your selected filter criteria or no machines have been registered under this operational hub yet. </p>
+					<div class="flex items-center gap-space-sm">
+						<button class="px-space-md py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-mono-sm text-label-mono-sm transition-colors" id="resetFromEmptyBtn"> Reset Filter Parameters </button>
+						<a class="px-space-md py-2.5 rounded-lg bg-secondary hover:bg-secondary/90 text-on-secondary font-title-md text-title-md transition-colors flex items-center gap-1.5 shadow-sm" href="#">
+							<span class="material-symbols-outlined text-[18px]">add</span>
+							<span>Add First Equipment</span>
+						</a>
+					</div>
+				</div>
+			}
+			<!-- Pagination & Meta Footer -->
+			<div class="p-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-md font-body-sm text-body-sm" id="paginationBar">
+				<div class="flex items-center gap-space-md text-on-surface-variant font-label-mono-sm text-label-mono-sm">
+					<span id="paginationSummary">Showing 1 to 7 of 32 units</span>
+					<div class="flex items-center gap-1.5">
+						<span>Rows per page:</span>
+						<select id="pageSizeSelect"
+								class="bg-surface-container-lowest rounded px-2 py-1 text-on-surface font-label-mono-sm text-label-mono-sm focus:outline-none">
+							<option value="10" selected>10</option>
+							<option value="25">25</option>
+							<option value="50">50</option>
+						</select>
+					</div>
+				</div>
+				<!-- Pagination Buttons -->
+				<div id="paginationButtons"
+					 class="flex items-center gap-1 font-label-mono-sm text-label-mono-sm">
+				</div>
+			</div>
+		</div>
+		<!-- Telemetry Fleet Health Notification Banner -->
+		<div class="bg-surface-container-high rounded-xl p-space-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md">
+			<div class="flex items-center gap-space-sm">
+				<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center flex-shrink-0">
+					<span class="material-symbols-outlined text-[20px]">sync</span>
+				</div>
+				<div>
+					<h4 class="font-title-md text-title-md text-primary font-semibold">Scheduled Telemetry Diagnostic Routine</h4>
+					<p class="font-body-sm text-body-sm text-on-surface-variant">Continuous IoT telematics reading: Engine runtime, hydraulic pressure, and GPS locks active on all 28 online machines.</p>
+				</div>
+			</div>
+			<div class="flex items-center gap-space-xs font-label-mono-sm text-label-mono-sm text-secondary">
+				<span class="w-2 h-2 rounded-full bg-secondary-fixed animate-ping"></span>
+				<span class="font-semibold uppercase">Realtime Gateway Healthy</span>
+			</div>
+		</div>
+		<!-- Deactivate / Action Confirmation Modal Dialog -->
+		<div class="fixed inset-0 z-50 hidden items-center justify-center p-space-md bg-inverse-surface/60 backdrop-blur-sm" id="actionModal">
+			<div class="bg-surface-container-lowest rounded-xl max-w-lg w-full p-gutter shadow-xl transform transition-all">
+				<div class="flex items-center justify-between pb-space-sm">
+					<div class="flex items-center gap-space-sm">
+						<div class="w-10 h-10 rounded-lg bg-error-container text-on-error-container flex items-center justify-center" id="modalIconContainer">
+							<span class="material-symbols-outlined text-[22px]" id="modalIcon">warning</span>
+						</div>
+						<div>
+							<h3 class="font-headline-sm text-headline-sm text-primary" id="modalTitle">Confirm Status Change</h3>
+							<span class="font-label-mono-sm text-label-mono-sm text-outline" id="modalSkuTag">EQ-CAT-308</span>
+						</div>
+					</div>
+					<button class="w-8 h-8 rounded-lg text-outline hover:bg-surface-container flex items-center justify-center" onclick="closeModal()">
+						<span class="material-symbols-outlined text-[20px]">close</span>
+					</button>
+				</div>
+				<div class="my-space-md">
+					<p class="font-body-md text-body-md text-on-surface-variant" id="modalDescription"> Are you sure you want to deactivate <span class="font-semibold text-primary" id="modalModelName"></span> from open marketplace availability? This equipment unit will be flagged as offline and unavailable for client contract dispatch. </p>
+				</div>
+				<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+					<button class="px-space-md py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-mono-sm text-label-mono-sm transition-colors" onclick="closeModal()"> Cancel </button>
+					<button class="px-space-md py-2.5 rounded-lg bg-error text-on-error hover:bg-error/90 font-label-mono-sm text-label-mono-sm transition-colors shadow-sm flex items-center gap-1.5" id="modalConfirmBtn">
+						<span class="material-symbols-outlined text-[18px]">check_circle</span>
+						<span id="modalConfirmText">Confirm Deactivation</span>
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		// ==========================================
+		// Dynamic Sidebar Active State
+		// ==========================================
+		(function initSidebar() {
+			const navLinks = document.querySelectorAll('aside nav a[data-path]');
+
+			navLinks.forEach(link => {
+				if (link.getAttribute('data-path') === 'equipment-management') {
+					link.classList.remove('text-on-primary-container', 'hover:bg-primary/50');
+					link.classList.add('bg-primary', 'text-on-primary', 'font-title-md', 'shadow-sm');
+				}
+			});
+		})();
+
+
+		// ==========================================
+		// Filter and Pagination Elements
+		// ==========================================
+		const searchInput = document.getElementById('searchInput');
+		const categorySelect = document.getElementById('categorySelect');
+		const priceSelect = document.getElementById('priceSelect');
+		const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+		const statusTabs = document.querySelectorAll('.status-tab');
+
+		const rows = Array.from(document.querySelectorAll('#equipmentTableBody .equipment-row'));
+
+		const emptyStateContainer = document.getElementById('emptyStateContainer');
+		const paginationBar = document.getElementById('paginationBar');
+		const paginationSummary = document.getElementById('paginationSummary');
+		const paginationButtons = document.getElementById('paginationButtons');
+		const pageSizeSelect = document.getElementById('pageSizeSelect');
+		const resetFromEmptyBtn = document.getElementById('resetFromEmptyBtn');
+
+		let currentStatus = 'ALL';
+		let currentPage = 1;
+		let pageSize = parseInt(pageSizeSelect.value, 10) || 10;
+
+
+		// ==========================================
+		// Filter Rows
+		// ==========================================
+		function filterRows() {
+
+			const query = searchInput.value.toLowerCase().trim();
+			const category = categorySelect.value;
+			const priceRange = priceSelect.value;
+
+			const filteredRows = rows.filter(row => {
+
+				const model = (row.dataset.model || '').toLowerCase();
+				const sku = (row.dataset.sku || '').toLowerCase();
+				const rowCategory = row.dataset.category || '';
+				const price = parseFloat(row.dataset.price || '0');
+				const status = row.dataset.status || '';
+
+				const matchesSearch =
+					!query ||
+					model.includes(query) ||
+					sku.includes(query);
+
+				const matchesCategory =
+					category === 'ALL' ||
+					rowCategory === category;
+
+				const matchesStatus =
+					currentStatus === 'ALL' ||
+					status === currentStatus;
+
+				let matchesPrice = true;
+
+				if (priceRange === 'UNDER_200') {
+					matchesPrice = price < 200;
+				}
+				else if (priceRange === '200_400') {
+					matchesPrice = price >= 200 && price <= 400;
+				}
+				else if (priceRange === 'OVER_400') {
+					matchesPrice = price > 400;
+				}
+
+				return matchesSearch &&
+					matchesCategory &&
+					matchesStatus &&
+					matchesPrice;
+			});
+
+			renderPagination(filteredRows);
+		}
+
+
+		// ==========================================
+		// Render Pagination
+		// ==========================================
+		function renderPagination(filteredRows) {
+
+			const totalItems = filteredRows.length;
+			const totalPages = Math.ceil(totalItems / pageSize);
+
+			// No matching equipment
+			if (totalItems === 0) {
+
+				rows.forEach(row => {
+					row.style.display = 'none';
+				});
+
+				emptyStateContainer.classList.remove('hidden');
+				emptyStateContainer.classList.add('flex');
+
+				paginationBar.classList.add('hidden');
+
+				return;
+			}
+
+			// Hide empty state
+			emptyStateContainer.classList.add('hidden');
+			emptyStateContainer.classList.remove('flex');
+
+			paginationBar.classList.remove('hidden');
+
+			// Keep current page within valid range
+			if (currentPage > totalPages) {
+				currentPage = totalPages;
+			}
+
+			const startIndex = (currentPage - 1) * pageSize;
+			const endIndex = Math.min(startIndex + pageSize, totalItems);
+
+			// Hide all rows
+			rows.forEach(row => {
+				row.style.display = 'none';
+			});
+
+			// Display only current page rows
+			filteredRows.slice(startIndex, endIndex).forEach(row => {
+				row.style.display = '';
+			});
+
+			// Update pagination summary
+			paginationSummary.textContent =
+				`Showing ${startIndex + 1} to ${endIndex} of ${totalItems} units`;
+
+			// Generate pagination buttons
+			renderPageButtons(totalPages);
+		}
+
+
+		// ==========================================
+		// Generate Pagination Buttons
+		// ==========================================
+		function renderPageButtons(totalPages) {
+
+			paginationButtons.innerHTML = '';
+
+			// Previous button
+			const previousButton = document.createElement('button');
+
+			previousButton.type = 'button';
+			previousButton.className =
+				'w-8 h-8 rounded flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors disabled:opacity-40';
+
+			previousButton.innerHTML =
+				'<span class="material-symbols-outlined text-[18px]">chevron_left</span>';
+
+			previousButton.disabled = currentPage === 1;
+
+			previousButton.addEventListener('click', () => {
+
+				if (currentPage > 1) {
+					currentPage--;
+					filterRows();
+				}
+
+			});
+
+			paginationButtons.appendChild(previousButton);
+
+
+			// Page number buttons
+			for (let page = 1; page <= totalPages; page++) {
+
+				const pageButton = document.createElement('button');
+
+				pageButton.type = 'button';
+				pageButton.textContent = page;
+
+				pageButton.className = page === currentPage
+					? 'w-8 h-8 rounded bg-primary text-on-primary font-bold shadow-sm'
+					: 'w-8 h-8 rounded text-on-surface hover:bg-surface-container transition-colors';
+
+				pageButton.setAttribute('aria-current',
+					page === currentPage ? 'page' : 'false');
+
+				pageButton.addEventListener('click', () => {
+
+					currentPage = page;
+					filterRows();
+
+				});
+
+				paginationButtons.appendChild(pageButton);
+			}
+
+
+			// Next button
+			const nextButton = document.createElement('button');
+
+			nextButton.type = 'button';
+			nextButton.className =
+				'w-8 h-8 rounded flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors disabled:opacity-40';
+
+			nextButton.innerHTML =
+				'<span class="material-symbols-outlined text-[18px]">chevron_right</span>';
+
+			nextButton.disabled = currentPage === totalPages;
+
+			nextButton.addEventListener('click', () => {
+
+				if (currentPage < totalPages) {
+					currentPage++;
+					filterRows();
+				}
+
+			});
+
+			paginationButtons.appendChild(nextButton);
+		}
+
+
+		// ==========================================
+		// Search Event
+		// ==========================================
+		searchInput.addEventListener('input', () => {
+
+			currentPage = 1;
+			filterRows();
+
+		});
+
+
+		// ==========================================
+		// Category Event
+		// ==========================================
+		categorySelect.addEventListener('change', () => {
+
+			currentPage = 1;
+			filterRows();
+
+		});
+
+
+		// ==========================================
+		// Price Event
+		// ==========================================
+		priceSelect.addEventListener('change', () => {
+
+			currentPage = 1;
+			filterRows();
+
+		});
+
+
+		// ==========================================
+		// Status Filter Events
+		// ==========================================
+		statusTabs.forEach(tab => {
+
+			tab.addEventListener('click', () => {
+
+				statusTabs.forEach(t => {
+
+					t.classList.remove(
+						'bg-primary',
+						'text-on-primary',
+						'shadow-sm'
+					);
+
+					t.classList.add(
+						'bg-surface-container-low',
+						'text-on-surface-variant'
+					);
+
+				});
+
+				tab.classList.remove(
+					'bg-surface-container-low',
+					'text-on-surface-variant'
+				);
+
+				tab.classList.add(
+					'bg-primary',
+					'text-on-primary',
+					'shadow-sm'
+				);
+
+				currentStatus = tab.getAttribute('data-status');
+
+				currentPage = 1;
+				filterRows();
+
+			});
+
+		});
+
+
+		// ==========================================
+		// Page Size Event
+		// ==========================================
+		pageSizeSelect.addEventListener('change', () => {
+
+			pageSize = parseInt(pageSizeSelect.value, 10) || 10;
+
+			currentPage = 1;
+			filterRows();
+
+		});
+
+
+		// ==========================================
+		// Reset Filters
+		// ==========================================
+		function resetFilters() {
+
+			searchInput.value = '';
+			categorySelect.value = 'ALL';
+			priceSelect.value = 'ALL';
+
+			currentStatus = 'ALL';
+			currentPage = 1;
+
+			statusTabs.forEach((tab, index) => {
+
+				if (index === 0) {
+
+					tab.classList.add(
+						'bg-primary',
+						'text-on-primary',
+						'shadow-sm'
+					);
+
+					tab.classList.remove(
+						'bg-surface-container-low',
+						'text-on-surface-variant'
+					);
+
+				}
+				else {
+
+					tab.classList.remove(
+						'bg-primary',
+						'text-on-primary',
+						'shadow-sm'
+					);
+
+					tab.classList.add(
+						'bg-surface-container-low',
+						'text-on-surface-variant'
+					);
+
+				}
+
+			});
+
+			filterRows();
+		}
+
+		clearFiltersBtn.addEventListener('click', resetFilters);
+		resetFromEmptyBtn.addEventListener('click', resetFilters);
+
+
+		// ==========================================
+		// Initial Render
+		// ==========================================
+		filterRows();
+
+
+		// ==========================================
+		// Modal Handling
+		// ==========================================
+		const actionModal = document.getElementById('actionModal');
+		const modalModelName = document.getElementById('modalModelName');
+		const modalSkuTag = document.getElementById('modalSkuTag');
+		const modalTitle = document.getElementById('modalTitle');
+		const modalDescription = document.getElementById('modalDescription');
+		const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+		const modalConfirmText = document.getElementById('modalConfirmText');
+		const modalIcon = document.getElementById('modalIcon');
+		const modalIconContainer = document.getElementById('modalIconContainer');
+
+
+		// Open Modal
+		window.openModal = function(model, sku, actionType) {
+
+			modalModelName.textContent = model;
+			modalSkuTag.textContent = sku;
+
+			if (actionType === 'deactivate') {
+
+				modalTitle.textContent = 'Deactivate Fleet Asset';
+				modalIcon.textContent = 'pause_circle';
+
+				modalIconContainer.className =
+					'w-10 h-10 rounded-lg bg-error-container text-on-error-container flex items-center justify-center';
+
+				modalDescription.innerHTML =
+					`Are you sure you want to deactivate
+						<span class="font-semibold text-primary">${model}</span>
+						(${sku})? The unit will be locked from dispatch reservations.`;
+
+				modalConfirmBtn.className =
+					'px-space-md py-2.5 rounded-lg bg-error text-on-error hover:bg-error/90 font-label-mono-sm text-label-mono-sm transition-colors shadow-sm flex items-center gap-1.5';
+
+				modalConfirmText.textContent = 'Confirm Deactivation';
+
+			}
+			else {
+
+				modalTitle.textContent = 'Reactivate Fleet Asset';
+				modalIcon.textContent = 'play_circle';
+
+				modalIconContainer.className =
+					'w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center';
+
+				modalDescription.innerHTML =
+					`Return
+						<span class="font-semibold text-primary">${model}</span>
+						(${sku}) to active duty status? Unit will be discoverable immediately for jobsite leasing.`;
+
+				modalConfirmBtn.className =
+					'px-space-md py-2.5 rounded-lg bg-secondary text-on-secondary hover:bg-secondary/90 font-label-mono-sm text-label-mono-sm transition-colors shadow-sm flex items-center gap-1.5';
+
+				modalConfirmText.textContent = 'Confirm Activation';
+
+			}
+
+			actionModal.classList.remove('hidden');
+			actionModal.classList.add('flex');
+		};
+
+
+		// Close Modal
+		window.closeModal = function() {
+
+			actionModal.classList.add('hidden');
+			actionModal.classList.remove('flex');
+
+		};
+
+
+		// Modal Confirm Button
+		modalConfirmBtn.addEventListener('click', () => {
+
+			closeModal();
+
+		});
+
+	</script>
+</main>

@@ -1,0 +1,198 @@
+﻿@model CategoryListDto
+@{
+	Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+	var equipments = ViewBag.Equipments as List<EquipmentListDto>;
+}
+
+<main class="w-full pt-16 px-margin py-gutter min-h-screen bg-surface">
+	<div class="flex flex-col w-full">
+		<!-- Page Header -->
+		<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-xl">
+			<div class="flex flex-col gap-space-xs">
+				<nav aria-label="Breadcrumb" class="flex items-center gap-space-sm font-label-mono text-label-mono text-on-surface-variant">
+					<a class="hover:text-on-surface transition-colors" href="#">Admin</a>
+					<span class="text-outline">/</span>
+					<a class="hover:text-on-surface transition-colors" href="#">Categories</a>
+					<span class="text-outline">/</span>
+					<span class="text-on-surface font-medium">Details</span>
+				</nav>
+				<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Category Details</h1>
+			</div>
+			<div class="flex items-center gap-space-md">
+				<a class="inline-flex items-center justify-center gap-space-sm h-11 px-space-lg rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md font-semibold shadow-sm hover:bg-surface-container-low transition-colors" href="#">
+					<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+					<span>Back to Categories</span>
+				</a>
+				<a asp-area="Admin"
+				   asp-controller="Category"
+				   asp-action="Edit"
+				   asp-route-id="@Model.Id"
+				   class="inline-flex items-center justify-center gap-space-sm h-11 px-space-lg rounded-lg bg-secondary text-on-secondary font-body-md text-body-md font-semibold shadow-sm hover:bg-secondary/90 transition-colors">
+
+					<span class="material-symbols-outlined text-[18px]">edit</span>
+					<span>Edit Category</span>
+				</a>
+			</div>
+		</div>
+		<!-- Category Information Card -->
+		<section class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg mb-space-lg">
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
+				<!-- Left: Large Category Image -->
+				<div class="lg:col-span-5">
+					<div class="relative aspect-[16/10] w-full rounded-lg overflow-hidden bg-surface-container-low">
+						<img class="w-full h-full object-cover" data-alt="@Model.Description" src="@Model.ImageUrl" />
+						<div class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest/95 backdrop-blur-sm shadow-sm">
+							<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+							<span class="font-label-mono-sm text-label-mono-sm text-on-secondary-container uppercase tracking-wider">Fleet Category</span>
+						</div>
+					</div>
+				</div>
+				<!-- Right: Category Details -->
+				<div class="lg:col-span-7 flex flex-col justify-between gap-space-md min-w-0">
+					<div class="flex flex-wrap items-center justify-between gap-space-sm">
+						<span class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-label-mono-sm text-label-mono-sm uppercase tracking-wider @(Model.IsActive ? "bg-secondary-container text-on-secondary-container" : "bg-error-container text-on-error-container")">
+							<span class="w-1.5 h-1.5 rounded-full @(Model.IsActive ? "bg-secondary" : "bg-error")"></span>
+							@(Model.IsActive ? "Active" : "Inactive")
+						</span>
+						<div class="flex items-center gap-space-md">
+							<span class="font-label-mono text-label-mono bg-surface-container-low text-on-surface px-2.5 py-1 rounded-lg">CAT-@Model.Id</span>
+							<span class="font-label-mono text-label-mono text-on-surface-variant">Created: @Model.CreatedDate.ToString("MMM dd, yyyy")</span>
+						</div>
+					</div>
+					<div class="flex flex-col gap-space-sm">
+						<h2 class="font-headline-md text-headline-md text-on-surface">@Model.Name</h2>
+						<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">@Model.Description </p>
+					</div>
+					<div class="grid grid-cols-2 sm:grid-cols-3 gap-space-md pt-space-sm">
+						<div class="bg-surface-container-low rounded-lg p-space-md">
+							<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider block">Utilization Rate</span>
+							<span class="font-headline-sm text-headline-sm text-on-surface mt-1 block">@(((double)ViewBag.UtilizationRate).ToString("N1"))%</span>
+						</div>
+						<div class="bg-surface-container-low rounded-lg p-space-md">
+							<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider block">Avg. Daily Rate</span>
+							<span class="font-headline-sm text-headline-sm text-on-surface mt-1 block">$@(((decimal)ViewBag.AverageDailyRate).ToString("N2"))</span>
+						</div>
+						<div class="bg-surface-container-low rounded-lg p-space-md col-span-2 sm:col-span-1">
+							<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider block">Primary Hub</span>
+							<span class="font-headline-sm text-headline-sm text-on-surface mt-1 block">@ViewBag.PrimaryHub</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+		<!-- Statistics Section -->
+		<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-space-xl">
+			<!-- Total Equipment Count -->
+			<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex items-center justify-between">
+				<div class="flex flex-col gap-space-xs">
+					<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">Total Equipment Count</span>
+					<span class="font-headline-lg text-headline-lg text-on-surface">@ViewBag.totalEquipmentCount</span>
+					<span class="font-body-sm text-body-sm text-on-surface-variant">Registered fleet units</span>
+				</div>
+				<div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
+					<span class="material-symbols-outlined text-[24px]">construction</span>
+				</div>
+			</div>
+			<!-- Active Equipment Count -->
+			<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex items-center justify-between">
+				<div class="flex flex-col gap-space-xs">
+					<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">Active Equipment Count</span>
+					<span class="font-headline-lg text-headline-lg text-secondary">@ViewBag.activeEquipmentCount</span>
+					<span class="font-body-sm text-body-sm text-secondary">Ready for dispatch</span>
+				</div>
+				<div class="w-12 h-12 rounded-xl bg-secondary-container flex items-center justify-center text-on-secondary-container">
+					<span class="material-symbols-outlined text-[24px]">check_circle</span>
+				</div>
+			</div>
+			<!-- Inactive Equipment Count -->
+			<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex items-center justify-between">
+				<div class="flex flex-col gap-space-xs">
+					<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">Inactive Equipment Count</span>
+					<span class="font-headline-lg text-headline-lg text-on-surface-variant">@ViewBag.inactiveEquipmentCount</span>
+					<span class="font-body-sm text-body-sm text-on-surface-variant">Scheduled maintenance</span>
+				</div>
+				<div class="w-12 h-12 rounded-xl bg-surface-container-low flex items-center justify-center text-on-surface-variant">
+					<span class="material-symbols-outlined text-[24px]">pause_circle</span>
+				</div>
+			</div>
+		</section>
+		<!-- Assigned Equipment Section -->
+		<section class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+			<div class="p-space-lg flex flex-col sm:flex-row sm:items-center justify-between gap-space-md bg-surface-container-lowest">
+				<div class="flex items-center gap-space-sm">
+					<h3 class="font-headline-sm text-headline-sm text-on-surface">Equipment in this Category</h3>
+					<span class="font-label-mono-sm text-label-mono-sm bg-surface-container-low text-on-surface-variant px-2.5 py-0.5 rounded-full">@equipments.Count() Models</span>
+				</div>
+			</div>
+			<!-- Equipment Table -->
+			@if(equipments.Count() > 0)
+			{
+				<div class="overflow-x-auto">
+				<table class="w-full text-left border-collapse">
+					<thead>
+						<tr class="bg-surface-container-low">
+							<th class="py-3.5 px-space-lg font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">Equipment Image</th>
+							<th class="py-3.5 px-space-lg font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">Equipment Name</th>
+							<th class="py-3.5 px-space-lg font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">Daily Rental Price</th>
+							<th class="py-3.5 px-space-lg font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">Stock Quantity</th>
+							<th class="py-3.5 px-space-lg font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider text-right">Status</th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var item in equipments)
+						{
+							<tr class="bg-surface-container-lowest hover:bg-surface-container-low/60 transition-colors">
+								<td class="py-4 px-space-lg">
+									<div class="w-16 h-11 rounded-lg overflow-hidden bg-surface-container-low">
+										<img class="w-full h-full object-cover"
+											 src="@item.ImageUrl"
+											 alt="@item.Name" />
+									</div>
+								</td>
+
+								<td class="py-4 px-space-lg">
+									<span class="font-body-md text-body-md font-semibold text-on-surface block">
+										@item.Name
+									</span>
+									<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+										@item.Id
+									</span>
+								</td>
+
+								<td class="py-4 px-space-lg font-label-mono text-label-mono text-on-surface">
+									$@item.DailyPrice.ToString("N2") / day
+								</td>
+
+								<td class="py-4 px-space-lg font-label-mono text-label-mono text-on-surface-variant">
+									@item.StockQuantity Units
+								</td>
+
+								<td class="py-4 px-space-lg text-right">
+									<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label-mono-sm text-label-mono-sm uppercase tracking-wider @(item.IsActive ? "bg-secondary-container text-on-secondary-container" : "bg-surface-container text-on-surface-variant")">
+										<span class="w-1.5 h-1.5 rounded-full @(item.IsActive ? "bg-secondary" : "bg-outline")"></span>
+										@(item.IsActive ? "Active" : "Inactive")
+									</span>
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+			}
+			else
+			{
+				<!-- Empty State Block (Hidden by default) -->
+				<div class="py-space-xl px-space-lg flex flex-col items-center justify-center text-center gap-space-md">
+					<div class="w-14 h-14 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface-variant">
+						<span class="material-symbols-outlined text-[28px]">inventory_2</span>
+					</div>
+					<div class="flex flex-col gap-space-xs max-w-md">
+						<p class="font-title-md text-title-md text-on-surface">No equipment has been assigned to this category yet.</p>
+						<p class="font-body-md text-body-md text-on-surface-variant">Assign existing fleet units or register new machinery to populate this category.</p>
+					</div>
+				</div>
+			}
+			
+		</section>
+	</div>
+</main>

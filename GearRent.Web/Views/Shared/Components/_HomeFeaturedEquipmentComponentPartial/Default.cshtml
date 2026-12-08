@@ -1,0 +1,107 @@
+﻿@model List<EquipmentListViewModel>
+
+<section class="w-full py-20 px-gutter bg-surface-container-low">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+            <div>
+                <span class="font-label-mono text-label-mono font-semibold uppercase tracking-wider text-secondary">Verified Dispatch Fleet</span>
+                <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight mt-1"> Popular Equipment in High Demand </h2>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-highest text-on-surface-variant font-label-mono-sm text-label-mono-sm">
+                    <span class="w-2 h-2 rounded-full bg-secondary"></span> Real-time telemetry checked every 15 min
+                </span>
+            </div>
+        </div>
+        <!-- Equipment Units Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            @foreach (var equipment in Model)
+            {
+                <div class="flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300">
+
+                    <div class="relative h-48 w-full bg-surface-container overflow-hidden">
+
+                        @if (!string.IsNullOrWhiteSpace(equipment.ImageUrl))
+                        {
+                            <img class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                                 src="@equipment.ImageUrl"
+                                 alt="@equipment.Name" />
+                        }
+                        else
+                        {
+                            <div class="w-full h-full flex items-center justify-center text-outline">
+                                <span class="material-symbols-outlined text-5xl">image</span>
+                            </div>
+                        }
+
+                        <div class="absolute top-3 left-3 flex gap-2">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container/90 backdrop-blur text-on-secondary-container font-label-mono-sm text-label-mono-sm font-bold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                                In Stock (@equipment.StockQuantity)
+                            </span>
+                        </div>
+
+                        <div class="absolute bottom-3 right-3">
+                            <span class="px-2 py-0.5 rounded bg-primary/80 backdrop-blur text-on-primary font-label-mono-sm text-label-mono-sm">
+                                @equipment.CategoryName
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="p-5 flex flex-col flex-1">
+
+                        <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">
+                            @equipment.Name
+                        </h3>
+
+                        <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                            @equipment.Description
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-2 my-4 pt-3 border-t border-surface-container-high">
+
+                            @foreach (var specification in equipment.Specifications.Take(2))
+                            {
+                                <div class="flex flex-col">
+                                    <span class="font-label-mono-sm text-label-mono-sm text-outline uppercase">
+                                        @specification.Key
+                                    </span>
+
+                                    <span class="font-label-mono text-label-mono font-bold text-on-surface">
+                                        @specification.Value
+                                    </span>
+                                </div>
+                            }
+
+                        </div>
+
+                        <div class="mt-auto pt-3 border-t border-surface-container-high flex items-center justify-between">
+
+                            <div>
+                                <span class="font-headline-md text-headline-md font-bold text-primary">
+                                    $@equipment.DailyPrice.ToString("N2")
+                                </span>
+
+                                <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                                    /day
+                                </span>
+                            </div>
+
+                            <a href="/Equipment/Detail/@equipment.Id"
+                               class="px-3.5 py-2 rounded-lg bg-secondary hover:bg-secondary-container hover:text-on-secondary-container text-on-secondary font-title-md text-body-md font-semibold transition-colors flex items-center gap-1">
+
+                                <span>Rent Now</span>
+                                <span class="material-symbols-outlined text-[16px]">bolt</span>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+        </div>
+    </div>
+</section>

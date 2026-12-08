@@ -1,0 +1,51 @@
+﻿@model List<CategoryEquipmentCountDto>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml"; 
+}
+
+<main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]">
+	<div class="flex flex-col w-full">
+		<section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin pt-space-lg pb-space-xl">
+			<nav aria-label="Breadcrumb" class="flex items-center gap-space-xs mb-space-md">
+				<a class="font-label-mono text-label-mono text-on-surface-variant hover:text-primary transition-colors" data-path="home" href="#">Home</a>
+				<span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+				<span class="font-label-mono text-label-mono text-primary font-semibold">Categories</span>
+			</nav>
+			<div class="flex flex-col gap-space-sm max-w-3xl">
+				<h1 class="font-headline-xl text-headline-xl text-primary tracking-tight">Explore Equipment Categories</h1>
+				<p class="font-body-lg text-body-lg text-on-surface-variant">Browse our certified fleet of heavy construction machinery and industrial equipment by category.</p>
+			</div>
+		</section>
+		<section class="w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin pb-space-xl">
+			<div class="flex flex-col gap-space-lg">
+				@foreach (var item in Model)
+				{
+					<article class="group bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all duration-200 p-space-md md:p-space-lg flex flex-col md:flex-row items-stretch gap-space-lg">
+						<div class="w-full md:w-[38%] shrink-0 overflow-hidden rounded-lg bg-surface-container-low">
+							<img alt="@item.Name" class="w-full h-56 md:h-64 object-cover rounded-lg group-hover:scale-[1.02] transition-transform duration-300" data-alt="@item.Description" src="@item.ImageUrl" />
+						</div>
+						<div class="w-full md:w-[62%] flex flex-col justify-between gap-space-md py-space-xs">
+							<div class="flex flex-col gap-space-sm">
+								<div class="flex flex-wrap items-center justify-between gap-space-sm">
+									<h2 class="font-headline-md text-headline-md text-on-surface">@item.Name</h2>
+									<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-mono-sm text-label-mono-sm uppercase tracking-wider">
+										<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> @item.EquipmentCount Equipment Available
+									</span>
+								</div>
+								<p class="font-body-lg text-body-lg text-on-surface-variant line-clamp-3"> @item.Description </p>
+							</div>
+							<div class="flex items-center justify-end pt-space-sm">
+								<a class="inline-flex items-center justify-center gap-2 px-space-lg py-3 bg-secondary hover:bg-secondary-container hover:text-on-secondary-container text-on-secondary rounded-lg font-title-md text-body-md font-semibold transition-colors shadow-sm" data-path="equipment-catalog" asp-controller="Equipment"
+								   asp-action="Index"
+								   asp-route-categoryId="@item.Id">
+									<span>View Equipments</span>
+									<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+								</a>
+							</div>
+						</div>
+					</article>
+				}
+			</div>
+		</section>
+	</div>
+</main>

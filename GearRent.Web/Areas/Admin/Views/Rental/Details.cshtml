@@ -1,0 +1,428 @@
+﻿@model AdminRentalDto
+@using GearRent.Web.Entities
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Rental Details";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var us = CultureInfo.GetCultureInfo("en-US");
+    var inv = CultureInfo.InvariantCulture;
+
+    var days = Math.Max(1, (Model.EndDate.Date - Model.StartDate.Date).Days + 1);
+    var shortId = string.IsNullOrEmpty(Model.RentalId)
+        ? "-"
+        : (Model.RentalId.Length > 6 ? Model.RentalId[^6..] : Model.RentalId).ToUpperInvariant();
+
+    (string Label, string Badge, string Dot, string Hint) StatusInfo(RentalStatus s) => s switch
+    {
+        RentalStatus.Pending => ("Pending", "bg-tertiary-fixed text-on-tertiary-fixed-variant", "bg-on-tertiary-container animate-pulse", "Awaiting admin approval"),
+        RentalStatus.Approved => ("Approved", "bg-secondary-container text-on-secondary-container", "bg-secondary", "Units are reserved for these dates"),
+        RentalStatus.Rejected => ("Rejected", "bg-error-container text-on-error-container", "bg-error", "This request was declined"),
+        RentalStatus.Cancelled => ("Cancelled", "bg-surface-container-high text-on-surface-variant", "bg-outline", "Cancelled by the customer"),
+        RentalStatus.Completed => ("Completed", "bg-primary-fixed text-on-primary-fixed", "bg-primary-container", "Rental has been completed"),
+        _ => (s.ToString(), "bg-surface-container-high text-on-surface-variant", "bg-outline", "")
+    };
+
+    var info = StatusInfo(Model.Status);
+    var isPending = Model.Status == RentalStatus.Pending;
+    var isApproved = Model.Status == RentalStatus.Approved;
+    var hasConflict = isPending && Model.AvailableForPeriod < Model.Quantity;
+
+    var name = (Model.CustomerName ?? "").Trim();
+    var initials = string.Concat(
+        name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    if (string.IsNullOrEmpty(initials)) initials = "?";
+
+    var periodText = $"{Model.StartDate.ToString("MMM dd, yyyy", inv)} - {Model.EndDate.ToString("MMM dd, yyyy", inv)}";
+}
+
+<main class="w-full pt-16 px-margin py-gutter min-h-screen bg-surface">
+    <div class="flex flex-col w-full gap-space-lg">
+
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-space-md pb-space-lg border-b border-outline-variant">
+            <div class="space-y-space-xs">
+                <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label-mono text-label-mono text-on-surface-variant">
+                    <a class="hover:text-primary transition-colors" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                    <span>/</span>
+                    <a class="hover:text-primary transition-colors" asp-action="Index">Rentals</a>
+                    <span>/</span>
+                    <span class="text-primary font-semibold">#@shortId</span>
+                </nav>
+                <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Rental Details</h1>
+                <p class="font-body-md text-body-md text-on-surface-variant">View and manage rental request information.</p>
+            </div>
+            <a asp-action="Index"
+               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md font-semibold hover:bg-surface-container-low hover:border-outline transition-colors shrink-0">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                <span>Back to Rentals</span>
+            </a>
+        </header>
+
+        <!-- Status bar -->
+        <section aria-label="Rental Status" class="flex flex-wrap items-center justify-between gap-space-md bg-surface-container-lowest border border-outline-variant rounded-xl px-space-lg py-space-md shadow-sm">
+            <div class="flex items-center gap-3">
+                <span class="font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider">Current Status</span>
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full @info.Badge font-label-mono text-label-mono font-semibold">
+                    <span class="w-2 h-2 rounded-full @info.Dot"></span> @info.Label
+                </span>
+            </div>
+            <div class="font-label-mono text-label-mono text-on-surface-variant">@info.Hint</div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+
+            <!-- LEFT -->
+            <div class="lg:col-span-8 space-y-gutter min-w-0">
+
+                <!-- Rental information -->
+                <section class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+                    <div class="px-space-lg py-space-md border-b border-outline-variant bg-surface-container-low/50 flex items-center gap-2.5">
+                        <span class="material-symbols-outlined text-primary text-[20px]">assignment</span>
+                        <h2 class="font-headline-sm text-headline-sm text-primary">Rental Information</h2>
+                    </div>
+                    <div class="p-space-lg grid grid-cols-1 sm:grid-cols-2 gap-x-gutter gap-y-space-md">
+                        <div class="sm:col-span-2 p-space-md rounded-lg bg-surface-container-low border border-outline-variant/60">
+                            <div class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase mb-1">Rental ID</div>
+                            <div class="font-label-mono text-label-mono text-primary font-semibold break-all">@Model.RentalId</div>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="font-body-sm text-body-sm text-on-surface-variant">Request Date</div>
+                            <div class="font-label-mono text-label-mono text-on-surface font-medium">@Model.RequestDate.ToString("MMM dd, yyyy, HH:mm", inv)</div>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="font-body-sm text-body-sm text-on-surface-variant">Rental Status</div>
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full @info.Badge font-label-mono-sm text-label-mono-sm font-semibold">
+                                    <span class="w-1.5 h-1.5 rounded-full @info.Dot"></span> @info.Label
+                                </span>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="font-body-sm text-body-sm text-on-surface-variant">Start Date</div>
+                            <div class="font-label-mono text-label-mono text-on-surface font-medium">@Model.StartDate.ToString("MMM dd, yyyy", inv)</div>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="font-body-sm text-body-sm text-on-surface-variant">End Date</div>
+                            <div class="font-label-mono text-label-mono text-on-surface font-medium">@Model.EndDate.ToString("MMM dd, yyyy", inv)</div>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="font-body-sm text-body-sm text-on-surface-variant">Rental Duration</div>
+                            <div class="font-label-mono text-label-mono text-on-surface font-semibold">@days @(days == 1 ? "Day" : "Days")</div>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="font-body-sm text-body-sm text-on-surface-variant">Quantity</div>
+                            <div class="font-label-mono text-label-mono text-on-surface font-semibold">@Model.Quantity @(Model.Quantity == 1 ? "Unit" : "Units")</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Equipment information -->
+                <section class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+                    <div class="px-space-lg py-space-md border-b border-outline-variant bg-surface-container-low/50 flex items-center gap-2.5">
+                        <span class="material-symbols-outlined text-primary text-[20px]">precision_manufacturing</span>
+                        <h2 class="font-headline-sm text-headline-sm text-primary">Equipment Information</h2>
+                    </div>
+                    <div class="p-space-lg flex flex-col sm:flex-row items-start sm:items-center gap-space-lg">
+                        <div class="w-full sm:w-44 h-32 rounded-lg bg-surface-container-low border border-outline-variant overflow-hidden shrink-0 flex items-center justify-center">
+                            @if (!string.IsNullOrWhiteSpace(Model.EquipmentImage))
+                            {
+                                <img src="@Model.EquipmentImage" alt="@Model.EquipmentName" class="w-full h-full object-cover" />
+                            }
+                            else
+                            {
+                                <span class="material-symbols-outlined text-[40px] text-outline">image</span>
+                            }
+                        </div>
+                        <div class="space-y-space-sm flex-1 min-w-0">
+                            <div class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container text-primary font-label-mono-sm text-label-mono-sm break-all">
+                                @Model.EquipmentId
+                            </div>
+                            <h3 class="font-headline-md text-headline-md text-primary break-words">@Model.EquipmentName</h3>
+                            <div class="flex flex-wrap items-center gap-space-sm">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-low font-label-mono-sm text-label-mono-sm text-on-surface">
+                                    <span class="material-symbols-outlined text-[14px] text-primary">inventory_2</span>
+                                    Fleet Stock: @Model.StockQuantity @(Model.StockQuantity == 1 ? "Unit" : "Units")
+                                </span>
+                                <a asp-area="Admin" asp-controller="Equipment" asp-action="Detail" asp-route-id="@Model.EquipmentId"
+                                   class="inline-flex items-center gap-1 font-body-md text-body-md font-semibold text-primary hover:text-secondary transition-colors">
+                                    View equipment <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Stock check (pending only) -->
+                @if (isPending)
+                {
+                    <section class="rounded-xl border @(hasConflict ? "border-error/30 bg-error-container/40" : "border-secondary/20 bg-secondary-container/20") px-space-lg py-space-md flex items-start gap-space-md">
+                        <span class="material-symbols-outlined text-[24px] @(hasConflict ? "text-error" : "text-secondary")">@(hasConflict ? "warning" : "verified")</span>
+                        <div>
+                            <h2 class="font-title-md text-title-md @(hasConflict ? "text-on-error-container" : "text-secondary")">
+                                @(hasConflict ? "Not enough stock for these dates" : "Stock is available")
+                            </h2>
+                            <p class="font-body-md text-body-md text-on-surface mt-1">
+                                Requested <strong>@Model.Quantity</strong>,
+                                available for @periodText: <strong>@Math.Max(0, Model.AvailableForPeriod)</strong> of @Model.StockQuantity.
+                                @if (!hasConflict)
+                                {
+                                    <span> @(Model.AvailableForPeriod - Model.Quantity) will remain after approval.</span>
+                                }
+                                else
+                                {
+                                    <span> This request cannot be approved.</span>
+                                }
+                            </p>
+                        </div>
+                    </section>
+                }
+
+                <!-- Admin note -->
+                <section class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+                    <div class="px-space-lg py-space-md border-b border-outline-variant bg-surface-container-low/50 flex items-center gap-2.5">
+                        <span class="material-symbols-outlined text-primary text-[20px]">sticky_note_2</span>
+                        <h2 class="font-headline-sm text-headline-sm text-primary">Admin Note</h2>
+                    </div>
+                    <div class="p-space-lg">
+                        <div class="p-space-md rounded-lg bg-surface-container-low border border-outline-variant/70">
+                            @if (string.IsNullOrWhiteSpace(Model.AdminNote))
+                            {
+                                <p class="font-body-md text-body-md text-on-surface-variant italic">No admin note.</p>
+                            }
+                            else
+                            {
+                                <p class="font-body-lg text-body-lg text-on-surface leading-relaxed whitespace-pre-line">@Model.AdminNote</p>
+                            }
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="lg:col-span-4 space-y-gutter">
+
+                <!-- Customer -->
+                <section class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+                    <div class="px-space-lg py-space-md border-b border-outline-variant bg-surface-container-low/50 flex items-center gap-2.5">
+                        <span class="material-symbols-outlined text-primary text-[20px]">person</span>
+                        <h2 class="font-headline-sm text-headline-sm text-primary">Customer Information</h2>
+                    </div>
+                    <div class="p-space-lg space-y-space-md">
+                        <div class="flex items-center gap-space-md">
+                            <div class="w-12 h-12 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-headline-sm text-headline-sm shrink-0">@initials</div>
+                            <div class="min-w-0">
+                                <div class="font-title-md text-title-md text-primary truncate" title="@Model.CustomerName">@Model.CustomerName</div>
+                            </div>
+                        </div>
+                        <div class="pt-space-md border-t border-outline-variant/60 space-y-space-sm">
+                            <div>
+                                <div class="font-body-sm text-body-sm text-on-surface-variant">Customer Email</div>
+                                <a href="mailto:@Model.CustomerEmail" class="font-body-md text-body-md text-on-surface font-medium break-all hover:text-primary">@Model.CustomerEmail</a>
+                            </div>
+                            <div>
+                                <div class="font-body-sm text-body-sm text-on-surface-variant">Customer ID</div>
+                                <div class="font-label-mono text-label-mono text-on-surface break-all">@Model.UserId</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Pricing -->
+                <section class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+                    <div class="px-space-lg py-space-md border-b border-outline-variant bg-surface-container-low/50 flex items-center gap-2.5">
+                        <span class="material-symbols-outlined text-primary text-[20px]">receipt_long</span>
+                        <h2 class="font-headline-sm text-headline-sm text-primary">Pricing Information</h2>
+                    </div>
+                    <div class="p-space-lg space-y-space-md">
+                        <div class="space-y-space-sm">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-body-md text-body-md text-on-surface-variant">Daily Rental Price</span>
+                                <span class="font-label-mono text-label-mono text-on-surface font-medium">$@Model.DailyPrice.ToString("#,##0.00", us)</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-body-md text-body-md text-on-surface-variant">Rental Duration</span>
+                                <span class="font-label-mono text-label-mono text-on-surface font-medium">@days @(days == 1 ? "Day" : "Days")</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-body-md text-body-md text-on-surface-variant">Quantity</span>
+                                <span class="font-label-mono text-label-mono text-on-surface font-medium">@Model.Quantity @(Model.Quantity == 1 ? "Unit" : "Units")</span>
+                            </div>
+                        </div>
+                        <div class="pt-space-md border-t border-outline-variant flex items-baseline justify-between gap-2">
+                            <span class="font-title-md text-title-md text-primary">Total Rental Price</span>
+                            <span class="font-headline-md text-headline-md text-primary font-bold">$@Model.TotalPrice.ToString("#,##0.00", us)</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Actions -->
+                <section class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+                    <div class="px-space-lg py-space-md border-b border-outline-variant bg-surface-container-low/50 flex items-center gap-2.5">
+                        <span class="material-symbols-outlined text-primary text-[20px]">verified_user</span>
+                        <h2 class="font-headline-sm text-headline-sm text-primary">Admin Actions</h2>
+                    </div>
+                    <div class="p-space-lg space-y-space-sm">
+                        @if (isPending)
+                        {
+                            <button type="button" id="open-approve" @(hasConflict ? "disabled" : "")
+                                    class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-secondary text-on-secondary font-body-md text-body-md font-semibold hover:bg-on-secondary-fixed-variant transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                                <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                                <span>Approve Request</span>
+                            </button>
+                            @if (hasConflict)
+                            {
+                                <p class="font-body-sm text-body-sm text-error">Approval is disabled because of insufficient stock.</p>
+                            }
+                            <button type="button" id="open-reject"
+                                    class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-error text-on-error font-body-md text-body-md font-semibold hover:bg-on-error-container transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">cancel</span>
+                                <span>Reject Request</span>
+                            </button>
+                        }
+                        else if (isApproved)
+                        {
+                            <form asp-action="Complete" method="post">
+                                <input type="hidden" name="id" value="@Model.RentalId" />
+                                <button type="submit"
+                                        class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-on-primary font-body-md text-body-md font-semibold hover:bg-primary-container transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">task_alt</span>
+                                    <span>Mark as Completed</span>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <p class="font-body-md text-body-md text-on-surface-variant">No actions are available for this rental status.</p>
+                        }
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+
+@if (isPending)
+{
+    <!-- Reject modal -->
+    <div id="reject-request-modal" role="dialog" aria-modal="true" aria-labelledby="reject-modal-title"
+         class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-primary/60 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-xl shadow-xl overflow-hidden">
+            <div class="px-space-lg py-space-md border-b border-outline-variant flex items-center justify-between">
+                <h3 id="reject-modal-title" class="font-headline-sm text-headline-sm text-primary">Reject Rental Request</h3>
+                <button type="button" data-close-modal aria-label="Close modal" class="text-on-surface-variant hover:text-primary">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+            <form asp-action="Reject" method="post">
+                <input type="hidden" name="id" value="@Model.RentalId" />
+                <div class="p-space-lg space-y-space-md">
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+                        Please provide a reason for rejecting request
+                        <span class="font-label-mono text-label-mono text-primary">#@shortId</span>.
+                        The customer will see this note.
+                    </p>
+                    <div class="space-y-space-xs">
+                        <label for="reject-reason" class="block font-body-sm text-body-sm font-semibold text-on-surface">Quick reason</label>
+                        <select id="reject-reason"
+                                class="w-full h-11 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest font-body-md text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+                            <option value="">Select a reason...</option>
+                            <option>Equipment is not available for the selected dates.</option>
+                            <option>Requested quantity exceeds our available fleet.</option>
+                            <option>The equipment is scheduled for maintenance during these dates.</option>
+                            <option>We could not verify the account details.</option>
+                        </select>
+                    </div>
+                    <div class="space-y-space-xs">
+                        <label for="rejection-reason" class="block font-body-sm text-body-sm font-semibold text-on-surface">Rejection note *</label>
+                        <textarea id="rejection-reason" name="adminNote" rows="4" maxlength="500" required
+                                  placeholder="Enter reason for rejection..."
+                                  class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20"></textarea>
+                    </div>
+                </div>
+                <div class="px-space-lg py-space-md bg-surface-container-low border-t border-outline-variant flex items-center justify-end gap-space-sm">
+                    <button type="button" data-close-modal
+                            class="px-4 py-2 min-h-[44px] rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md font-semibold text-on-surface hover:bg-surface-container-low">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="px-4 py-2 min-h-[44px] rounded-lg bg-error text-on-error font-body-md text-body-md font-semibold hover:bg-on-error-container">
+                        Confirm Rejection
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Approve modal -->
+    <div id="approve-request-modal" role="dialog" aria-modal="true" aria-labelledby="approve-modal-title"
+         class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-primary/60 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-xl shadow-xl overflow-hidden">
+            <div class="px-space-lg py-space-md border-b border-outline-variant flex items-center justify-between">
+                <h3 id="approve-modal-title" class="font-headline-sm text-headline-sm text-primary">Approve Rental Request</h3>
+                <button type="button" data-close-modal aria-label="Close modal" class="text-on-surface-variant hover:text-primary">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+            <form asp-action="Approve" method="post">
+                <input type="hidden" name="id" value="@Model.RentalId" />
+                <div class="p-space-lg space-y-space-md">
+                    <p class="font-body-md text-body-md text-on-surface-variant">
+                        Approve request <span class="font-label-mono text-label-mono text-primary">#@shortId</span>
+                        for <strong class="text-primary">@Model.CustomerName</strong>?
+                    </p>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">
+                        This reserves @Model.Quantity @(Model.Quantity == 1 ? "unit" : "units") of @Model.EquipmentName
+                        for @periodText.
+                    </p>
+                    <div class="space-y-space-xs">
+                        <label for="approve-note" class="block font-body-sm text-body-sm font-semibold text-on-surface">Note to customer (optional)</label>
+                        <textarea id="approve-note" name="adminNote" rows="3" maxlength="500"
+                                  class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20"></textarea>
+                    </div>
+                </div>
+                <div class="px-space-lg py-space-md bg-surface-container-low border-t border-outline-variant flex items-center justify-end gap-space-sm">
+                    <button type="button" data-close-modal
+                            class="px-4 py-2 min-h-[44px] rounded-lg bg-surface-container-lowest border border-outline-variant font-body-md text-body-md font-semibold text-on-surface hover:bg-surface-container-low">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="px-4 py-2 min-h-[44px] rounded-lg bg-secondary text-on-secondary font-body-md text-body-md font-semibold hover:bg-on-secondary-fixed-variant">
+                        Confirm Approval
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function() {
+            const approveModal = document.getElementById('approve-request-modal');
+            const rejectModal = document.getElementById('reject-request-modal');
+            if (!approveModal || !rejectModal) return;
+
+            const show = m => { m.classList.remove('hidden'); m.classList.add('flex'); };
+            const hide = m => { m.classList.add('hidden'); m.classList.remove('flex'); };
+
+            const openApprove = document.getElementById('open-approve');
+            const openReject = document.getElementById('open-reject');
+            if (openApprove) openApprove.addEventListener('click', () => show(approveModal));
+            if (openReject) openReject.addEventListener('click', () => show(rejectModal));
+
+            [approveModal, rejectModal].forEach(m => {
+                m.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => hide(m)));
+                m.addEventListener('click', e => { if (e.target === m) hide(m); });
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') { hide(approveModal); hide(rejectModal); }
+            });
+
+            document.getElementById('reject-reason').addEventListener('change', function() {
+                if (this.value) document.getElementById('rejection-reason').value = this.value;
+            });
+        })();
+    </script>
+}

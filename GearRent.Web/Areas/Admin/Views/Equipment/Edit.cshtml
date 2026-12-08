@@ -1,0 +1,607 @@
+﻿@model GearRent.Web.DTOs.Equipment.UpdateEquipmentDto
+@using GearRent.Web.DTOs.Category
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Edit Equipment";
+    var categories = (IEnumerable<CategoryListDto>)ViewBag.Categories;
+    var specs = Model.Specifications.ToList();
+}
+
+<main class="w-full pt-16 px-margin py-gutter min-h-screen bg-surface">
+    <div class="flex flex-col w-full">
+
+        <!-- Breadcrumbs & Header -->
+        <div class="flex flex-col gap-space-sm pb-space-lg">
+            <nav class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
+                <a class="hover:text-primary transition-colors" asp-controller="Dashboard" asp-action="Index">Admin Console</a>
+                <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+                <a class="hover:text-primary transition-colors" asp-action="Index">Equipment</a>
+                <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+                <span class="text-on-surface font-medium truncate max-w-xs">@Model.Name</span>
+                <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+                <span class="bg-primary text-on-primary font-label-mono-sm text-label-mono-sm px-2 py-0.5 rounded">EDITING</span>
+            </nav>
+
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pt-space-xs">
+                <div class="flex flex-col">
+                    <div class="flex items-center gap-space-sm flex-wrap">
+                        <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Edit Equipment</h1>
+                        <span class="font-label-mono text-label-mono bg-surface-container-high text-primary px-3 py-1 rounded-full font-semibold">
+                            ID: @Model.Id
+                        </span>
+                    </div>
+                    <p class="font-body-lg text-body-lg text-on-surface-variant mt-1">
+                        Update equipment details, pricing, images and technical specifications.
+                    </p>
+                </div>
+                <div class="flex items-center gap-space-sm">
+                    <a asp-action="Index"
+                       class="px-space-md py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md font-medium hover:bg-surface-container transition-colors shadow-sm flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px]">close</span> Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <form asp-action="Edit" method="post" id="equipmentEditForm" class="grid grid-cols-12 gap-gutter items-start">
+            <input type="hidden" asp-for="Id" />
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="col-span-12 bg-error-container text-on-error-container rounded-xl p-space-md">
+                    <div asp-validation-summary="ModelOnly" class="text-sm"></div>
+                </div>
+            }
+
+            <!-- LEFT COLUMN -->
+            <div class="col-span-12 xl:col-span-8 flex flex-col gap-gutter">
+
+                <!-- SECTION A: General Information -->
+                <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+                    <div class="flex items-center gap-space-sm">
+                        <div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center">
+                            <span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+                        </div>
+                        <div>
+                            <h2 class="font-headline-sm text-headline-sm text-on-surface">General Information</h2>
+                            <p class="font-body-sm text-body-sm text-on-surface-variant">Primary identification and categorization.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-space-xs">
+                        <!-- Name -->
+                        <div class="col-span-1 md:col-span-2 flex flex-col gap-space-xs">
+                            <label asp-for="Name" class="font-label-mono text-label-mono text-on-surface font-semibold">Equipment Name *</label>
+                            <input asp-for="Name" maxlength="150"
+                                   class="w-full px-space-md py-2.5 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary-container shadow-inner" />
+                            <span asp-validation-for="Name" class="text-error font-label-mono-sm text-label-mono-sm"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="col-span-1 md:col-span-2 flex flex-col gap-space-xs">
+                            <label asp-for="Description" class="font-label-mono text-label-mono text-on-surface font-semibold">Description *</label>
+                            <textarea asp-for="Description" rows="4" maxlength="2000" id="descriptionInput"
+                                      class="w-full px-space-md py-2.5 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary-container shadow-inner leading-relaxed"></textarea>
+                            <div class="flex justify-between">
+                                <span asp-validation-for="Description" class="text-error font-label-mono-sm text-label-mono-sm"></span>
+                                <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                                    <span id="descCount">@(Model.Description?.Length ?? 0)</span> / 2000
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="flex flex-col gap-space-xs">
+                            <label asp-for="CategoryId" class="font-label-mono text-label-mono text-on-surface font-semibold">Category *</label>
+                            <div class="relative">
+                                <select asp-for="CategoryId"
+                                        asp-items="@(new SelectList(categories, "Id", "Name", Model.CategoryId))"
+                                        class="w-full appearance-none px-space-md py-2.5 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary-container shadow-inner">
+                                    <option value="">Select category</option>
+                                </select>
+                                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-outline">arrow_drop_down</span>
+                            </div>
+                            <span asp-validation-for="CategoryId" class="text-error font-label-mono-sm text-label-mono-sm"></span>
+                        </div>
+
+                        <!-- Daily Price -->
+                        <div class="flex flex-col gap-space-xs">
+                            <label asp-for="DailyPrice" class="font-label-mono text-label-mono text-on-surface font-semibold">Daily Price *</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-label-mono text-label-mono text-on-surface-variant">$</span>
+                                <input asp-for="DailyPrice" type="number" step="0.01" min="0.01" id="priceInput"
+                                       class="w-full pl-8 pr-space-md py-2.5 rounded-lg bg-surface-container-low font-label-mono text-body-md text-on-surface focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary-container shadow-inner font-semibold" />
+                            </div>
+                            <span asp-validation-for="DailyPrice" class="text-error font-label-mono-sm text-label-mono-sm"></span>
+                        </div>
+
+                        <!-- Stock -->
+                        <div class="flex flex-col gap-space-xs">
+                            <label asp-for="StockQuantity" class="font-label-mono text-label-mono text-on-surface font-semibold">Stock Quantity *</label>
+                            <div class="flex items-center gap-2">
+                                <input asp-for="StockQuantity" type="number" min="0" id="stockInput"
+                                       class="flex-1 px-space-md py-2.5 rounded-lg bg-surface-container-low font-label-mono text-body-md text-on-surface focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary-container shadow-inner font-semibold" />
+                                <button type="button" onclick="adjustStock(1)"
+                                        class="w-10 h-10 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-primary font-bold transition-colors">+</button>
+                                <button type="button" onclick="adjustStock(-1)"
+                                        class="w-10 h-10 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-primary font-bold transition-colors">-</button>
+                            </div>
+                            <span asp-validation-for="StockQuantity" class="text-error font-label-mono-sm text-label-mono-sm"></span>
+                        </div>
+
+                        <!-- IsActive -->
+                        <div class="flex flex-col justify-between p-space-sm rounded-lg bg-surface-container-low">
+                            <span class="font-label-mono text-label-mono text-on-surface font-semibold">Availability</span>
+                            <div class="flex items-center justify-between mt-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full @(Model.IsActive ? "bg-secondary" : "bg-error")" id="statusIndicatorDot"></span>
+                                    <span class="font-headline-sm text-body-md font-bold @(Model.IsActive ? "text-secondary" : "text-error")" id="statusLabel">
+                                        @(Model.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input asp-for="IsActive" type="checkbox" class="sr-only peer" id="isActiveToggle" />
+                                    <div class="w-12 h-6 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-container-lowest after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION B: Images -->
+                <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+                    <div class="flex items-center gap-space-sm">
+                        <div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center">
+                            <span class="material-symbols-outlined text-primary text-[20px]">photo_library</span>
+                        </div>
+                        <div>
+                            <h2 class="font-headline-sm text-headline-sm text-on-surface">Images</h2>
+                            <p class="font-body-sm text-body-sm text-on-surface-variant">The first image is used as the cover (primary) image.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-space-sm bg-surface-container-low p-space-sm rounded-lg">
+                        <div class="relative flex-1">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">link</span>
+                            <input type="url" id="newImageUrlInput" placeholder="https://example.com/image.webp"
+                                   class="w-full pl-9 pr-space-md py-2.5 rounded-lg bg-surface-container-lowest font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" />
+                        </div>
+                        <button type="button" onclick="addImageFromInput()"
+                                class="px-space-md py-2.5 rounded-lg bg-primary-container text-on-primary font-body-md text-body-md font-semibold hover:bg-primary transition-all flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
+                            <span class="material-symbols-outlined text-[18px]">add_photo_alternate</span> Add Image
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md pt-space-xs" id="imageListContainer"></div>
+                    <p id="noImagesText" class="hidden text-on-surface-variant font-body-sm text-body-sm">No images added yet.</p>
+                </div>
+
+                <!-- SECTION C: Specifications -->
+                <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-space-sm">
+                            <div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center">
+                                <span class="material-symbols-outlined text-primary text-[20px]">dataset</span>
+                            </div>
+                            <div>
+                                <h2 class="font-headline-sm text-headline-sm text-on-surface">Specifications</h2>
+                                <p class="font-body-sm text-body-sm text-on-surface-variant">Key / value technical specs. Rows with an empty key are ignored.</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="addSpecRow()"
+                                class="px-3 py-1.5 rounded-lg bg-surface-container-high text-primary font-label-mono text-label-mono font-semibold hover:bg-primary-container hover:text-on-primary transition-all flex items-center gap-1 shadow-sm">
+                            <span class="material-symbols-outlined text-[16px]">add</span> Add Specification
+                        </button>
+                    </div>
+
+                    <div class="hidden sm:grid grid-cols-12 gap-space-sm px-3 py-2 bg-surface-container-low rounded-lg font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase">
+                        <div class="col-span-5">Key</div>
+                        <div class="col-span-6">Value</div>
+                        <div class="col-span-1 text-center">Action</div>
+                    </div>
+
+                    <div class="flex flex-col gap-space-xs" id="specRowsContainer">
+                        @foreach (var spec in specs)
+                        {
+                            <div class="spec-row grid grid-cols-1 sm:grid-cols-12 gap-space-sm items-center p-2 rounded-lg bg-surface-bright hover:bg-surface-container-low transition-colors">
+                                <div class="sm:col-span-5">
+                                    <input type="text" data-role="key" value="@spec.Key" placeholder="e.g. Brand"
+                                           class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest font-body-md text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary shadow-sm" />
+                                </div>
+                                <div class="sm:col-span-6">
+                                    <input type="text" data-role="value" value="@spec.Value" placeholder="e.g. Caterpillar"
+                                           class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest font-label-mono text-body-md text-on-surface font-medium focus:outline-none focus:ring-1 focus:ring-primary shadow-sm" />
+                                </div>
+                                <div class="sm:col-span-1 flex justify-end sm:justify-center">
+                                    <button type="button" onclick="removeSpecRow(this)" title="Delete"
+                                            class="p-1.5 rounded-lg text-outline hover:text-error hover:bg-error-container transition-colors">
+                                        <span class="material-symbols-outlined text-[18px]">remove_circle_outline</span>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Live Preview -->
+            <div class="col-span-12 xl:col-span-4 flex flex-col gap-gutter">
+                <div class="xl:sticky xl:top-20 flex flex-col gap-gutter">
+
+                    <!-- Live Preview Card -->
+                    <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+                        <div class="flex items-center justify-between px-space-lg pt-space-lg pb-space-sm">
+                            <span class="font-label-mono-sm text-label-mono-sm text-secondary uppercase tracking-wider font-semibold">Live Preview</span>
+                            <span id="pvStatusBadge" class="font-label-mono-sm text-label-mono-sm px-2.5 py-1 rounded-full flex items-center gap-1.5 bg-secondary-container text-on-secondary-container">
+                                <span id="pvStatusDot" class="w-2 h-2 rounded-full bg-secondary"></span>
+                                <span id="pvStatusText">ACTIVE</span>
+                            </span>
+                        </div>
+
+                        <!-- Cover image -->
+                        <div class="relative aspect-video w-full bg-surface-container-high overflow-hidden">
+                            <img id="pvCover" class="hidden w-full h-full object-cover" alt="" />
+                            <div id="pvCoverEmpty" class="absolute inset-0 flex flex-col items-center justify-center gap-1 text-outline">
+                                <span class="material-symbols-outlined text-[40px]">image</span>
+                                <span class="font-label-mono-sm text-label-mono-sm">No cover image</span>
+                            </div>
+                            <span id="pvImageCount" class="absolute bottom-2 right-2 bg-primary/80 text-on-primary font-label-mono-sm text-label-mono-sm px-2 py-0.5 rounded-md flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]">photo_library</span>
+                                <span id="pvImageCountText">0</span>
+                            </span>
+                        </div>
+
+                        <!-- Thumbnails -->
+                        <div id="pvThumbs" class="hidden flex gap-space-xs px-space-lg pt-space-sm overflow-x-auto"></div>
+
+                        <div class="px-space-lg pt-space-md pb-space-lg flex flex-col gap-space-md">
+                            <!-- Category + name -->
+                            <div class="flex flex-col gap-1">
+                                <span id="pvCategory" class="font-label-mono-sm text-label-mono-sm text-secondary uppercase tracking-wider">—</span>
+                                <h3 id="pvName" class="font-headline-sm text-headline-sm text-on-surface break-words">—</h3>
+                                <p id="pvDescription" class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed line-clamp-4">—</p>
+                            </div>
+
+                            <!-- Price + stock -->
+                            <div class="grid grid-cols-2 gap-space-sm">
+                                <div class="bg-surface-container-low rounded-lg p-space-sm">
+                                    <span id="pvPrice" class="font-headline-sm text-headline-sm text-on-surface block">$0.00</span>
+                                    <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">per day</span>
+                                </div>
+                                <div class="bg-surface-container-low rounded-lg p-space-sm">
+                                    <span id="pvStock" class="font-headline-sm text-headline-sm text-secondary block">0 Units</span>
+                                    <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">in stock</span>
+                                </div>
+                            </div>
+
+                            <!-- Specs -->
+                            <div class="flex flex-col gap-space-xs">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider font-semibold">Specifications</span>
+                                    <span id="pvSpecCount" class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">0</span>
+                                </div>
+                                <div id="pvSpecs" class="flex flex-col rounded-lg overflow-hidden"></div>
+                                <p id="pvSpecsEmpty" class="font-body-sm text-body-sm text-outline">No specifications added.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form health checklist -->
+                    <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
+                        <span class="font-label-mono-sm text-label-mono-sm text-secondary uppercase tracking-wider font-semibold">Completeness</span>
+                        <div id="pvChecklist" class="flex flex-col gap-space-xs font-body-sm text-body-sm"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Footer -->
+            <div class="col-span-12 sticky bottom-4 z-40 bg-surface-container-lowest/95 backdrop-blur-md rounded-xl p-space-md shadow-2xl flex flex-col sm:flex-row items-center justify-end gap-space-sm">
+                <a asp-action="Index"
+                   class="px-space-md py-2.5 rounded-lg bg-surface-container text-on-surface font-body-md text-body-md font-medium hover:bg-surface-container-high transition-colors">
+                    Discard Changes
+                </a>
+                <button type="submit"
+                        class="px-space-xl py-2.5 rounded-lg bg-secondary text-on-secondary font-headline-sm text-body-md font-bold hover:bg-on-secondary-container transition-all shadow-md flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[20px]">save</span> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<!-- Image card template -->
+<template id="imageCardTemplate">
+    <div class="image-card relative group flex flex-col rounded-xl overflow-hidden bg-surface-container-low shadow-sm transition-all hover:shadow-md">
+        <input type="hidden" name="Images" class="image-url-input" />
+        <div class="relative aspect-video w-full overflow-hidden bg-surface-container-high">
+            <img class="card-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" alt="" />
+            <div class="primary-badge absolute top-2 left-2 bg-secondary text-on-secondary font-label-mono-sm text-label-mono-sm px-2.5 py-1 rounded-md font-bold flex items-center gap-1 shadow-md">
+                <span class="material-symbols-outlined text-[14px]">star</span> PRIMARY
+            </div>
+        </div>
+        <div class="p-space-sm flex flex-col gap-space-sm">
+            <span class="card-url font-label-mono-sm text-label-mono-sm text-on-surface-variant truncate block"></span>
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" class="make-primary-btn font-label-mono-sm text-label-mono-sm text-primary font-semibold hover:underline">Make Primary</button>
+                <span class="cover-label font-label-mono-sm text-label-mono-sm text-secondary font-medium items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-secondary inline-block"></span> Cover Shot
+                </span>
+                <button type="button" class="remove-btn p-1 rounded text-on-surface-variant hover:text-error hover:bg-error-container transition-colors" title="Delete image">
+                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const initialImages = @Json.Serialize(Model.Images ?? new List<string>());
+
+        const imageContainer = document.getElementById('imageListContainer');
+        const specContainer  = document.getElementById('specRowsContainer');
+        const form           = document.getElementById('equipmentEditForm');
+
+        // ---------- Images ----------
+        function addImage(url) {
+            const tpl  = document.getElementById('imageCardTemplate').content.cloneNode(true);
+            const card = tpl.querySelector('.image-card');
+            card.querySelector('.image-url-input').value = url;
+            card.querySelector('.card-img').src = url;
+            card.querySelector('.card-url').textContent = url;
+            card.querySelector('.card-url').title = url;
+            card.querySelector('.make-primary-btn').addEventListener('click', () => {
+                imageContainer.prepend(card);   // DOM sırası = liste sırası; ilk = kapak
+                refreshImages();
+            });
+            card.querySelector('.remove-btn').addEventListener('click', () => {
+                card.remove();
+                refreshImages();
+            });
+            imageContainer.appendChild(card);
+            refreshImages();
+        }
+
+        function addImageFromInput() {
+            const input = document.getElementById('newImageUrlInput');
+            const url = input.value.trim();
+            try { new URL(url); } catch { alert('Please enter a valid image URL.'); return; }
+            const exists = [...document.querySelectorAll('.image-url-input')].some(i => i.value === url);
+            if (exists) { alert('This image is already added.'); return; }
+            addImage(url);
+            input.value = '';
+        }
+
+        function refreshImages() {
+            const cards = imageContainer.querySelectorAll('.image-card');
+            cards.forEach((card, index) => {
+                const isFirst = index === 0;
+                card.querySelector('.primary-badge').style.display    = isFirst ? '' : 'none';
+                card.querySelector('.make-primary-btn').style.display = isFirst ? 'none' : '';
+                card.querySelector('.cover-label').style.display      = isFirst ? 'flex' : 'none';
+            });
+            document.getElementById('noImagesText').classList.toggle('hidden', cards.length > 0);
+        }
+
+        // Enter'a basınca formu submit etme, görseli ekle
+        document.getElementById('newImageUrlInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addImageFromInput();
+            }
+        });
+
+        // Kaydetmeden önce kutuda eklenmemiş bir URL kaldıysa onu da ekle
+        form.addEventListener('submit', () => {
+            const input = document.getElementById('newImageUrlInput');
+            const url = input.value.trim();
+            if (!url) return;
+            try { new URL(url); } catch { return; }
+            const exists = [...document.querySelectorAll('.image-url-input')].some(i => i.value === url);
+            if (!exists) addImage(url);
+            input.value = '';
+        });
+
+        // ---------- Specifications ----------
+        function addSpecRow() {
+            const row = document.createElement('div');
+            row.className = 'spec-row grid grid-cols-1 sm:grid-cols-12 gap-space-sm items-center p-2 rounded-lg bg-surface-bright hover:bg-surface-container-low transition-colors';
+            row.innerHTML = `
+                <div class="sm:col-span-5">
+                    <input type="text" data-role="key" placeholder="e.g. Hydraulic Flow"
+                           class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest font-body-md text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary shadow-sm" />
+                </div>
+                <div class="sm:col-span-6">
+                    <input type="text" data-role="value" placeholder="e.g. 131 L/min"
+                           class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest font-label-mono text-body-md text-on-surface font-medium focus:outline-none focus:ring-1 focus:ring-primary shadow-sm" />
+                </div>
+                <div class="sm:col-span-1 flex justify-end sm:justify-center">
+                    <button type="button" onclick="removeSpecRow(this)" title="Delete"
+                            class="p-1.5 rounded-lg text-outline hover:text-error hover:bg-error-container transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">remove_circle_outline</span>
+                    </button>
+                </div>`;
+            specContainer.appendChild(row);
+            row.querySelector('input').focus();
+            updateSpecCount();
+        }
+
+        function removeSpecRow(btn) {
+            btn.closest('.spec-row').remove();
+            updateSpecCount();
+        }
+
+        function updateSpecCount() {
+            document.getElementById('summarySpecs').textContent = specContainer.querySelectorAll('.spec-row').length;
+        }
+
+        // Dictionary<string,string> binding needs Specifications[0].Key / .Value with contiguous indexes.
+        // Re-index right before submit; skip empty and duplicate keys.
+        form.addEventListener('submit', () => {
+            const seen = new Set();
+            let i = 0;
+            specContainer.querySelectorAll('.spec-row').forEach(row => {
+                const keyInput = row.querySelector('[data-role="key"]');
+                const valInput = row.querySelector('[data-role="value"]');
+                const key = keyInput.value.trim();
+                if (!key || seen.has(key.toLowerCase())) {
+                    keyInput.removeAttribute('name');
+                    valInput.removeAttribute('name');
+                    return;
+                }
+                seen.add(key.toLowerCase());
+                keyInput.name = `Specifications[${i}].Key`;
+                valInput.name = `Specifications[${i}].Value`;
+                i++;
+            });
+        });
+
+        // ---------- Stock / Price / Status / Description ----------
+        const stockInput = document.getElementById('stockInput');
+        const priceInput = document.getElementById('priceInput');
+
+        function adjustStock(delta) {
+            stockInput.value = Math.max(0, (parseInt(stockInput.value) || 0) + delta);
+            refreshPreview();
+        }
+
+        function updateSummary() {
+            const price = parseFloat(priceInput.value) || 0;
+            const stock = parseInt(stockInput.value) || 0;
+            document.getElementById('summaryPrice').textContent = '$' + price.toFixed(2);
+            document.getElementById('summaryStock').textContent = stock + (stock === 1 ? ' Unit' : ' Units');
+        }
+        stockInput.addEventListener('input', updateSummary);
+        priceInput.addEventListener('input', updateSummary);
+
+        const toggle = document.getElementById('isActiveToggle');
+        toggle.addEventListener('change', () => {
+            const label = document.getElementById('statusLabel');
+            const dot   = document.getElementById('statusIndicatorDot');
+            label.textContent = toggle.checked ? 'Active' : 'Inactive';
+            label.className   = 'font-headline-sm text-body-md font-bold ' + (toggle.checked ? 'text-secondary' : 'text-error');
+            dot.className     = 'w-3 h-3 rounded-full ' + (toggle.checked ? 'bg-secondary' : 'bg-error');
+        });
+
+        const desc = document.getElementById('descriptionInput');
+        desc.addEventListener('input', () => {
+            document.getElementById('descCount').textContent = desc.value.length;
+        });
+
+
+                // ---------- Live Preview ----------
+        const categorySelect = document.getElementById('CategoryId');
+        const nameInput      = document.getElementById('Name');
+
+        function el(tag, className, text) {
+            const e = document.createElement(tag);
+            if (className) e.className = className;
+            if (text !== undefined) e.textContent = text;
+            return e;
+        }
+
+        function refreshPreview() {
+            // Name, description, category
+            const name = nameInput.value.trim();
+            document.getElementById('pvName').textContent = name || '—';
+            document.getElementById('pvDescription').textContent = desc.value.trim() || '—';
+            const catOpt = categorySelect.options[categorySelect.selectedIndex];
+            document.getElementById('pvCategory').textContent =
+                (catOpt && catOpt.value) ? catOpt.text : '—';
+
+            // Price & stock
+            const price = parseFloat(priceInput.value) || 0;
+            const stock = parseInt(stockInput.value) || 0;
+            document.getElementById('pvPrice').textContent = '$' + price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('pvStock').textContent = stock + (stock === 1 ? ' Unit' : ' Units');
+
+            // Status
+            const active = toggle.checked;
+            document.getElementById('pvStatusText').textContent = active ? 'ACTIVE' : 'INACTIVE';
+            document.getElementById('pvStatusDot').className = 'w-2 h-2 rounded-full ' + (active ? 'bg-secondary' : 'bg-error');
+            document.getElementById('pvStatusBadge').className =
+                'font-label-mono-sm text-label-mono-sm px-2.5 py-1 rounded-full flex items-center gap-1.5 ' +
+                (active ? 'bg-secondary-container text-on-secondary-container' : 'bg-error-container text-on-error-container');
+
+            // Images (DOM order = list order, first = cover)
+            const urls = [...document.querySelectorAll('.image-url-input')].map(i => i.value);
+            const cover = document.getElementById('pvCover');
+            const coverEmpty = document.getElementById('pvCoverEmpty');
+            if (urls.length > 0) {
+                if (cover.getAttribute('src') !== urls[0]) cover.src = urls[0];
+                cover.classList.remove('hidden');
+                coverEmpty.classList.add('hidden');
+            } else {
+                cover.removeAttribute('src');
+                cover.classList.add('hidden');
+                coverEmpty.classList.remove('hidden');
+            }
+            document.getElementById('pvImageCountText').textContent = urls.length;
+
+            const thumbs = document.getElementById('pvThumbs');
+            thumbs.replaceChildren();
+            urls.slice(1).forEach(u => {
+                const img = el('img', 'w-16 h-12 flex-none rounded-md object-cover bg-surface-container-high');
+                img.src = u;
+                img.alt = '';
+                thumbs.appendChild(img);
+            });
+            thumbs.classList.toggle('hidden', urls.length <= 1);
+
+            // Specifications (skip empty and duplicate keys, same as submit logic)
+            const specsBox = document.getElementById('pvSpecs');
+            specsBox.replaceChildren();
+            const seen = new Set();
+            let specCount = 0;
+            specContainer.querySelectorAll('.spec-row').forEach(row => {
+                const k = row.querySelector('[data-role="key"]').value.trim();
+                const v = row.querySelector('[data-role="value"]').value.trim();
+                if (!k || seen.has(k.toLowerCase())) return;
+                seen.add(k.toLowerCase());
+                const line = el('div', 'flex justify-between gap-space-sm px-3 py-2 ' + (specCount % 2 === 0 ? 'bg-surface-container-low' : 'bg-surface-container-lowest'));
+                line.appendChild(el('span', 'font-body-sm text-body-sm text-on-surface-variant', k));
+                line.appendChild(el('span', 'font-label-mono text-label-mono text-on-surface font-medium text-right break-words', v || '—'));
+                specsBox.appendChild(line);
+                specCount++;
+            });
+            document.getElementById('pvSpecCount').textContent = specCount;
+            document.getElementById('pvSpecsEmpty').classList.toggle('hidden', specCount > 0);
+
+            // Checklist
+            const checks = [
+                { ok: name.length > 0,                 label: 'Name provided' },
+                { ok: desc.value.trim().length > 0,    label: 'Description provided' },
+                { ok: !!(catOpt && catOpt.value),      label: 'Category selected' },
+                { ok: price > 0,                       label: 'Daily price set' },
+                { ok: urls.length > 0,                 label: 'At least one image' },
+                { ok: specCount > 0,                   label: 'At least one specification' }
+            ];
+            const list = document.getElementById('pvChecklist');
+            list.replaceChildren();
+            checks.forEach(c => {
+                const row = el('div', 'flex items-center gap-space-xs ' + (c.ok ? 'text-on-surface' : 'text-on-surface-variant'));
+                row.appendChild(el('span', 'material-symbols-outlined text-[18px] ' + (c.ok ? 'text-secondary' : 'text-outline'), c.ok ? 'check_circle' : 'radio_button_unchecked'));
+                row.appendChild(el('span', '', c.label));
+                list.appendChild(row);
+            });
+        }
+
+        // Any change in the form refreshes the preview
+        form.addEventListener('input', refreshPreview);
+        form.addEventListener('change', refreshPreview);
+
+        // Image add/remove/reorder and spec add/remove don't fire input events -> observe the containers
+        new MutationObserver(refreshPreview).observe(imageContainer, { childList: true });
+        new MutationObserver(refreshPreview).observe(specContainer, { childList: true });
+
+
+        // ---------- Init ----------
+        initialImages.forEach(addImage);
+        refreshImages();
+        updateSpecCount();
+        updateSummary();
+        refreshPreview(); 
+    </script>
+}

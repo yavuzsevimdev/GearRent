@@ -1,0 +1,358 @@
+﻿@model List<CategoryListDto>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<main class="w-full pt-16 px-margin py-gutter min-h-screen bg-surface">
+    <div class="flex flex-col w-full space-y-space-lg">
+        <!-- Top Breadcrumb & Page Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+            <div class="flex flex-col space-y-space-xs">
+                <nav class="flex items-center gap-space-xs font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">
+                    <a class="hover:text-primary transition-colors" href="#">Admin</a>
+                    <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+                    <span class="text-secondary font-medium">Categories</span>
+                </nav>
+                <div class="flex items-baseline gap-space-sm pt-space-xs">
+                    <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Category Management</h1>
+                    <span class="font-label-mono text-label-mono bg-surface-container-high text-on-primary-container px-2.5 py-0.5 rounded-full">v2.4 Fleet Core</span>
+                </div>
+                <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl"> Manage equipment categories and organize your rental inventory, telemetry schemas, and public catalog indexing. </p>
+            </div>
+            <!-- Top Primary Actions -->
+            <div class="flex items-center gap-space-sm self-start md:self-auto">
+                <a class="inline-flex items-center justify-center gap-space-xs px-space-md py-2.5 rounded-lg bg-secondary hover:bg-on-secondary-container text-on-secondary font-title-md text-body-md shadow-sm transition-all hover:shadow hover:-translate-y-0.5 active:translate-y-0" href="/Admin/Category/Create">
+                    <span class="material-symbols-outlined text-[20px]">add_circle</span>
+                    <span>Add New Category</span>
+                </a>
+            </div>
+        </div>
+        <!-- Summary KPI Cards -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+            <!-- Card 1: Total Categories -->
+            <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-start justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+                <div class="flex flex-col space-y-1">
+                    <span class="font-label-mono-sm text-label-mono-sm uppercase tracking-wider text-on-surface-variant">Total Categories</span>
+                    <div class="flex items-baseline gap-space-xs pt-1">
+                        <span class="font-headline-lg text-headline-lg text-primary tracking-tight leading-none">@ViewBag.TotalCategoryCount</span>
+                        <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">Divisions</span>
+                    </div>
+                    <p class="font-body-sm text-body-sm text-outline pt-1">Registered active &amp; archived fleet nodes</p>
+                </div>
+                <div class="w-11 h-11 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+                    <span class="material-symbols-outlined text-[22px]">category</span>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-primary/20"></div>
+            </div>
+            <!-- Card 2: Active Categories -->
+            <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-start justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+                <div class="flex flex-col space-y-1">
+                    <span class="font-label-mono-sm text-label-mono-sm uppercase tracking-wider text-secondary">Active Categories</span>
+                    <div class="flex items-baseline gap-space-xs pt-1">
+                        <span class="font-headline-lg text-headline-lg text-secondary tracking-tight leading-none">@ViewBag.ActiveCategoryCount</span>
+                        <span class="font-label-mono-sm text-label-mono-sm text-secondary font-medium">83.3% Online</span>
+                    </div>
+                    <p class="font-body-sm text-body-sm text-outline pt-1">Visible in marketplace, filters &amp; contracts</p>
+                </div>
+                <div class="w-11 h-11 rounded-lg bg-secondary-container/40 flex items-center justify-center text-secondary group-hover:scale-105 transition-transform">
+                    <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-secondary"></div>
+            </div>
+            <!-- Card 3: Inactive Categories -->
+            <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-start justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+                <div class="flex flex-col space-y-1">
+                    <span class="font-label-mono-sm text-label-mono-sm uppercase tracking-wider text-on-tertiary-container">Inactive Categories</span>
+                    <div class="flex items-baseline gap-space-xs pt-1">
+                        <span class="font-headline-lg text-headline-lg text-on-surface tracking-tight leading-none">@ViewBag.InactiveCategoryCount</span>
+                        <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">Archived / Draft</span>
+                    </div>
+                    <p class="font-body-sm text-body-sm text-outline pt-1">Hidden from customer reservation funnels</p>
+                </div>
+                <div class="w-11 h-11 rounded-lg bg-surface-container-high flex items-center justify-center text-outline group-hover:scale-105 transition-transform">
+                    <span class="material-symbols-outlined text-[22px]">pause_circle</span>
+                </div>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-outline-variant"></div>
+            </div>
+        </section>
+        <!-- Filter & Operational Toolbar -->
+        <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm space-y-space-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+                <!-- Search Box with Icon -->
+                <div class="relative flex-1 min-w-[280px] max-w-lg">
+                    <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+                    <input class="w-full h-10 pl-10 pr-space-md bg-surface-container-lowest rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-outline shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container" id="categorySearchInput" placeholder="Search categories by name, code or specs..." type="text" />
+                </div>
+                <!-- Filter Controls Group -->
+                <div class="flex flex-wrap items-center gap-space-sm">
+                    <!-- Status Dropdown -->
+                    <div class="flex items-center gap-1.5 bg-surface-container-lowest px-3 py-1.5 rounded-lg shadow-sm">
+                        <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">Status:</span>
+                        <select class="bg-transparent font-body-sm text-body-sm text-on-surface focus:outline-none cursor-pointer pr-2" id="statusFilter">
+                            <option value="all">All Statuses (6)</option>
+                            <option value="active">Active (5)</option>
+                            <option value="inactive">Inactive (1)</option>
+                        </select>
+                    </div>
+                    <!-- Sorting Dropdown -->
+                    <div class="flex items-center gap-1.5 bg-surface-container-lowest px-3 py-1.5 rounded-lg shadow-sm">
+                        <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">Sort:</span>
+                        <select class="bg-transparent font-body-sm text-body-sm text-on-surface focus:outline-none cursor-pointer pr-2" id="sortFilter">
+                            <option value="name-asc">Name (A-Z)</option>
+                            <option value="name-desc">Name (Z-A)</option>
+                            <option value="units-desc">Fleet Capacity (High-Low)</option>
+                            <option value="newest">Newest Created</option>
+                            <option value="oldest">Oldest Created</option>
+                        </select>
+                    </div>
+                    <!-- Reset Button -->
+                    <button class="flex items-center gap-1 px-3 py-2 rounded-lg text-outline hover:text-on-surface font-label-mono-sm text-label-mono-sm hover:bg-surface-container transition-colors" id="clearFiltersBtn">
+                        <span class="material-symbols-outlined text-[16px]">filter_alt_off</span>
+                        <span>Clear</span>
+                    </button>
+                    <div class="h-6 w-[1px] bg-surface-container-high hidden sm:block"></div>
+                    <!-- Metric counter chip -->
+                    <div class="flex items-center gap-1.5 px-3 py-1 bg-surface-container-high rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                        <span class="font-label-mono-sm text-label-mono-sm text-primary font-semibold" id="categoryCountBadge">@ViewBag.ActiveCategoryCount Categories Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Primary Content Area: Table vs Empty State -->
+        <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+            <!-- Live Category Listing Table -->
+            @if (Model.Count() > 0)
+            {
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-surface-container-high/60 text-on-surface-variant font-label-mono-sm text-label-mono-sm uppercase tracking-wider">
+                                <th class="py-3 px-space-md font-semibold">Category</th>
+                                <th class="py-3 px-space-md font-semibold">Inventory Scope / Description</th>
+                                <th class="py-3 px-space-md font-semibold text-center">Fleet Volume</th>
+                                <th class="py-3 px-space-md font-semibold text-center">Status</th>
+                                <th class="py-3 px-space-md font-semibold">Created Date</th>
+                                <th class="py-3 px-space-md font-semibold text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-surface-container-high" id="categoryTableBody">
+                            @foreach (var item in Model)
+                            {
+                                <tr class="category-row hover:bg-surface-container-low transition-colors group" data-date="@item.CreatedDate.ToString("MMM dd, yyyy")" data-name="@item.Name" data-status="@(item.IsActive ? "active" : "inactive")" data-units="24">
+                                    <td class="py-3.5 px-space-md">
+                                        <div class="flex items-center gap-space-sm">
+                                            <div class="w-12 h-12 rounded-lg bg-surface-container-high overflow-hidden shrink-0 shadow-sm relative">
+                                                <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="@item.Description" src="@item.ImageUrl" />
+                                            </div>
+                                            <div class="flex flex-col min-w-0">
+                                                <div class="flex items-center gap-1.5">
+                                                    <a class="font-title-md text-body-md font-semibold text-primary hover:text-secondary transition-colors truncate" href="/Admin/Category/Detail/@item.Id">@item.Name</a>
+                                                </div>
+                                                <span class="font-label-mono-sm text-label-mono-sm text-outline">CAT-@item.Id </span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-3.5 px-space-md max-w-xs">
+                                        <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 leading-relaxed"> @item.Description </p>
+                                    </td>
+                                    <td class="py-3.5 px-space-md text-center">
+                                        <span class="inline-flex items-center gap-1 font-label-mono text-label-mono px-2.5 py-1 rounded-full bg-surface-container text-primary font-semibold">
+                                            <span class="material-symbols-outlined text-[14px] text-secondary">precision_manufacturing</span> 0 units
+                                        </span>
+                                    </td>
+                                    <td class="py-3.5 px-space-md text-center">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-mono-sm text-label-mono-sm font-semibold @(item.IsActive ? "bg-secondary-container/40 text-on-secondary-container" : "bg-error-container/40 text-error")">
+                                            <span class="w-1.5 h-1.5 rounded-full @(item.IsActive ? "bg-secondary" : "bg-error")"></span>
+                                            @(item.IsActive ? "ACTIVE" : "INACTIVE")
+                                        </span>
+                                    </td>
+                                    <td class="py-3.5 px-space-md">
+                                        <span class="font-label-mono text-label-mono text-on-surface-variant">@item.CreatedDate.ToString("MMM dd, yyyy")</span>
+                                    </td>
+                                    <td class="py-3.5 px-space-md text-right">
+                                        <div class="inline-flex items-center gap-1">
+                                            <a class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors" href="/Admin/Category/Detail/@item.Id" title="View Detail Telemetry">
+                                                <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                            </a>
+                                            <a class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors" href="/Admin/Category/Edit/@item.Id" title="Edit Category Spec">
+                                                <span class="material-symbols-outlined text-[18px]">edit</span>
+                                            </a>
+                                            <a class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant transition-colors @(item.IsActive ? "hover:bg-error-container hover:text-error" : "hover:bg-secondary-container hover:text-secondary")" href="/Admin/Category/ChangeStatus/@item.Id" title="@(item.IsActive ? "Deactivate" : "Activate") Category">
+                                                <span class="material-symbols-outlined text-[18px]">power_settings_new</span>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <!-- Interactive Empty State (Toggled or Filter Zero) -->
+                <div class="flex flex-col items-center justify-center w-full p-space-xl text-center">
+                    <div class="w-20 h-20 rounded-2xl bg-surface-container-high flex items-center justify-center text-outline mb-space-md shadow-inner">
+                        <span class="material-symbols-outlined text-[44px]">folder_off</span>
+                    </div>
+
+                    <h3 class="font-headline-sm text-headline-sm text-primary font-semibold">
+                        No Categories Found
+                    </h3>
+
+                    <p class="font-body-md text-body-md text-on-surface-variant max-w-md mt-space-xs mb-space-lg leading-relaxed">
+                        Start organizing your equipment fleet by creating your first category division or adjusting current filter parameters.
+                    </p>
+
+                    <div class="flex items-center gap-space-sm">
+                        <button class="px-space-md py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-dim font-title-md text-body-md text-on-surface transition-colors shadow-sm"
+                                id="resetSearchFromEmptyBtn">
+                            Reset Filters
+                        </button>
+
+                        <a class="inline-flex items-center gap-space-xs px-space-md py-2.5 rounded-lg bg-secondary hover:bg-on-secondary-container text-on-secondary font-title-md text-body-md shadow-sm transition-all"
+                           href="/Admin/Category/Create">
+                            <span class="material-symbols-outlined text-[18px]">add</span>
+                            <span>Create First Category</span>
+                        </a>
+                    </div>
+                </div>
+            }
+
+            
+            <!-- Pagination & Table Footer -->
+            <div class="bg-surface-container-low px-space-md py-3 flex flex-col sm:flex-row items-center justify-between gap-space-sm border-t border-surface-container-high/40" id="tableFooter">
+                <div class="flex items-center gap-space-md">
+                    <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant" id="paginationInfo"> Showing <span class="font-semibold text-on-surface">1</span> to <span class="font-semibold text-on-surface">x</span> of <span class="font-semibold text-on-surface">@ViewBag.TotalCategoryCount</span> categories </span>
+                    <div class="flex items-center gap-1.5 font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                        <span>Rows per page:</span>
+                        <select class="bg-surface-container-lowest border-0 rounded px-2 py-1 text-on-surface text-label-mono-sm font-medium focus:ring-1 focus:ring-primary">
+                            <option>10</option>
+                            <option>25</option>
+                            <option>50</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Pagination Buttons -->
+                <nav aria-label="Pagination" class="flex items-center gap-1">
+                    <button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container disabled:opacity-40 disabled:pointer-events-none transition-colors" disabled="">
+                        <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                    </button>
+                    <button class="w-8 h-8 rounded-lg bg-primary text-on-primary font-label-mono-sm text-label-mono-sm font-semibold flex items-center justify-center shadow-xs"> 1 </button>
+                    <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface hover:bg-surface-container font-label-mono-sm text-label-mono-sm transition-colors"> 2 </button>
+                    <button class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:bg-surface-container transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </div>
+    <script>
+        // DOM References
+        const searchInput = document.getElementById('categorySearchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const sortFilter = document.getElementById('sortFilter');
+        const clearBtn = document.getElementById('clearFiltersBtn');
+        const resetSearchFromEmptyBtn = document.getElementById('resetSearchFromEmptyBtn');
+        const tableContainer = document.getElementById('categoryTableContainer');
+        const tableFooter = document.getElementById('tableFooter');
+        const categoryRows = Array.from(document.querySelectorAll('.category-row'));
+        const categoryCountBadge = document.getElementById('categoryCountBadge');
+        // Modal References
+        const deactivationModal = document.getElementById('deactivationModal');
+        const modalCategoryName = document.getElementById('modalCategoryName');
+        const modalCodeTarget = document.getElementById('modalCodeTarget');
+        const modalUnitCount = document.getElementById('modalUnitCount');
+        let activeTargetId = null;
+        // Filter & Search Logic
+        function applyFilters() {
+            const query = (searchInput.value || '').trim().toLowerCase();
+            const status = statusFilter.value;
+            let visibleCount = 0;
+            categoryRows.forEach(row => {
+                const name = (row.dataset.name || '').toLowerCase();
+                const code = (row.querySelector('.font-label-mono-sm')?.textContent || '').toLowerCase();
+                const rowStatus = row.dataset.status;
+                const matchesSearch = name.includes(query) || code.includes(query);
+                const matchesStatus = (status === 'all') || (rowStatus === status);
+                if (matchesSearch && matchesStatus) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        // Sorting
+        function applySorting() {
+            const sortVal = sortFilter.value;
+            const tbody = document.getElementById('categoryTableBody');
+            const rows = Array.from(tbody.querySelectorAll('.category-row'));
+            rows.sort((a, b) => {
+                if (sortVal === 'name-asc') {
+                    return a.dataset.name.localeCompare(b.dataset.name);
+                }
+                if (sortVal === 'name-desc') {
+                    return b.dataset.name.localeCompare(a.dataset.name);
+                }
+                if (sortVal === 'units-desc') {
+                    return parseInt(b.dataset.units, 10) - parseInt(a.dataset.units, 10);
+                }
+                if (sortVal === 'newest') {
+                    return new Date(b.dataset.date) - new Date(a.dataset.date);
+                }
+                if (sortVal === 'oldest') {
+                    return new Date(a.dataset.date) - new Date(b.dataset.date);
+                }
+                return 0;
+            });
+            rows.forEach(row => tbody.appendChild(row));
+        }
+        // Event Listeners
+        searchInput.addEventListener('input', applyFilters);
+        statusFilter.addEventListener('change', applyFilters);
+        sortFilter.addEventListener('change', applySorting);
+        clearBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            statusFilter.value = 'all';
+            sortFilter.value = 'name-asc';
+            applySorting();
+            applyFilters();
+        });
+        resetSearchFromEmptyBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            statusFilter.value = 'all';
+            applyFilters();
+        });
+        // Modal Functions
+        window.openDeactivationModal = function(id, name, unitCount) {
+            activeTargetId = id;
+            modalCodeTarget.textContent = `TAXONOMY NODE: ${id}`;
+            modalCategoryName.textContent = name;
+            modalUnitCount.textContent = `${unitCount} linked equipment units`;
+            deactivationModal.classList.remove('hidden');
+            deactivationModal.classList.add('flex');
+        };
+        window.closeDeactivationModal = function() {
+            deactivationModal.classList.add('hidden');
+            deactivationModal.classList.remove('flex');
+            activeTargetId = null;
+        };
+        window.confirmDeactivation = function() {
+            if (!activeTargetId) return;
+            const targetRow = categoryRows.find(r => r.querySelector('.font-label-mono-sm')?.textContent.includes(activeTargetId));
+            if (targetRow) {
+                targetRow.dataset.status = 'inactive';
+                targetRow.classList.add('opacity-85');
+                const badge = targetRow.querySelector('td:nth-child(4) span');
+                if (badge) {
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-mono-sm text-label-mono-sm font-semibold';
+                    badge.innerHTML = ' < span class = "w-1.5 h-1.5 rounded-full bg-outline" > < /span> INACTIVE';
+                }
+            }
+            closeDeactivationModal();
+            applyFilters();
+        };
+    </script>
+</main>

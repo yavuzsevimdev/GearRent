@@ -1,0 +1,426 @@
+﻿@model EquipmentFilterViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Equipment Catalog";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var us = CultureInfo.GetCultureInfo("en-US");
+    var inv = CultureInfo.InvariantCulture;
+
+    var from = Model.TotalCount == 0 ? 0 : (Model.CurrentPage - 1) * Model.PageSize + 1;
+    var to = Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalCount);
+    var allCount = Model.Categories.Sum(c => c.EquipmentCount);
+
+    var pageStart = Math.Max(1, Model.CurrentPage - 2);
+    var pageEnd = Math.Min(Model.TotalPages, Model.CurrentPage + 2);
+
+    // Sayfalama linkleri mevcut filtreleri korusun
+    Dictionary<string, string> PageRoute(int page)
+    {
+        var d = new Dictionary<string, string>();
+        if (!string.IsNullOrWhiteSpace(Model.Search)) d["Search"] = Model.Search;
+        if (!string.IsNullOrWhiteSpace(Model.CategoryId)) d["CategoryId"] = Model.CategoryId;
+        if (Model.MinPrice.HasValue) d["MinPrice"] = Model.MinPrice.Value.ToString("0.##", inv);
+        if (Model.MaxPrice.HasValue) d["MaxPrice"] = Model.MaxPrice.Value.ToString("0.##", inv);
+        if (Model.InStockOnly) d["InStockOnly"] = "true";
+        d["SortBy"] = Model.SortBy ?? "newest";
+        d["PageSize"] = Model.PageSize.ToString();
+        d["CurrentPage"] = page.ToString();
+        return d;
+    }
+
+    var hasActiveFilters =
+        !string.IsNullOrWhiteSpace(Model.Search) ||
+        !string.IsNullOrWhiteSpace(Model.CategoryId) ||
+        Model.MinPrice.HasValue || Model.MaxPrice.HasValue || Model.InStockOnly;
+}
+
+<main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]">
+    <div class="flex flex-col w-full">
+
+        <!-- Page Header -->
+        <section class="w-full bg-surface-container-low px-gutter py-space-lg">
+            <div class="max-w-[1440px] mx-auto flex flex-col gap-space-sm">
+                <nav aria-label="Breadcrumbs" class="flex items-center gap-space-xs text-on-surface-variant font-label-mono text-label-mono">
+                    <a class="hover:text-primary transition-colors flex items-center gap-1" asp-controller="Home" asp-action="Index">
+                        <span class="material-symbols-outlined text-[16px]">home</span> Home
+                    </a>
+                    <span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+                    <span class="text-on-surface font-semibold">Equipment Catalog</span>
+                </nav>
+
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md pt-space-xs">
+                    <div class="max-w-3xl">
+                        <h1 class="font-headline-xl text-headline-xl text-primary tracking-tight font-bold">Industrial Equipment Catalog</h1>
+                        <p class="font-body-lg text-body-lg text-on-surface-variant mt-1">
+                            Browse heavy machinery, earthmoving equipment, and industrial tools with transparent daily rates.
+                        </p>
+                    </div>
+                    <div class="bg-surface-container-lowest px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-3">
+                        <span class="material-symbols-outlined text-secondary text-[24px]">inventory_2</span>
+                        <div>
+                            <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase">Matching Equipment</p>
+                            <p class="font-label-mono text-label-mono font-bold text-on-surface">@Model.TotalCount @(Model.TotalCount == 1 ? "Machine" : "Machines")</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sidebar + Grid -->
+        <section class="w-full px-gutter py-space-xl">
+            <div class="max-w-[1440px] mx-auto flex flex-col lg:flex-row items-start gap-gutter">
+
+                <!-- LEFT: Filters (GET form) -->
+                <aside class="w-full lg:w-[280px] shrink-0 flex flex-col gap-space-lg">
+                    <form method="get" asp-action="Index" id="filterForm"
+                          class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-lg">
+
+                        <div class="flex items-center justify-between pb-space-sm">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+                                <h2 class="font-headline-sm text-headline-sm text-primary">Filters</h2>
+                            </div>
+                            @if (hasActiveFilters)
+                            {
+                                <a asp-action="Index"
+                                   class="font-label-mono text-label-mono text-secondary hover:text-on-secondary-container transition-colors font-semibold">Clear All</a>
+                            }
+                        </div>
+
+                        <!-- Search -->
+                        <div class="flex flex-col gap-1.5">
+                            <label class="font-label-mono text-label-mono text-on-surface font-semibold uppercase tracking-wider" for="catalog-search">Search Equipment</label>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+                                <input id="catalog-search" type="text" name="Search" value="@Model.Search" placeholder="Equipment name..."
+                                       class="w-full pl-9 pr-3 py-2 bg-surface-container-low text-on-surface rounded-lg font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary-container transition-all" />
+                            </div>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="flex flex-col gap-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-label-mono text-label-mono text-on-surface font-semibold uppercase tracking-wider">Category</span>
+                                <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">@Model.Categories.Count @(Model.Categories.Count == 1 ? "Type" : "Types")</span>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low cursor-pointer transition-colors group">
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="radio" name="CategoryId" value="" checked="@string.IsNullOrWhiteSpace(Model.CategoryId)"
+                                               onchange="this.form.submit()"
+                                               class="w-4 h-4 text-secondary accent-secondary focus:ring-0 cursor-pointer" />
+                                        <span class="font-body-md text-body-md text-on-surface group-hover:text-primary font-medium">All Equipment</span>
+                                    </div>
+                                    <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant px-2 py-0.5 rounded-full bg-surface-container">@allCount</span>
+                                </label>
+
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <label class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low cursor-pointer transition-colors group">
+                                        <div class="flex items-center gap-2.5">
+                                            <input type="radio" name="CategoryId" value="@cat.Id" checked="@(Model.CategoryId == cat.Id)"
+                                                   onchange="this.form.submit()"
+                                                   class="w-4 h-4 text-secondary accent-secondary focus:ring-0 cursor-pointer" />
+                                            <span class="font-body-md text-body-md text-on-surface group-hover:text-primary">@cat.Name</span>
+                                        </div>
+                                        <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant px-2 py-0.5 rounded-full bg-surface-container">@cat.EquipmentCount</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Price range -->
+                        <div class="flex flex-col gap-2.5 pt-space-xs">
+                            <span class="font-label-mono text-label-mono text-on-surface font-semibold uppercase tracking-wider">Daily Rate ($)</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="flex flex-col gap-1">
+                                    <label for="minPrice" class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">Min</label>
+                                    <input id="minPrice" type="number" name="MinPrice" min="0" step="1"
+                                           value="@(Model.MinPrice?.ToString("0.##", inv))" placeholder="0"
+                                           class="w-full px-2.5 py-1.5 bg-surface-container-low text-on-surface rounded-lg font-label-mono text-label-mono focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary-container" />
+                                </div>
+                                <div class="flex flex-col gap-1">
+                                    <label for="maxPrice" class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">Max</label>
+                                    <input id="maxPrice" type="number" name="MaxPrice" min="0" step="1"
+                                           value="@(Model.MaxPrice?.ToString("0.##", inv))" placeholder="Any"
+                                           class="w-full px-2.5 py-1.5 bg-surface-container-low text-on-surface rounded-lg font-label-mono text-label-mono focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary-container" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Availability -->
+                        <div class="flex flex-col gap-2 pt-space-xs">
+                            <span class="font-label-mono text-label-mono text-on-surface font-semibold uppercase tracking-wider">Availability</span>
+                            <label class="flex items-center gap-2.5 cursor-pointer">
+                                <input type="checkbox" name="InStockOnly" value="true" checked="@Model.InStockOnly"
+                                       onchange="this.form.submit()"
+                                       class="w-4 h-4 rounded text-secondary accent-secondary focus:ring-0 cursor-pointer" />
+                                <span class="font-body-md text-body-md text-on-surface">In Stock Only</span>
+                            </label>
+                        </div>
+
+                        <button type="submit"
+                                class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-colors font-title-md text-body-md font-semibold">
+                            <span class="material-symbols-outlined text-[18px]">filter_alt</span> Apply Filters
+                        </button>
+                    </form>
+                </aside>
+
+                <!-- RIGHT: Results -->
+                <div class="w-full flex-1 flex flex-col gap-space-lg min-w-0">
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="bg-error-container text-on-error-container rounded-xl p-space-md font-body-md text-body-md flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[20px]">error</span>
+                            <div asp-validation-summary="ModelOnly"></div>
+                        </div>
+                    }
+
+                    <!-- Control bar -->
+                    <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+                        <p class="font-body-md text-body-md text-on-surface-variant">
+                            Showing
+                            <span class="font-label-mono text-label-mono font-bold text-on-surface">@(Model.TotalCount == 0 ? "0" : $"{from} - {to}")</span>
+                            of
+                            <span class="font-label-mono text-label-mono font-bold text-on-surface">@Model.TotalCount</span>
+                            @(Model.TotalCount == 1 ? "Machine" : "Machines")
+                        </p>
+
+                        <div class="flex items-center gap-3 self-end sm:self-auto">
+                            <div class="flex items-center gap-2">
+                                <label class="font-label-mono text-label-mono text-on-surface-variant whitespace-nowrap" for="sort-dropdown">Sort by:</label>
+                                <select id="sort-dropdown" name="SortBy" form="filterForm" onchange="document.getElementById('filterForm').submit()"
+                                        class="bg-surface-container-low text-on-surface rounded-lg px-3 py-1.5 font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container cursor-pointer font-medium">
+                                    <option value="newest" selected="@(Model.SortBy == "newest")">Newest</option>
+                                    <option value="price-asc" selected="@(Model.SortBy == "price-asc")">Price: Low to High</option>
+                                    <option value="price-desc" selected="@(Model.SortBy == "price-desc")">Price: High to Low</option>
+                                    <option value="name-asc" selected="@(Model.SortBy == "name-asc")">Name: A to Z</option>
+                                    <option value="name-desc" selected="@(Model.SortBy == "name-desc")">Name: Z to A</option>
+                                </select>
+                            </div>
+
+                            <div class="flex items-center bg-surface-container-low p-1 rounded-lg">
+                                <button type="button" id="grid-view-btn" title="Grid View"
+                                        class="p-1.5 rounded bg-surface-container-lowest text-primary shadow-sm transition-all">
+                                    <span class="material-symbols-outlined text-[18px]">grid_view</span>
+                                </button>
+                                <button type="button" id="list-view-btn" title="List View"
+                                        class="p-1.5 rounded text-outline hover:text-on-surface transition-all">
+                                    <span class="material-symbols-outlined text-[18px]">view_list</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.Equipments.Any())
+                    {
+                        <!-- Equipment grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter" id="equipment-grid">
+                            @foreach (var item in Model.Equipments)
+                            {
+                                var inStock = item.StockQuantity > 0;
+                                var specs = (item.Specifications ?? new Dictionary<string, string>()).Take(3).ToList();
+
+                                <article class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden group">
+                                    <a asp-action="Detail" asp-route-id="@item.Id" class="relative block w-full h-48 bg-surface-container overflow-hidden">
+                                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                        {
+                                            <img src="@item.ImageUrl" alt="@item.Name" loading="lazy"
+                                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                                        }
+                                        else
+                                        {
+                                            <div class="absolute inset-0 flex items-center justify-center text-outline">
+                                                <span class="material-symbols-outlined text-[48px]">image</span>
+                                            </div>
+                                        }
+
+                                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-primary text-on-primary font-label-mono-sm text-label-mono-sm uppercase tracking-wider font-semibold">
+                                            @item.CategoryName
+                                        </span>
+
+                                        @if (inStock)
+                                        {
+                                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-mono-sm text-label-mono-sm font-bold flex items-center gap-1">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> In Stock (@item.StockQuantity)
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-mono-sm text-label-mono-sm font-bold flex items-center gap-1">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-error"></span> Out of Stock
+                                            </span>
+                                        }
+                                    </a>
+
+                                    <div class="p-space-md flex-1 flex flex-col justify-between">
+                                        <div>
+                                            <h3 class="font-headline-sm text-headline-sm text-primary tracking-tight font-bold group-hover:text-secondary transition-colors">
+                                                <a asp-action="Detail" asp-route-id="@item.Id">@item.Name</a>
+                                            </h3>
+
+                                            @if (specs.Any())
+                                            {
+                                                <div class="grid grid-cols-3 gap-2 mt-space-md py-space-sm bg-surface-container-low rounded-lg px-2.5">
+                                                    @foreach (var s in specs)
+                                                    {
+                                                        <div class="flex flex-col min-w-0">
+                                                            <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant truncate" title="@s.Key">@s.Key</span>
+                                                            <span class="font-label-mono text-label-mono font-bold text-on-surface truncate" title="@s.Value">@s.Value</span>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <p class="font-body-sm text-body-sm text-on-surface-variant mt-2 line-clamp-3">@item.Description</p>
+                                            }
+                                        </div>
+
+                                        <div class="pt-space-md mt-space-md flex items-center justify-between">
+                                            <div>
+                                                <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant block">Daily Rate</span>
+                                                <div class="flex items-baseline gap-1">
+                                                    <span class="font-headline-md text-headline-md text-primary font-bold">$@item.DailyPrice.ToString("#,##0.##", us)</span>
+                                                    <span class="font-label-mono text-label-mono text-on-surface-variant">/ day</span>
+                                                </div>
+                                            </div>
+                                            <a asp-action="Detail" asp-route-id="@item.Id"
+                                               class="px-4 py-2.5 bg-secondary hover:bg-secondary-container hover:text-on-secondary-container text-on-secondary rounded-lg font-title-md text-body-md font-semibold transition-all inline-flex items-center gap-1 shadow-sm">
+                                                View Details <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Empty state -->
+                        <div class="bg-surface-container-lowest rounded-xl p-space-xl text-center flex flex-col items-center justify-center gap-space-sm shadow-sm">
+                            <div class="w-14 h-14 rounded-full bg-surface-container flex items-center justify-center text-outline">
+                                <span class="material-symbols-outlined text-[32px]">manage_search</span>
+                            </div>
+                            <h3 class="font-headline-sm text-headline-sm text-primary">No Equipment Matches Found</h3>
+                            <p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+                                Try adjusting your category selection, widening the price range, or changing the search keywords.
+                            </p>
+                            <a asp-action="Index"
+                               class="mt-space-xs px-space-md py-2 bg-primary text-on-primary rounded-lg font-title-md text-body-md font-semibold hover:bg-primary-container transition-colors">
+                                Reset All Filters
+                            </a>
+                        </div>
+                    }
+
+                    <!-- Pagination -->
+                    @if (Model.TotalCount > 0)
+                    {
+                        <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-space-md">
+                            <div class="flex items-center gap-2">
+                                <label for="pageSizeSelect" class="font-label-mono text-label-mono text-on-surface-variant">Items per page:</label>
+                                <select id="pageSizeSelect" name="PageSize" form="filterForm" onchange="document.getElementById('filterForm').submit()"
+                                        class="bg-surface-container-low text-on-surface rounded-lg px-2.5 py-1 font-label-mono text-label-mono focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer font-bold">
+                                    @foreach (var size in new[] { 9, 18, 36 })
+                                    {
+                                        <option value="@size" selected="@(Model.PageSize == size)">@size</option>
+                                    }
+                                </select>
+                            </div>
+
+                            @if (Model.TotalPages > 1)
+                            {
+                                <div class="flex items-center gap-1">
+                                    @if (Model.CurrentPage > 1)
+                                    {
+                                        <a asp-action="Index" asp-all-route-data="PageRoute(Model.CurrentPage - 1)"
+                                           class="px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-mono text-label-mono font-semibold transition-colors flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[16px]">chevron_left</span> Prev
+                                        </a>
+                                    }
+
+                                    @if (pageStart > 1)
+                                    {
+                                        <a asp-action="Index" asp-all-route-data="PageRoute(1)"
+                                           class="w-9 h-9 rounded-lg hover:bg-surface-container-low text-on-surface font-label-mono text-label-mono font-semibold flex items-center justify-center transition-colors">1</a>
+                                        @if (pageStart > 2)
+                                        {
+                                            <span class="px-1 text-outline font-label-mono text-label-mono">...</span>
+                                        }
+                                    }
+
+                                    @for (var p = pageStart; p <= pageEnd; p++)
+                                    {
+                                        if (p == Model.CurrentPage)
+                                        {
+                                            <span class="w-9 h-9 rounded-lg bg-primary text-on-primary font-label-mono text-label-mono font-bold flex items-center justify-center shadow-sm">@p</span>
+                                        }
+                                        else
+                                        {
+                                            <a asp-action="Index" asp-all-route-data="PageRoute(p)"
+                                               class="w-9 h-9 rounded-lg hover:bg-surface-container-low text-on-surface font-label-mono text-label-mono font-semibold flex items-center justify-center transition-colors">@p</a>
+                                        }
+                                    }
+
+                                    @if (pageEnd < Model.TotalPages)
+                                    {
+                                        @if (pageEnd < Model.TotalPages - 1)
+                                        {
+                                            <span class="px-1 text-outline font-label-mono text-label-mono">...</span>
+                                        }
+                                        <a asp-action="Index" asp-all-route-data="PageRoute(Model.TotalPages)"
+                                           class="w-9 h-9 rounded-lg hover:bg-surface-container-low text-on-surface font-label-mono text-label-mono font-semibold flex items-center justify-center transition-colors">@Model.TotalPages</a>
+                                    }
+
+                                    @if (Model.CurrentPage < Model.TotalPages)
+                                    {
+                                        <a asp-action="Index" asp-all-route-data="PageRoute(Model.CurrentPage + 1)"
+                                           class="px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-mono text-label-mono font-semibold transition-colors flex items-center gap-1">
+                                            Next <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        // Grid / List görünüm geçişi (sadece görünüm, veri değişmez)
+        (function() {
+            const grid = document.getElementById('equipment-grid');
+            const gridBtn = document.getElementById('grid-view-btn');
+            const listBtn = document.getElementById('list-view-btn');
+            if (!grid) return;
+
+            const active = ['bg-surface-container-lowest', 'text-primary', 'shadow-sm'];
+
+            function setView(isGrid) {
+                grid.classList.toggle('md:grid-cols-2', isGrid);
+                grid.classList.toggle('xl:grid-cols-3', isGrid);
+                gridBtn.classList.toggle('text-outline', !isGrid);
+                listBtn.classList.toggle('text-outline', isGrid);
+                active.forEach(c => {
+                    gridBtn.classList.toggle(c, isGrid);
+                    listBtn.classList.toggle(c, !isGrid);
+                });
+                try { localStorage.setItem('catalogView', isGrid ? 'grid' : 'list'); } catch { }
+            }
+
+            gridBtn.addEventListener('click', () => setView(true));
+            listBtn.addEventListener('click', () => setView(false));
+
+            let saved = null;
+            try { saved = localStorage.getItem('catalogView'); } catch { }
+            if (saved === 'list') setView(false);
+        })();
+    </script>
+}

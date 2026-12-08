@@ -1,0 +1,16 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]">
+    <div class="flex flex-col w-full">
+        @await Component.InvokeAsync("_HomeSearchConsoleComponentPartial")
+        @await Component.InvokeAsync("_HomeQuickMetricsComponentPartial")
+        @await Component.InvokeAsync("_HomeFeaturedCategoriesComponentPartial")
+        @await Component.InvokeAsync("_HomeFeaturedEquipmentComponentPartial")
+        @await Component.InvokeAsync("_HomeHowItWorksComponentPartial")
+        @await Component.InvokeAsync("_HomeSendReviewComponentPartial")
+        @await Component.InvokeAsync("_HomeTestimonialsComponentPartial")
+        @await Component.InvokeAsync("_HomeCtaComponentPartial")
+    </div>
+</main>

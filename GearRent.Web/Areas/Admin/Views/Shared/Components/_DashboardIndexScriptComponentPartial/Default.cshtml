@@ -1,0 +1,289 @@
+﻿<script>
+(function () {
+
+             // DATE FILTER ELEMENTS
+                const pills = document.querySelectorAll('#date-range-pills button');
+
+             const refreshBtn = document.getElementById('refresh-btn');
+             const refreshIcon = document.getElementById('refresh-icon');
+
+          const customPanel = document.getElementById('custom-date-panel');
+       const customStartDate = document.getElementById('custom-start-date');
+       const customEndDate = document.getElementById('custom-end-date');
+       const applyCustomDate = document.getElementById('apply-custom-date');
+       const cancelCustomDate = document.getElementById('cancel-custom-date');
+
+          // RENTAL ANALYTICS GROUPING ELEMENTS
+          const groupingButtons = document.querySelectorAll('[data-grouping]');
+
+        const params = new URLSearchParams(window.location.search);
+
+        const currentRange = params.get('range') || '7d';
+
+        const allowedGroupings = ['daily', 'weekly', 'monthly'];
+
+        let currentGrouping = params.get('grouping') || 'weekly';
+
+        if (!allowedGroupings.includes(currentGrouping)) {
+            currentGrouping = 'weekly';
+        }
+
+        // DATE FUNCTIONS
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+
+            return `${year}-${month}-${day}`;
+        }
+
+        function getToday() {
+            const now = new Date();
+
+            return new Date(
+                now.getFullYear(),
+                now.getMonth(),
+                now.getDate()
+            );
+        }
+
+        function getDateRange(range) {
+            const today = getToday();
+
+            let startDate = new Date(today);
+            const endDate = new Date(today);
+
+            switch (range) {
+                case 'today':
+                    break;
+
+                case '7d':
+                    startDate.setDate(today.getDate() - 6);
+                    break;
+
+                case '30d':
+                    startDate.setDate(today.getDate() - 29);
+                    break;
+
+                case '90d':
+                    startDate.setDate(today.getDate() - 89);
+                    break;
+
+                case 'year':
+                    startDate = new Date(today.getFullYear(), 0, 1);
+                    break;
+
+                default:
+                    return null;
+            }
+
+            return {
+                startDate: formatDate(startDate),
+                endDate: formatDate(endDate)
+            };
+        }
+
+        // DATE FILTER ACTIVE BUTTON
+        function updateActiveButton(selectedRange) {
+            pills.forEach(btn => {
+                const isActive = btn.dataset.range === selectedRange;
+
+                btn.classList.toggle('bg-primary-container', isActive);
+                btn.classList.toggle('text-on-primary', isActive);
+                btn.classList.toggle('text-on-surface-variant', !isActive);
+            });
+        }
+
+        // DATE FILTER NAVIGATION
+        function applyDateRange(range) {
+            const dateRange = getDateRange(range);
+
+            if (!dateRange) return;
+
+            const url = new URL(window.location.href);
+
+            url.searchParams.set('range', range);
+            url.searchParams.set('startDate', dateRange.startDate);
+            url.searchParams.set('endDate', dateRange.endDate);
+
+            // Existing grouping parameter is preserved.
+            window.location.href = url.toString();
+        }
+
+        // CUSTOM DATE PANEL
+        function openCustomPanel() {
+            if (!customPanel) return;
+
+            customPanel.classList.remove('hidden');
+
+            const today = formatDate(getToday());
+
+            customStartDate.max = today;
+            customEndDate.max = today;
+
+            if (currentRange === 'custom') {
+                customStartDate.value =
+                    params.get('startDate') || customStartDate.value;
+
+                customEndDate.value =
+                    params.get('endDate') || customEndDate.value;
+            }
+        }
+
+        function closeCustomPanel() {
+            if (customPanel) {
+                customPanel.classList.add('hidden');
+            }
+        }
+
+        // CUSTOM DATE VALIDATION
+        if (customStartDate && customEndDate) {
+
+            customStartDate.addEventListener('change', function () {
+
+                customEndDate.min = this.value;
+
+                if (
+                    customEndDate.value &&
+                    customEndDate.value < this.value
+                ) {
+                    customEndDate.value = this.value;
+                }
+
+            });
+
+        }
+
+        // INITIAL DATE FILTER STATE
+        updateActiveButton(currentRange);
+
+        if (currentRange === 'custom') {
+            openCustomPanel();
+        }
+
+        // DATE FILTER EVENTS
+        pills.forEach(btn => {
+
+            btn.addEventListener('click', function () {
+
+                const selectedRange = this.dataset.range;
+
+                if (selectedRange === 'custom') {
+                    openCustomPanel();
+                    return;
+                }
+
+                applyDateRange(selectedRange);
+
+            });
+
+        });
+
+        // APPLY CUSTOM DATE
+        if (applyCustomDate) {
+
+            applyCustomDate.addEventListener('click', function () {
+
+                const startDate = customStartDate.value;
+                const endDate = customEndDate.value;
+                const today = formatDate(getToday());
+
+                if (!startDate || !endDate) {
+                    alert('Please select both start and end dates.');
+                    return;
+                }
+
+                if (startDate > endDate) {
+                    alert('Start date cannot be later than end date.');
+                    return;
+                }
+
+                if (endDate > today) {
+                    alert('End date cannot be in the future.');
+                    return;
+                }
+
+                const url = new URL(window.location.href);
+
+                url.searchParams.set('range', 'custom');
+                url.searchParams.set('startDate', startDate);
+                url.searchParams.set('endDate', endDate);
+
+                // Existing grouping parameter is preserved.
+                window.location.href = url.toString();
+
+            });
+
+        }
+
+        // CANCEL CUSTOM DATE
+        if (cancelCustomDate) {
+            cancelCustomDate.addEventListener('click', closeCustomPanel);
+        }
+
+        // REFRESH
+        if (refreshBtn) {
+
+            refreshBtn.addEventListener('click', function () {
+
+                if (refreshIcon) {
+                    refreshIcon.classList.add('animate-spin');
+                }
+
+                window.location.reload();
+
+            });
+
+        }
+
+        // RENTAL ANALYTICS GROUPING
+        function updateActiveGrouping(selectedGrouping) {
+
+            groupingButtons.forEach(btn => {
+
+                const isActive =
+                    btn.dataset.grouping === selectedGrouping;
+
+                btn.classList.toggle(
+                    'bg-surface-container-lowest',
+                    isActive
+                );
+
+                btn.classList.toggle('text-primary', isActive);
+                btn.classList.toggle('shadow-sm', isActive);
+
+                btn.classList.toggle(
+                    'text-on-surface-variant',
+                    !isActive
+                );
+
+            });
+
+        }
+
+        // INITIAL GROUPING STATE
+        updateActiveGrouping(currentGrouping);
+
+        // GROUPING BUTTON EVENTS
+        groupingButtons.forEach(btn => {
+
+            btn.addEventListener('click', function () {
+
+                const selectedGrouping = this.dataset.grouping;
+
+                if (!allowedGroupings.includes(selectedGrouping)) {
+                    return;
+                }
+
+                const url = new URL(window.location.href);
+
+                url.searchParams.set('grouping', selectedGrouping);
+
+                window.location.href = url.toString();
+
+            });
+
+        });
+
+    })();
+</script>

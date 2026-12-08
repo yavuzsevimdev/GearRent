@@ -1,0 +1,591 @@
+﻿@model CreateEquipmentDto
+@{
+	Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<main class="w-full pt-16 px-margin py-gutter min-h-screen bg-surface">
+	<div class="flex flex-col w-full pb-space-xl">
+		<!-- Toast / Feedback Container -->
+		<div class="fixed top-20 right-8 z-50 transform translate-y-[-20px] opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-space-md px-space-lg py-space-md rounded-xl bg-secondary text-on-secondary shadow-xl" id="toastNotification">
+			<span class="material-symbols-outlined text-[24px]">verified</span>
+			<div class="flex flex-col">
+				<span class="font-title-md text-title-md leading-tight text-on-secondary" id="toastTitle">Asset Registered</span>
+				<span class="font-body-sm text-body-sm text-on-secondary/90" id="toastMessage">Unit @@Model.Name has been added to operational fleet.</span>
+			</div>
+		</div>
+		<!-- Breadcrumb & Top Action Navigation Bar -->
+		<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-lg">
+			<div class="flex flex-col">
+				<nav class="flex items-center gap-space-xs text-on-surface-variant mb-space-xs">
+					<a class="font-label-mono text-label-mono hover:text-primary transition-colors" href="#">Admin</a>
+					<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+					<a class="font-label-mono text-label-mono hover:text-primary transition-colors" href="#">Equipment</a>
+					<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+					<span class="font-label-mono text-label-mono text-secondary font-semibold">Create</span>
+				</nav>
+				<div class="flex items-center gap-space-md">
+					<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Add New Equipment</h1>
+					<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/10 text-secondary font-label-mono-sm text-label-mono-sm uppercase tracking-wider">
+						<span class="w-2 h-2 rounded-full bg-secondary"></span> Drafting Mode </span>
+				</div>
+				<p class="font-body-md text-body-md text-on-surface-variant mt-0.5"> Register a new piece of equipment in your rental inventory. </p>
+			</div>
+			<!-- Back Button -->
+			<div class="flex items-center gap-space-md self-start md:self-auto">
+				<a class="inline-flex items-center gap-space-sm px-space-md py-2.5 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors shadow-sm group" href="#">
+					<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:-translate-x-0.5 transition-transform">arrow_back</span>
+					<span class="font-body-md text-body-md font-medium">Back to Equipment</span>
+				</a>
+			</div>
+		</div>
+		<!-- Form Layout: Asymmetrical Two-Column Engine -->
+		<form class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start" method="post" >
+			<!-- LEFT COLUMN (General Info & Image Media Manager) - 7 cols -->
+			<div class="lg:col-span-7 flex flex-col gap-gutter">
+				<!-- Section A: General Information Card -->
+				<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-lg">
+					<div class="flex items-start justify-between">
+						<div class="flex items-center gap-space-md">
+							<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shadow-sm">
+								<span class="material-symbols-outlined text-[20px]">layers</span>
+							</div>
+							<div>
+								<h2 class="font-headline-sm text-headline-sm text-primary">General Information</h2>
+								<p class="font-body-sm text-body-sm text-on-surface-variant">Core unit identity, stock level, and daily rates</p>
+							</div>
+						</div>
+						<!-- Status Toggle Switch -->
+						<div class="flex items-center gap-space-sm bg-surface-container-low px-3 py-1.5 rounded-lg">
+							<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase">Listing State</span>
+							<label class="relative inline-flex items-center cursor-pointer">
+								<input checked="" class="sr-only peer" id="statusToggle" onchange="toggleStatusBadge(this)" type="checkbox" asp-for="IsActive" />
+								<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+							</label>
+							<span class="font-label-mono-sm text-label-mono-sm px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-semibold" id="statusBadge">Active</span>
+						</div>
+					</div>
+					<div class="space-y-space-md">
+						<!-- Equipment Name Field -->
+						<div>
+							<div class="flex items-center justify-between mb-space-xs">
+								<label class="font-body-md text-body-md font-semibold text-on-surface flex items-center gap-1" for="equipmentName"> Equipment Name <span class="text-error">*</span>
+								</label>
+								<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">Make / Model / Trim</span>
+							</div>
+							<input class="w-full px-space-md py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:bg-surface-container-low transition-colors" id="equipmentName" oninput="syncLivePreview()" placeholder="e.g. Komatsu PC210LC-11 Hydraulic Excavator" required="" type="text" asp-for="Name" />
+						</div>
+						<!-- Description Field -->
+						<div>
+							<label class="block font-body-md text-body-md font-semibold text-on-surface mb-space-xs" for="equipmentDescription"> Description </label>
+							<textarea class="w-full px-space-md py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:bg-surface-container-low transition-colors resize-y" id="equipmentDescription" oninput="syncLivePreview()" placeholder="Next-generation compact hydraulic excavator with high-pressure auxiliary lines, sealed cab, and ergonomic pilot controls..." rows="3" asp-for="Description"></textarea>
+							<p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant mt-1">Include application notes, maintenance certifications, and standard rigging gear.</p>
+						</div>
+						<!-- Category, Price, and Stock Grid -->
+						<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md pt-space-xs">
+							<!-- Category Selector -->
+							<div>
+								<label class="block font-body-md text-body-md font-semibold text-on-surface mb-space-xs" for="equipmentCategory"> Category <span class="text-error">*</span>
+								</label>
+								<div class="relative">
+									<select asp-for="CategoryId"
+											class="w-full appearance-none px-space-md py-2.5 pr-8 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:bg-surface-container-low transition-colors"
+											id="equipmentCategory"
+											onchange="syncLivePreview()">
+
+										<option value="">Select Category</option>
+
+										@foreach (var category in ViewBag.Categories)
+										{
+											<option value="@category.Id">
+												@category.Name
+											</option>
+										}
+
+									</select>
+									<span asp-validation-for="CategoryId" class="text-error text-sm"></span>
+									<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+								</div>
+							</div>
+							<!-- Daily Rental Price -->
+							<div>
+								<label class="block font-body-md text-body-md font-semibold text-on-surface mb-space-xs" for="dailyRentalPrice"> Daily Rate ($) <span class="text-error">*</span>
+								</label>
+								<div class="relative">
+									<span class="absolute left-3 top-1/2 -translate-y-1/2 font-label-mono text-label-mono text-on-surface-variant">$</span>
+									<input class="w-full pl-7 pr-space-md py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-mono text-label-mono shadow-sm focus:outline-none focus:bg-surface-container-low transition-colors" id="dailyRentalPrice" min="0" oninput="syncLivePreview()" required="" step="0.01" type="number" asp-for="DailyPrice"/>
+								</div>
+							</div>
+							<!-- Stock Quantity -->
+							<div>
+								<label class="block font-body-md text-body-md font-semibold text-on-surface mb-space-xs" for="stockQuantity"> Stock Quantity <span class="text-error">*</span>
+								</label>
+								<div class="relative">
+									<input class="w-full px-space-md py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-mono text-label-mono shadow-sm focus:outline-none focus:bg-surface-container-low transition-colors" id="stockQuantity" max="999" min="0" oninput="syncLivePreview()" required="" type="number" asp-for="StockQuantity"/>
+									<span class="absolute right-3 top-1/2 -translate-y-1/2 font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase">Units</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+				<!-- Section B: Equipment Images Card (URL-based multi-image manager) -->
+				<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+					<div class="flex items-center justify-between">
+						<div class="flex items-center gap-space-md">
+							<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shadow-sm">
+								<span class="material-symbols-outlined text-[20px]">photo_library</span>
+							</div>
+							<div>
+								<h2 class="font-headline-sm text-headline-sm text-primary">Equipment Media Assets</h2>
+								<p class="font-body-sm text-body-sm text-on-surface-variant">Add direct HTTPS image URLs for catalog and customer detail views.</p>
+							</div>
+						</div>
+						<span class="font-label-mono-sm text-label-mono-sm px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface" id="imageCountBadge">3 assets staged</span>
+					</div>
+					<!-- Add Image Input Row -->
+					<div class="flex flex-col sm:flex-row items-center gap-space-sm bg-surface-container-low p-2 rounded-lg">
+						<div class="relative w-full">
+							<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">link</span>
+							<input class="w-full pl-9 pr-space-md py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-mono text-label-mono placeholder:text-outline shadow-sm focus:outline-none" id="imageUrlInput" placeholder="https://images.gearent.internal/fleet/caterpillar/cat308-front-angle.jpg" type="url" />
+						</div>
+						<button class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-space-xs px-space-md py-2.5 rounded-lg bg-secondary text-on-secondary hover:bg-secondary/90 transition-colors font-body-md text-body-md font-semibold shadow-sm" onclick="addImageFromInput()" type="button">
+							<span class="material-symbols-outlined text-[18px]">add_photo_alternate</span>
+							<span>+ Add Image</span>
+						</button>
+					</div>
+					<!-- Image Gallery Grid Container -->
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md pt-space-xs"
+						 id="imageGalleryGrid">
+					</div>
+
+					<!-- Empty State Container -->
+					<div class="flex flex-col items-center justify-center py-8 px-4 bg-surface-container-low rounded-lg text-center"
+						 id="imageEmptyState">
+
+						<span class="material-symbols-outlined text-[36px] text-outline mb-2">
+							add_photo_alternate
+						</span>
+
+						<p class="font-body-md text-body-md font-semibold text-on-surface">
+							No images attached to this asset
+						</p>
+
+						<p class="font-body-sm text-body-sm text-on-surface-variant max-w-sm mt-0.5">
+							Please add at least one catalog image URL above so contractors can inspect the equipment.
+						</p>
+					</div>
+				</section>
+			</div>
+			<!-- RIGHT COLUMN (Technical Specs & Catalog Preview Card) - 5 cols -->
+			<div class="lg:col-span-5 flex flex-col gap-gutter">
+				<!-- Section C: Dynamic Technical Specifications Component -->
+				<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+					<div class="flex items-start justify-between">
+						<div class="flex items-center gap-space-md">
+							<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shadow-sm">
+								<span class="material-symbols-outlined text-[20px]">tune</span>
+							</div>
+							<div>
+								<h2 class="font-headline-sm text-headline-sm text-primary">Technical Specifications</h2>
+								<p class="font-body-sm text-body-sm text-on-surface-variant">Key-value parameters for job-site compliance and engineering filters.</p>
+							</div>
+						</div>
+					</div>
+					<div class="flex items-center justify-between pt-space-xs">
+						<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">Dynamic Spec Schema</span>
+						<button class="inline-flex items-center gap-1 text-secondary hover:text-on-secondary-container font-label-mono-sm text-label-mono-sm font-semibold transition-colors bg-secondary-container/30 px-2.5 py-1 rounded-md" onclick="addSpecRow()" type="button">
+							<span class="material-symbols-outlined text-[16px]">add_circle</span>
+							<span>+ Add Specification</span>
+						</button>
+					</div>
+					<!-- Dynamic Specs Container List -->
+					<div class="flex flex-col gap-space-xs max-h-[380px] overflow-y-auto pr-1" id="specsContainer">
+						<div class="spec-row flex items-center gap-space-xs bg-surface-container-low p-1.5 rounded-lg group">
+							<span class="material-symbols-outlined text-outline text-[16px] cursor-grab pl-1">drag_indicator</span>
+
+							<input class="spec-key w-2/5 px-2.5 py-1.5 rounded bg-surface-container-lowest font-label-mono text-label-mono text-on-surface shadow-xs focus:outline-none"
+								   placeholder="Parameter" type="text" />
+
+							<input class="spec-val w-3/5 px-2.5 py-1.5 rounded bg-surface-container-lowest font-label-mono text-label-mono text-primary font-medium shadow-xs focus:outline-none"
+								   placeholder="Operational Value" type="text" />
+
+							<button class="w-7 h-7 flex items-center justify-center rounded text-outline hover:text-error hover:bg-surface-container transition-colors"
+									onclick="removeSpecRow(this)" title="Delete row" type="button">
+								<span class="material-symbols-outlined text-[18px]">remove_circle_outline</span>
+							</button>
+						</div>
+					</div>
+				</section>
+				<!-- Section D: Catalog Indexing Preview Card -->
+				<section class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+					<div class="flex items-center justify-between">
+						<div class="flex items-center gap-space-xs">
+							<span class="material-symbols-outlined text-[18px] text-secondary">visibility</span>
+							<span class="font-headline-sm text-headline-sm text-primary">Catalog Live Preview</span>
+						</div>
+						<span class="inline-flex items-center gap-1 font-label-mono-sm text-label-mono-sm text-secondary bg-secondary-container/40 px-2 py-0.5 rounded-full">
+							<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span> Sync Active </span>
+					</div>
+					<p class="font-body-sm text-body-sm text-on-surface-variant">Card preview reflects instantaneous buyer marketplace rendering.</p>
+					<!-- Simulated Marketplace Card Output -->
+					<div class="w-full rounded-xl bg-surface-container-lowest shadow-md overflow-hidden flex flex-col transition-all">
+						<div class="relative w-full h-44 bg-surface-container-high overflow-hidden">
+							<img class="w-full h-full object-cover" data-alt="Heavy construction site yellow excavator vehicle resting in sunlight on gravel floor ready for contractor deployment." id="previewCardImg" src="/no-image.jpg" />
+							<div class="absolute top-2.5 left-2.5 flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-container/90 text-on-primary font-label-mono-sm text-label-mono-sm uppercase backdrop-blur-sm">
+								<span class="material-symbols-outlined text-[12px] text-secondary">verified</span>
+								<span id="previewCardCategory">Earthmoving Equipment</span>
+							</div>
+							<div class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-mono-sm text-label-mono-sm uppercase font-semibold" id="previewCardStatus"> Available </div>
+						</div>
+						<div class="p-space-md flex flex-col gap-space-sm">
+							<div>
+								<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider">Fleet Unit ID #NEW-9204</span>
+								<h3 class="font-headline-sm text-headline-sm text-primary tracking-tight truncate" id="previewCardTitle">CAT 308 CR Mini Excavator</h3>
+							</div>
+							<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2" id="previewCardDesc"> Next-generation compact hydraulic excavator with high-pressure auxiliary lines, sealed pressurized cab, auto-idle engine telemetry... </p>
+							<div class="pt-space-xs flex items-center justify-between border-t border-surface-container">
+								<div class="flex flex-col">
+									<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">Daily Rental Rate</span>
+									<div class="flex items-baseline gap-0.5">
+										<span class="font-headline-md text-headline-md text-primary" id="previewCardPrice">$385.00</span>
+										<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">/ day</span>
+									</div>
+								</div>
+								<div class="flex flex-col items-end">
+									<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">Deployable Stock</span>
+									<span class="font-label-mono text-label-mono text-secondary font-semibold" id="previewCardStock">6 units ready</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+			<!-- Form Action Bar (Full width bottom sticky container) -->
+			<div class="lg:col-span-12 sticky bottom-4 z-30">
+				<div class="w-full bg-surface-container-lowest/95 backdrop-blur-md rounded-xl p-space-md shadow-xl flex flex-col sm:flex-row items-center justify-between gap-space-md">
+					<!-- Left: Quick Audit Info -->
+					<div class="flex items-center gap-space-md">
+						<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container">
+							<span class="material-symbols-outlined text-[18px]">verified_user</span>
+						</div>
+						<div class="flex flex-col text-left">
+							<span class="font-body-md text-body-md font-semibold text-on-surface">Compliance &amp; Telemetry Verified</span>
+							<span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">Listing will populate regional search nodes in &lt;100ms.</span>
+						</div>
+					</div>
+					<!-- Right: Action Buttons Group -->
+					<div class="flex items-center gap-space-sm w-full sm:w-auto justify-end">
+						<a class="px-space-md py-2.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-body-md text-body-md text-center" href="#"> Cancel </a>
+						<button class="px-space-md py-2.5 rounded-lg bg-primary-container text-on-primary hover:bg-primary-container/90 transition-colors font-body-md text-body-md font-medium shadow-sm flex items-center gap-1.5" onclick="saveDraftNotification()" type="button">
+							<span class="material-symbols-outlined text-[18px]">save</span>
+							<span>Save as Draft</span>
+						</button>
+						<button class="px-space-lg py-2.5 rounded-lg bg-secondary text-on-secondary hover:bg-secondary/90 transition-colors font-body-md text-body-md font-bold shadow-md flex items-center gap-2" type="submit">
+							<span class="material-symbols-outlined text-[18px]">add_task</span>
+							<span>Save &amp; Register Equipment</span>
+						</button>
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+	<script>
+		// Dynamic Real-time Card Sync
+		function syncLivePreview() {
+			const nameInput = document.getElementById('equipmentName');
+			const descInput = document.getElementById('equipmentDescription');
+			const catInput = document.getElementById('equipmentCategory');
+			const priceInput = document.getElementById('dailyRentalPrice');
+			const stockInput = document.getElementById('stockQuantity');
+			const previewTitle = document.getElementById('previewCardTitle');
+			const previewDesc = document.getElementById('previewCardDesc');
+			const previewCategory = document.getElementById('previewCardCategory');
+			const previewPrice = document.getElementById('previewCardPrice');
+			const previewStock = document.getElementById('previewCardStock');
+			if (previewTitle && nameInput) previewTitle.textContent = nameInput.value.trim() || 'Untitled Equipment';
+			if (previewDesc && descInput) previewDesc.textContent = descInput.value.trim() || 'No technical description provided yet.';
+			if (previewCategory && catInput) previewCategory.textContent = catInput.value;
+			if (previewPrice && priceInput) {
+				const val = parseFloat(priceInput.value);
+				previewPrice.textContent = isNaN(val) ? '$0.00' : '$' + val.toFixed(2);
+			}
+			if (previewStock && stockInput) {
+				const count = parseInt(stockInput.value, 10);
+				previewStock.textContent = isNaN(count) ? '0 units ready' : count + ' units ready';
+			}
+
+			const previewImage = document.getElementById('	');
+			const imageGrid = document.getElementById('imageGalleryGrid');
+
+			if (previewImage && imageGrid) {
+				const firstImage = imageGrid.querySelector('.image-slot img');
+
+				if (firstImage) {
+					previewImage.src = firstImage.src;
+					previewImage.classList.remove('hidden');
+				} else {
+					previewImage.src = '~/no-image.jpg';
+				}
+			}
+		}
+		// Toggle Switch Handler
+		function toggleStatusBadge(cb) {
+			const badge = document.getElementById('statusBadge');
+			const previewBadge = document.getElementById('previewCardStatus');
+			if (cb.checked) {
+				badge.textContent = 'Active';
+				badge.className = 'font-label-mono-sm text-label-mono-sm px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-semibold';
+				if (previewBadge) {
+					previewBadge.textContent = 'Available';
+					previewBadge.className = 'absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-mono-sm text-label-mono-sm uppercase font-semibold';
+				}
+			} else {
+				badge.textContent = 'Inactive';
+				badge.className = 'font-label-mono-sm text-label-mono-sm px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-semibold';
+				if (previewBadge) {
+					previewBadge.textContent = 'Decommissioned';
+					previewBadge.className = 'absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-error text-on-error font-label-mono-sm text-label-mono-sm uppercase font-semibold';
+				}
+			}
+		}
+		// Dynamic Specification Row Adder
+		function addSpecRow() {
+			const container = document.getElementById('specsContainer');
+			const row = document.createElement('div');
+			row.className = 'spec-row flex items-center gap-space-xs bg-surface-container-low p-1.5 rounded-lg group animate-fade-in';
+			row.innerHTML = `
+      
+		<span class="material-symbols-outlined text-outline text-[16px] cursor-grab pl-1">drag_indicator</span>
+		<input type="text" placeholder="Parameter (e.g. Max PSI)" class="spec-key w-2/5 px-2.5 py-1.5 rounded bg-surface-container-lowest font-label-mono text-label-mono text-on-surface shadow-xs focus:outline-none" />
+		<input type="text" placeholder="Operational Value" class="spec-val w-3/5 px-2.5 py-1.5 rounded bg-surface-container-lowest font-label-mono text-label-mono text-primary font-medium shadow-xs focus:outline-none" />
+		<button type="button" onclick="removeSpecRow(this)" class="w-7 h-7 flex items-center justify-center rounded text-outline hover:text-error hover:bg-surface-container transition-colors" title="Delete row">
+			<span class="material-symbols-outlined text-[18px]">remove_circle_outline</span>
+		</button>
+`;
+			container.appendChild(row);
+			// Smooth scroll down
+			container.scrollTop = container.scrollHeight;
+		}
+
+		function removeSpecRow(btn) {
+			const row = btn.closest('.spec-row');
+			if (row) {
+				row.remove();
+			}
+		}
+
+		document.querySelector("form").addEventListener("submit", function () {
+
+			const form = this;
+			const rows = document.querySelectorAll(".spec-row");
+
+			// Önceki oluşturulan hidden inputları temizle
+			form.querySelectorAll(".spec-hidden-input").forEach(input => {
+				input.remove();
+			});
+
+			rows.forEach(row => {
+				const keyInput = row.querySelector(".spec-key");
+				const valueInput = row.querySelector(".spec-val");
+
+				const key = keyInput.value.trim();
+				const value = valueInput.value.trim();
+
+				if (key && value) {
+					const hiddenInput = document.createElement("input");
+
+					hiddenInput.type = "hidden";
+					hiddenInput.name = `Specifications[${key}]`;
+					hiddenInput.value = value;
+					hiddenInput.className = "spec-hidden-input";
+
+					form.appendChild(hiddenInput);
+				}
+			});
+		});
+
+		// Multi-image Manager Functions
+
+		function updateImageSlotsState() {
+			const grid = document.getElementById('imageGalleryGrid');
+			const emptyState = document.getElementById('imageEmptyState');
+			const countBadge = document.getElementById('imageCountBadge');
+
+			const slots = grid.querySelectorAll('.image-slot');
+
+			if (countBadge) {
+				countBadge.textContent = slots.length +
+					(slots.length === 1 ? ' asset staged' : ' assets staged');
+			}
+
+			if (slots.length === 0) {
+				emptyState.classList.remove('hidden');
+			} else {
+				emptyState.classList.add('hidden');
+			}
+
+			// İlk görsele PRIMARY etiketi ekle
+			slots.forEach((slot, index) => {
+				let badge = slot.querySelector('.primary-badge');
+
+				if (index === 0) {
+					if (!badge) {
+						badge = document.createElement('span');
+						badge.className = 'primary-badge absolute top-2 left-2 px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-mono-sm text-label-mono-sm uppercase tracking-wider font-bold shadow-sm';
+						badge.textContent = 'PRIMARY / MAIN';
+
+						slot.querySelector('.relative.h-36').appendChild(badge);
+					}
+				} else {
+					if (badge) {
+						badge.remove();
+					}
+				}
+			});
+
+			const previewImage = document.getElementById('previewCardImg');
+
+			if (previewImage) {
+				const firstImage = slots[0]?.querySelector('img');
+
+				previewImage.src = firstImage
+					? firstImage.src
+					: '/no-image.jpg';
+			}
+			syncLivePreview();
+		}
+
+
+		// Görsel silme
+		function removeImageSlot(btn) {
+			const slot = btn.closest('.image-slot');
+
+			if (slot) {
+				slot.remove();
+				updateImageSlotsState();
+			}
+		}
+
+
+		// Yeni görsel ekleme
+		function addImageFromInput() {
+			const input = document.getElementById('imageUrlInput');
+			const url = input.value.trim();
+
+			if (!url) {
+				input.focus();
+				return;
+			}
+
+			// URL kontrolü
+			try {
+				const parsedUrl = new URL(url);
+
+				if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+					throw new Error('Invalid protocol');
+				}
+			} catch (e) {
+				showToast('Invalid URL', 'Please enter a valid image URL.');
+				return;
+			}
+
+			const grid = document.getElementById('imageGalleryGrid');
+
+			// Aynı URL'nin tekrar eklenmesini engelle
+			const existingImages = [...grid.querySelectorAll('input[name="Images"]')]
+				.map(x => x.value);
+
+			if (existingImages.includes(url)) {
+				showToast('Duplicate Image', 'This image has already been added.');
+				return;
+			}
+
+			// Dosya adı
+			const parsedUrl = new URL(url);
+			const parts = parsedUrl.pathname.split('/');
+			const displayFilename = parts[parts.length - 1] || parsedUrl.hostname;
+
+			const slot = document.createElement('div');
+
+			slot.className = 'image-slot group relative rounded-lg overflow-hidden bg-surface-container shadow-sm flex flex-col';
+
+			slot.innerHTML = `
+				<div class="relative h-36 w-full overflow-hidden">
+
+					<img
+						src="${url}"
+						alt="Equipment image"
+						class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+						onerror="this.parentElement.parentElement.classList.add('image-error')"
+					/>
+
+					<button
+						type="button"
+						onclick="removeImageSlot(this)"
+						class="absolute top-2 right-2 w-7 h-7 rounded-full bg-error text-on-error flex items-center justify-center opacity-90 hover:opacity-100 hover:scale-110 transition-all shadow-md"
+						title="Remove image">
+
+						<span class="material-symbols-outlined text-[16px]">delete</span>
+					</button>
+
+				</div>
+
+				<div class="p-2 bg-surface-container-low flex items-center justify-between">
+
+					<span class="font-label-mono-sm text-label-mono-sm text-on-surface truncate">
+						${displayFilename.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+					</span>
+
+					<span class="material-symbols-outlined text-[14px] text-secondary">
+						check_circle
+					</span>
+
+				</div>
+
+				<input type="hidden" name="Images" value="${url.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">
+			`;
+
+			grid.appendChild(slot);
+
+			input.value = '';
+
+			updateImageSlotsState();
+
+			showToast('Asset Staged', 'Image URL added successfully.');
+		}
+
+
+		// Sayfa ilk açıldığında boş durumu göster
+		document.addEventListener('DOMContentLoaded', function () {
+			updateImageSlotsState();
+		});
+
+		// Toast Notification System
+		function showToast(title, msg) {
+			const toast = document.getElementById('toastNotification');
+			const tTitle = document.getElementById('toastTitle');
+			const tMsg = document.getElementById('toastMessage');
+			tTitle.textContent = title;
+			tMsg.textContent = msg;
+			toast.classList.remove('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
+			toast.classList.add('opacity-100', 'translate-y-0');
+			setTimeout(() => {
+				toast.classList.add('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
+				toast.classList.remove('opacity-100', 'translate-y-0');
+			}, 3800);
+		}
+
+		function saveDraftNotification() {
+			showToast('Draft Stored', 'All specs and staged assets were cached as revision #02.');
+		}
+
+		function handleFormSubmit() {
+			const name = document.getElementById('equipmentName').value;
+			showToast('Equipment Registered', `Unit "${name}" successfully indexed into the public fleet catalog.`);
+		}
+		// Initialize preview synchronization on load
+		document.addEventListener('DOMContentLoaded', () => {
+			syncLivePreview();
+			updateImageSlotsState();
+		});
+	</script>
+</main>

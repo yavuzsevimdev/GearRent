@@ -1,0 +1,220 @@
+﻿@model EditUserViewModel
+
+@{
+    ViewData["Title"] = "Edit User";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var initials = string.Join("", (Model.FullName ?? "")
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(x => x[0])).ToUpperInvariant();
+}
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="~/css/admin/user-edit.css" asp-append-version="true" />
+
+<div class="gr-edit-user-page">
+    <nav aria-label="breadcrumb">
+        <ol class="gr-breadcrumb">
+            <li><a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a asp-area="Admin" asp-controller="User" asp-action="Index">Users</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="active">Edit User</li>
+        </ol>
+    </nav>
+
+    <header class="gr-page-header">
+        <div>
+            <h1 class="gr-page-title">Edit User</h1>
+            <p class="gr-page-subtitle">Update customer profile information and account details.</p>
+        </div>
+        <a asp-area="Admin" asp-controller="User" asp-action="Detail" asp-route-id="@Model.Id" class="gr-btn gr-btn-outline">
+            <span class="material-symbols-outlined">arrow_back</span>
+            Back to User Details
+        </a>
+    </header>
+
+    <section aria-label="User Profile Summary" class="gr-card">
+        <div class="gr-profile-summary">
+            <div class="gr-profile-identity">
+                <div aria-hidden="true" class="gr-avatar">@(string.IsNullOrWhiteSpace(initials) ? "U" : initials)</div>
+                <div>
+                    <div class="gr-profile-name-row">
+                        <h2 class="gr-profile-name">@Model.FullName</h2>
+                        @if (Model.Roles != null)
+                        {
+                            foreach (var role in Model.Roles)
+                            {
+                                if (role == "Admin")
+                                {
+                                    <span class="gr-badge gr-badge-navy">
+                                        <span class="material-symbols-outlined">shield</span> ADMIN
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="gr-badge gr-badge-slate">@role.ToUpperInvariant()</span>
+                                }
+                            }
+                        }
+                    </div>
+                    <div class="gr-profile-sub">
+                        <span>@Model.Email</span>
+                        <span class="gr-mono-handle">@@@Model.UserName</span>
+                    </div>
+                </div>
+            </div>
+            <div class="gr-profile-meta">
+                <div class="gr-meta-item">
+                    <span class="gr-meta-label">User ID</span>
+                    <span class="gr-meta-value gr-break-word">@Model.Id</span>
+                </div>
+                <div class="gr-meta-item">
+                    <span class="gr-meta-label">Registration Date</span>
+                    <span class="gr-meta-value">@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <form asp-area="Admin" asp-controller="User" asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <section class="gr-card">
+            <div class="gr-card-header">
+                <h3 class="gr-card-title">
+                    <span class="material-symbols-outlined">person</span>
+                    Personal Information
+                </h3>
+            </div>
+            <div class="gr-card-body">
+                <div asp-validation-summary="ModelOnly" class="gr-validation-summary"></div>
+                <div class="gr-form-grid">
+                    <div class="gr-form-group">
+                        <label asp-for="FullName" class="gr-form-label">Full Name</label>
+                        <input asp-for="FullName" class="gr-form-control" placeholder="Enter full name" autocomplete="name" />
+                        <span asp-validation-for="FullName" class="gr-validation-message"></span>
+                    </div>
+                    <div class="gr-form-group">
+                        <label asp-for="PhoneNumber" class="gr-form-label">Phone Number</label>
+                        <input asp-for="PhoneNumber" class="gr-form-control" placeholder="Enter phone number" type="tel" autocomplete="tel" />
+                        <span asp-validation-for="PhoneNumber" class="gr-validation-message"></span>
+                    </div>
+                    <div class="gr-form-group">
+                        <label asp-for="Email" class="gr-form-label">Email Address</label>
+                        <input asp-for="Email" class="gr-form-control" readonly />
+                        <span class="gr-form-helper">
+                            <span class="material-symbols-outlined">lock</span>
+                            The email address cannot be changed from this page.
+                        </span>
+                    </div>
+                    <div class="gr-form-group">
+                        <label asp-for="UserName" class="gr-form-label">Username</label>
+                        <input asp-for="UserName" class="gr-form-control" readonly />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="gr-card">
+            <div class="gr-card-header">
+                <h3 class="gr-card-title">
+                    <span class="material-symbols-outlined">badge</span>
+                    Account Information
+                </h3>
+            </div>
+            <table class="gr-spec-table">
+                <tbody>
+                    <tr>
+                        <th scope="row">Account ID</th>
+                        <td class="gr-break-word">@Model.Id</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Registration Date</th>
+                        <td>@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Email Confirmation Status</th>
+                        <td>
+                            @if (Model.EmailConfirmed)
+                            {
+                                <span class="gr-badge gr-badge-emerald"><span class="gr-status-dot"></span>Email Confirmed</span>
+                            }
+                            else
+                            {
+                                <span class="gr-badge gr-badge-amber"><span class="gr-status-dot"></span>Email Not Confirmed</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Current Role</th>
+                        <td>
+                            <div class="gr-badge-group">
+                                @if (Model.Roles != null && Model.Roles.Any())
+                                {
+                                    foreach (var role in Model.Roles)
+                                    {
+                                        if (role == "Admin")
+                                        {
+                                            <span class="gr-badge gr-badge-navy">
+                                                <span class="material-symbols-outlined">shield</span> Admin
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="gr-badge gr-badge-slate">@role</span>
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="gr-badge gr-badge-slate">No role assigned</span>
+                                }
+                            </div>
+                            <div class="gr-inline-note">Role management is handled on a separate page.</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        @* AppUser currently has no IsActive property, so the static Active/Inactive mock card from Stitch is intentionally omitted. *@
+
+        <div aria-live="polite" class="gr-feedback-slot" role="region">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="gr-alert gr-alert-success">
+                    <span class="material-symbols-outlined">check_circle</span>
+                    <span>@TempData["SuccessMessage"]</span>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="gr-alert gr-alert-danger">
+                    <span class="material-symbols-outlined">error</span>
+                    <span>@TempData["ErrorMessage"]</span>
+                </div>
+            }
+        </div>
+
+        <div class="gr-actions-bar">
+            <div class="gr-actions-left">
+                <button class="gr-btn gr-btn-primary" type="submit">
+                    <span class="material-symbols-outlined">save</span> Save Changes
+                </button>
+                <a asp-area="Admin" asp-controller="User" asp-action="Detail" asp-route-id="@Model.Id" class="gr-btn gr-btn-outline">Cancel</a>
+            </div>
+            <a asp-area="Admin" asp-controller="User" asp-action="Detail" asp-route-id="@Model.Id" class="gr-btn gr-btn-secondary">
+                <span class="material-symbols-outlined">arrow_back</span> Back to User Details
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

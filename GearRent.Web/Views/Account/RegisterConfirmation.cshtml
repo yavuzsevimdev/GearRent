@@ -1,0 +1,68 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Email Confirmation";
+
+    var isDevelopment = string.Equals(
+        Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
+        "Development",
+        StringComparison.OrdinalIgnoreCase);
+
+    var confirmationLink = TempData["ConfirmationLink"]?.ToString();
+}
+
+<main class="w-full min-h-[calc(100vh-80px)] pt-28 pb-space-xl px-margin-mobile md:px-margin bg-surface flex items-start justify-center">
+    <section aria-labelledby="confirmation-heading"
+             class="w-full max-w-lg bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm p-8 md:p-10 text-center">
+
+        <!-- Email icon -->
+        <div class="mx-auto mb-6 w-16 h-16 rounded-xl bg-surface-container-low border border-outline-variant/50 flex items-center justify-center relative">
+            <span class="material-symbols-outlined text-primary text-3xl">mark_email_unread</span>
+            <span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-secondary border-2 border-surface-container-lowest"></span>
+        </div>
+
+        <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider mb-2">
+            Account Verification Required
+        </p>
+
+        <h1 id="confirmation-heading" class="font-headline-md text-headline-md text-primary mb-3">
+            Registration Successful!
+        </h1>
+
+        <p class="font-body-lg text-body-lg text-on-surface-variant mb-6">
+            We have sent a verification link to the email address you provided during registration.
+            Please confirm your email address to activate your account before logging in.
+        </p>
+
+        <!-- Notice -->
+        <div class="bg-surface-container-low border border-outline-variant/60 rounded-lg p-4 mb-6 text-left flex items-start gap-3" role="note">
+            <span class="material-symbols-outlined text-primary text-xl shrink-0 mt-0.5">info</span>
+            <div>
+                <p class="font-body-md text-body-md text-on-surface font-medium mb-0.5">Didn't receive the verification email?</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Please check your spam or junk folder if you don't see the email within a few minutes.
+                </p>
+            </div>
+        </div>
+
+        @if (isDevelopment && !string.IsNullOrWhiteSpace(confirmationLink))
+        {
+            <!-- Development only -->
+            <div class="bg-tertiary-fixed border border-tertiary-fixed-dim rounded-lg p-4 mb-6 text-left flex items-start gap-3" role="note">
+                <span class="material-symbols-outlined text-on-tertiary-fixed-variant text-xl shrink-0 mt-0.5">construction</span>
+                <div>
+                    <p class="font-label-mono-sm text-label-mono-sm text-on-tertiary-fixed-variant uppercase tracking-wider mb-1">Development Only</p>
+                    <a href="@confirmationLink"
+                       class="font-body-md text-body-md font-semibold text-on-tertiary-fixed-variant underline hover:text-on-tertiary-fixed">
+                        Confirm Email
+                    </a>
+                </div>
+            </div>
+        }
+
+        <a asp-controller="Account" asp-action="Login"
+           class="inline-flex items-center justify-center gap-2 w-full min-h-[44px] bg-secondary hover:bg-on-secondary-container text-on-secondary font-body-md text-body-md font-semibold px-6 py-3 rounded-lg transition-all duration-200 active:scale-95">
+            <span class="material-symbols-outlined text-lg">arrow_back</span>
+            <span>Return to Login</span>
+        </a>
+    </section>
+</main>

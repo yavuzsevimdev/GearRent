@@ -1,0 +1,271 @@
+﻿@model CustomerAnalyticsViewModel
+
+@{
+    var maxCustomers = Model.GrowthData.Any()
+        ? Math.Max(Model.GrowthData.Max(x => x.NewCustomers), 1)
+        : 1;
+
+    var chartPoints = new List<string>();
+
+    var chartWidth = 290.0;
+    var chartHeight = 80.0;
+    var chartLeft = 15.0;
+    var chartTop = 10.0;
+
+    for (int i = 0; i < Model.GrowthData.Count; i++)
+    {
+        var x = Model.GrowthData.Count == 1
+            ? chartLeft + chartWidth / 2
+            : chartLeft + (chartWidth / (Model.GrowthData.Count - 1)) * i;
+
+        var y = chartTop + chartHeight -
+            ((double)Model.GrowthData[i].NewCustomers / maxCustomers * chartHeight);
+
+        chartPoints.Add($"{x.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)},{y.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}");
+    }
+
+    var pointsString = string.Join(" ", chartPoints);
+
+    var lastPoint = chartPoints.LastOrDefault()?.Split(',');
+}
+
+<!-- 6. Customer Analytics Section -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Customer Growth & Stats -->
+    <div class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 level-1 flex flex-col justify-between">
+
+        <div class="flex items-center justify-between mb-4">
+
+            <div>
+                <h2 class="font-title-md text-title-md text-primary">
+                    Customer Growth
+                </h2>
+
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                    New &amp; returning contractor accounts
+                </p>
+            </div>
+
+            <div class="inline-flex bg-surface-container-low rounded-lg p-0.5 font-body-sm text-body-sm">
+
+                <a asp-area="Admin"
+                   asp-controller="Dashboard"
+                   asp-action="Index"
+                   asp-route-range="@Context.Request.Query["range"]"
+                   asp-route-startDate="@Context.Request.Query["startDate"]"
+                   asp-route-endDate="@Context.Request.Query["endDate"]"
+                   asp-route-customerGrouping="daily"
+                   class="px-2.5 py-1 rounded @(Model.Grouping == "daily" ? "bg-surface-container-lowest text-primary font-medium shadow-sm" : "text-on-surface-variant")">
+                    D
+                </a>
+
+                <a asp-area="Admin"
+                   asp-controller="Dashboard"
+                   asp-action="Index"
+                   asp-route-range="@Context.Request.Query["range"]"
+                   asp-route-startDate="@Context.Request.Query["startDate"]"
+                   asp-route-endDate="@Context.Request.Query["endDate"]"
+                   asp-route-customerGrouping="weekly"
+                   class="px-2.5 py-1 rounded @(Model.Grouping == "weekly" ? "bg-surface-container-lowest text-primary font-medium shadow-sm" : "text-on-surface-variant")">
+                    W
+                </a>
+
+                <a asp-area="Admin"
+                   asp-controller="Dashboard"
+                   asp-action="Index"
+                   asp-route-range="@Context.Request.Query["range"]"
+                   asp-route-startDate="@Context.Request.Query["startDate"]"
+                   asp-route-endDate="@Context.Request.Query["endDate"]"
+                   asp-route-customerGrouping="monthly"
+                   class="px-2.5 py-1 rounded @(Model.Grouping == "monthly" ? "bg-surface-container-lowest text-primary font-medium shadow-sm" : "text-on-surface-variant")">
+                    M
+                </a>
+
+            </div>
+        </div>
+
+        <!-- Customer Growth Chart -->
+        <div class="mb-4">
+
+            <svg class="w-full h-32" viewBox="0 0 320 120">
+
+                <line stroke="#c6c5d0"
+                      stroke-width="1"
+                      x1="10"
+                      x2="310"
+                      y1="100"
+                      y2="100">
+                </line>
+
+                @if (Model.GrowthData.Any())
+                {
+                    @if (Model.GrowthData.Count > 1)
+                    {
+                        <polyline fill="none"
+                                  points="@pointsString"
+                                  stroke="#172554"
+                                  stroke-width="2.5">
+                        </polyline>
+                    }
+
+                    @if (lastPoint != null && lastPoint.Length == 2)
+                    {
+                        <circle class="fill-secondary"
+                                cx="@lastPoint[0]"
+                                cy="@lastPoint[1]"
+                                r="4">
+                        </circle>
+                    }
+                }
+            </svg>
+
+            @if (!Model.GrowthData.Any())
+            {
+                <p class="text-center text-sm text-on-surface-variant">
+                    No customer growth data available.
+                </p>
+            }
+
+        </div>
+
+        <!-- Customer Statistics -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-outline-variant/50">
+
+            <div>
+                <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                    Total
+                </p>
+
+                <p class="font-headline-sm text-body-lg font-semibold text-primary">
+                    @Model.TotalCustomers
+                </p>
+            </div>
+
+            <div>
+                <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                    New
+                </p>
+
+                <p class="font-headline-sm text-body-lg font-semibold text-secondary">
+                    +@Model.NewCustomers
+                </p>
+            </div>
+
+            <div>
+                <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                    Returning
+                </p>
+
+                <p class="font-headline-sm text-body-lg font-semibold text-primary">
+                    @Model.ReturningCustomers
+                </p>
+            </div>
+
+            <div>
+                <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                    Avg Req
+                </p>
+
+                <p class="font-headline-sm text-body-lg font-semibold text-primary">
+                    @Model.AverageRequestsPerCustomer.ToString("0.00")
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Top Customers Table -->
+    <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden level-1">
+
+        <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between">
+
+            <h2 class="font-title-md text-title-md text-primary">
+                Top Customers
+            </h2>
+
+            <a class="font-body-sm text-body-sm font-semibold text-primary hover:underline"
+               asp-area="Admin"
+               asp-controller="Customer"
+               asp-action="Index">
+                View All
+            </a>
+
+        </div>
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-left border-collapse">
+
+                <thead>
+                    <tr class="bg-surface-container-low/70 border-b border-outline-variant/60 font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase">
+
+                        <th class="py-2.5 px-5">Customer</th>
+                        <th class="py-2.5 px-4 text-right">Requests</th>
+                        <th class="py-2.5 px-4 text-right">Approved</th>
+                        <th class="py-2.5 px-4 text-right">Approved Value</th>
+                        <th class="py-2.5 px-5 text-right">Last Rental</th>
+
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-outline-variant/40 font-body-sm text-body-sm">
+
+                    @if (Model.TopCustomers.Any())
+                    {
+                        @foreach (var customer in Model.TopCustomers)
+                        {
+                            <tr class="hover:bg-surface-container-low/40">
+
+                                <td class="py-3 px-5">
+
+                                    <p class="font-semibold text-primary">
+                                        @customer.FullName
+                                    </p>
+
+                                    <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                                        @customer.Email
+                                    </p>
+
+                                </td>
+
+                                <td class="py-3 px-4 text-right font-label-mono-sm">
+                                    @customer.TotalRequests
+                                </td>
+
+                                <td class="py-3 px-4 text-right font-label-mono-sm text-secondary font-semibold">
+                                    @customer.ApprovedRequests
+                                </td>
+
+                                <td class="py-3 px-4 text-right font-label-mono text-label-mono font-semibold text-primary">
+                                    @customer.ApprovedValue.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-US"))
+                                </td>
+
+                                <td class="py-3 px-5 text-right font-label-mono-sm text-on-surface-variant">
+
+                                    @(customer.LastRentalDate.HasValue
+                                        ? customer.LastRentalDate.Value.ToLocalTime().ToString("dd MMM yyyy")
+                                        : "-")
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="py-8 text-center text-on-surface-variant">
+                                No customer rental data available.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</section>

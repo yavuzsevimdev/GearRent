@@ -1,0 +1,1285 @@
+﻿@model List<GearRent.Web.Entities.AppUser>
+@using GearRent.Web.Entities
+@using System.Globalization 
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "User Management";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var inv = CultureInfo.InvariantCulture;
+    var users = Model ?? new List<AppUser>();
+    var adminIds = ViewBag.AdminIds as HashSet<string> ?? new HashSet<string>();
+
+    var total = users.Count;
+    var adminCount = users.Count(x => adminIds.Contains(x.Id));
+    var regularCount = total - adminCount;
+    var thisMonth = users.Count(x =>
+        x.CreatedDate.Month == DateTime.UtcNow.Month &&
+        x.CreatedDate.Year == DateTime.UtcNow.Year);
+    var withPhone = users.Count(x => !string.IsNullOrWhiteSpace(x.PhoneNumber));
+
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    // Identity kilitleme: LockoutEnd gelecekteyse hesap pasif sayılır
+@functions {
+    private bool IsInactive(AppUser user)
+    {
+        return !user.IsActive;
+    }
+}
+
+    string Initials(string name)
+    {
+        var parts = (name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return "?";
+        if (parts.Length == 1) return char.ToUpperInvariant(parts[0][0]).ToString();
+        return $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[^1][0])}";
+    }
+
+    string ShortId(string id) =>
+        string.IsNullOrEmpty(id) ? "-" : (id.Length > 8 ? id[..8] : id).ToUpperInvariant();
+}
+
+<style>
+    .gr-user-mgmt {
+        --gr-bg-canvas: #f8f9ff;
+        --gr-surface: #ffffff;
+        --gr-surface-subtle: #eff4ff;
+        --gr-primary: #000f3f;
+        --gr-primary-container: #172554;
+        --gr-secondary: #006c49;
+        --gr-secondary-tint: #ecfdf5;
+        --gr-secondary-text: #047857;
+        --gr-text-main: #0b1c30;
+        --gr-text-muted: #45464f;
+        --gr-text-subtle: #64748b;
+        --gr-border: #e2e8f0;
+        --gr-border-strong: #cbd5e1;
+        --gr-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+        --gr-shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.07), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+        font-family: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+        color: var(--gr-text-main);
+        padding: 2rem;
+        max-width: 1440px;
+        margin: 0 auto;
+    }
+
+        .gr-user-mgmt * {
+            box-sizing: border-box;
+        }
+
+        .gr-user-mgmt .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+            vertical-align: middle;
+            user-select: none;
+        }
+
+    /* Header */
+    .gr-page-header {
+        margin-bottom: 1.75rem;
+    }
+
+    .gr-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: .75rem;
+        font-weight: 500;
+        color: var(--gr-text-subtle);
+        margin-bottom: .5rem;
+    }
+
+        .gr-breadcrumb a {
+            color: var(--gr-text-subtle);
+            text-decoration: none;
+            transition: color .15s ease;
+        }
+
+            .gr-breadcrumb a:hover {
+                color: var(--gr-primary-container);
+            }
+
+    .gr-breadcrumb-current {
+        color: var(--gr-primary-container);
+        font-weight: 600;
+    }
+
+    .gr-page-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--gr-primary);
+        margin: 0 0 .375rem;
+        letter-spacing: -.02em;
+    }
+
+    .gr-page-subtitle {
+        font-size: .9375rem;
+        color: var(--gr-text-muted);
+        margin: 0;
+    }
+
+    /* KPI */
+    .gr-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .gr-kpi-card {
+        background: var(--gr-surface);
+        border: 1px solid var(--gr-border);
+        border-radius: .75rem;
+        padding: 1.25rem 1.5rem;
+        box-shadow: var(--gr-shadow-sm);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+        .gr-kpi-card:hover {
+            border-color: var(--gr-border-strong);
+            box-shadow: var(--gr-shadow-md);
+        }
+
+    .gr-kpi-card--admin {
+        border-left: 3px solid var(--gr-primary-container);
+        background: linear-gradient(135deg, #fff 0%, #f4f7ff 100%);
+    }
+
+    .gr-kpi-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: .75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--gr-text-subtle);
+        margin-bottom: .5rem;
+    }
+
+    .gr-kpi-value {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--gr-primary);
+        margin-bottom: .35rem;
+    }
+
+    .gr-kpi-meta {
+        font-size: .8125rem;
+        color: var(--gr-text-muted);
+    }
+
+    .gr-kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: .625rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: var(--gr-surface-subtle);
+        color: var(--gr-primary-container);
+    }
+
+    .gr-kpi-card--admin .gr-kpi-icon {
+        background: var(--gr-primary-container);
+        color: #fff;
+    }
+
+    .gr-kpi-card--users .gr-kpi-icon {
+        background: var(--gr-secondary-tint);
+        color: var(--gr-secondary);
+    }
+
+    /* Filters */
+    .gr-filter-card {
+        background: var(--gr-surface);
+        border: 1px solid var(--gr-border);
+        border-radius: .75rem;
+        padding: 1rem 1.25rem;
+        box-shadow: var(--gr-shadow-sm);
+        margin-bottom: 1.5rem;
+    }
+
+    .gr-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .875rem;
+    }
+
+    .gr-search-wrap {
+        position: relative;
+        flex: 1 1 280px;
+        min-width: 240px;
+    }
+
+    .gr-search-icon {
+        position: absolute;
+        left: .875rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gr-text-subtle);
+        font-size: 1.125rem;
+        pointer-events: none;
+    }
+
+    .gr-input, .gr-select {
+        width: 100%;
+        height: 42px;
+        background: var(--gr-surface);
+        border: 1px solid var(--gr-border);
+        border-radius: .5rem;
+        font-family: 'Hanken Grotesk', sans-serif;
+        font-size: .875rem;
+        color: var(--gr-text-main);
+        padding: 0 .875rem;
+        transition: border-color .15s ease, box-shadow .15s ease;
+        outline: none;
+    }
+
+    .gr-search-wrap .gr-input {
+        padding-left: 2.5rem;
+    }
+
+    .gr-input:focus, .gr-select:focus {
+        border-color: var(--gr-primary-container);
+        box-shadow: 0 0 0 2px rgba(23, 37, 84, .12);
+    }
+
+    .gr-filter-group {
+        flex: 0 1 170px;
+        min-width: 150px;
+    }
+
+    .gr-filter-date {
+        flex: 0 1 180px;
+        min-width: 165px;
+    }
+
+    .gr-btn-clear {
+        height: 42px;
+        padding: 0 1rem;
+        background: var(--gr-surface);
+        border: 1px solid var(--gr-border);
+        border-radius: .5rem;
+        font-family: 'Hanken Grotesk', sans-serif;
+        font-size: .875rem;
+        font-weight: 600;
+        color: var(--gr-text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        cursor: pointer;
+        transition: all .15s ease;
+        white-space: nowrap;
+    }
+
+        .gr-btn-clear:hover {
+            background: var(--gr-bg-canvas);
+            border-color: var(--gr-border-strong);
+            color: var(--gr-primary);
+        }
+
+    /* Table */
+    .gr-table-card {
+        background: var(--gr-surface);
+        border: 1px solid var(--gr-border);
+        border-radius: .75rem;
+        box-shadow: var(--gr-shadow-sm);
+        overflow: hidden;
+    }
+
+    .gr-table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .gr-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+        .gr-table thead th {
+            background: #f8fafc;
+            border-bottom: 1px solid var(--gr-border);
+            padding: .875rem 1.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--gr-text-subtle);
+            white-space: nowrap;
+        }
+
+        .gr-table tbody tr {
+            border-bottom: 1px solid var(--gr-border);
+            transition: background-color .15s ease;
+        }
+
+            .gr-table tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            .gr-table tbody tr:hover {
+                background: #f8fafc;
+            }
+
+            .gr-table tbody tr.gr-row-admin {
+                background: #f4f7ff;
+                box-shadow: inset 3px 0 0 var(--gr-primary-container);
+            }
+
+                .gr-table tbody tr.gr-row-admin:hover {
+                    background: #ebf0ff;
+                }
+
+        .gr-table tbody td {
+            padding: 1rem 1.25rem;
+            vertical-align: middle;
+            font-size: .875rem;
+            color: var(--gr-text-main);
+        }
+
+    .gr-user-cell {
+        display: flex;
+        align-items: center;
+        gap: .875rem;
+        min-width: 220px;
+    }
+
+    .gr-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: .875rem;
+        font-weight: 700;
+        flex-shrink: 0;
+        background: var(--gr-surface-subtle);
+        color: var(--gr-primary-container);
+        border: 1px solid #dbeafe;
+    }
+
+    .gr-row-admin .gr-avatar {
+        background: var(--gr-primary-container);
+        color: #fff;
+        border-color: var(--gr-primary-container);
+    }
+
+    .gr-user-name {
+        font-weight: 600;
+        color: var(--gr-primary);
+        line-height: 1.3;
+    }
+
+    .gr-user-id {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: .75rem;
+        color: var(--gr-text-subtle);
+        margin-top: .125rem;
+    }
+
+    .gr-mono-cell {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: .8125rem;
+        color: var(--gr-text-muted);
+        white-space: nowrap;
+    }
+
+    .gr-muted {
+        color: var(--gr-text-subtle);
+    }
+
+    .gr-email-cell {
+        word-break: break-all;
+    }
+
+    .gr-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .375rem;
+        padding: .25rem .625rem;
+        border-radius: 9999px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: .6875rem;
+        font-weight: 600;
+        letter-spacing: .03em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .gr-badge-admin {
+        background: var(--gr-primary-container);
+        color: #fff;
+    }
+
+        .gr-badge-admin .material-symbols-outlined {
+            font-size: .875rem;
+        }
+
+    .gr-badge-user {
+        background: #f1f5f9;
+        color: var(--gr-text-muted);
+        border: 1px solid var(--gr-border);
+    }
+
+    .gr-badge-active {
+        background: var(--gr-secondary-tint);
+        color: var(--gr-secondary-text);
+    }
+
+    .gr-badge-warn {
+        background: #fff4e5;
+        color: #8a5300;
+    }
+
+    .gr-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 9999px;
+        background: currentColor;
+    }
+
+    /* Pagination */
+    .gr-pagination-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        border-top: 1px solid var(--gr-border);
+        background: #fff;
+    }
+
+    .gr-pagination-info {
+        font-size: .875rem;
+        color: var(--gr-text-muted);
+    }
+
+    .gr-pagination-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .gr-page-size {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        font-size: .875rem;
+        color: var(--gr-text-muted);
+    }
+
+        .gr-page-size .gr-select {
+            width: auto;
+            height: 34px;
+            padding: 0 .625rem;
+            font-size: .8125rem;
+        }
+
+    .gr-page-buttons {
+        display: flex;
+        align-items: center;
+        gap: .25rem;
+    }
+
+    .gr-page-btn {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 .625rem;
+        border-radius: .5rem;
+        border: 1px solid var(--gr-border);
+        background: var(--gr-surface);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: .8125rem;
+        font-weight: 500;
+        color: var(--gr-text-main);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all .15s ease;
+    }
+
+        .gr-page-btn:hover:not(:disabled) {
+            background: #f8fafc;
+            border-color: var(--gr-border-strong);
+        }
+
+        .gr-page-btn.active {
+            background: var(--gr-primary-container);
+            border-color: var(--gr-primary-container);
+            color: #fff;
+        }
+
+        .gr-page-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+    .gr-page-gap {
+        padding: 0 .25rem;
+        color: var(--gr-text-subtle);
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Empty state */
+    .gr-empty-state {
+        display: none;
+        padding: 3.5rem 1.5rem;
+        text-align: center;
+    }
+
+        .gr-empty-state.show, .gr-empty-state.always {
+            display: block;
+        }
+
+    .gr-empty-icon {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 1rem;
+        border-radius: 9999px;
+        background: var(--gr-surface-subtle);
+        color: var(--gr-primary-container);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .gr-empty-icon .material-symbols-outlined {
+            font-size: 1.75rem;
+        }
+
+    .gr-empty-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--gr-primary);
+        margin: 0 0 .375rem;
+    }
+
+    .gr-empty-text {
+        font-size: .875rem;
+        color: var(--gr-text-muted);
+        max-width: 380px;
+        margin: 0 auto 1.25rem;
+    }
+
+    @@media (max-width: 991px) {
+        .gr-kpi-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .gr-user-mgmt {
+            padding: 1rem;
+        }
+    }
+    /* ---- Actions dropdown + delete modal ---- */
+    .gr-user-mgmt {
+        --gr-danger: #ba1a1a;
+        --gr-danger-bg: #ffdad6;
+        --gr-danger-text: #93000a;
+    }
+
+    .gr-actions-cell {
+        text-align: right;
+    }
+
+    .gr-dropdown {
+        display: inline-block;
+    }
+
+    .gr-action-trigger {
+        width: 34px;
+        height: 34px;
+        border-radius: .5rem;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--gr-text-subtle);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all .15s ease;
+    }
+
+        .gr-action-trigger:hover, .gr-action-trigger[aria-expanded="true"] {
+            background: #f1f5f9;
+            border-color: var(--gr-border);
+            color: var(--gr-primary);
+        }
+
+    /* fixed: tablonun overflow'u menüyü kesmesin diye konumu JS hesaplıyor */
+    .gr-dropdown-menu {
+        position: fixed;
+        min-width: 205px;
+        background: var(--gr-surface);
+        border: 1px solid var(--gr-border);
+        border-radius: .625rem;
+        box-shadow: var(--gr-shadow-md);
+        padding: .375rem;
+        z-index: 1000;
+        display: none;
+        text-align: left;
+    }
+
+        .gr-dropdown-menu.show {
+            display: block;
+        }
+
+        .gr-dropdown-menu form {
+            margin: 0;
+        }
+
+    .gr-dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: .625rem;
+        width: 100%;
+        padding: .5rem .75rem;
+        border: none;
+        background: transparent;
+        border-radius: .375rem;
+        font-family: 'Hanken Grotesk', sans-serif;
+        font-size: .875rem;
+        font-weight: 500;
+        color: var(--gr-text-main);
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color .12s ease;
+    }
+
+        .gr-dropdown-item:hover {
+            background: #f8fafc;
+            color: var(--gr-primary);
+        }
+
+        .gr-dropdown-item .material-symbols-outlined {
+            font-size: 1.125rem;
+            color: var(--gr-text-subtle);
+        }
+
+    .gr-dropdown-divider {
+        height: 1px;
+        background: var(--gr-border);
+        margin: .375rem 0;
+    }
+
+    .gr-dropdown-item--danger, .gr-dropdown-item--danger .material-symbols-outlined {
+        color: var(--gr-danger);
+    }
+
+        .gr-dropdown-item--danger:hover {
+            background: #fef2f2;
+            color: var(--gr-danger-text);
+        }
+
+    .gr-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, .6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        z-index: 1050;
+    }
+
+        .gr-modal-backdrop.show {
+            display: flex;
+        }
+
+    .gr-modal-dialog {
+        width: 100%;
+        max-width: 440px;
+        background: var(--gr-surface);
+        border-radius: .875rem;
+        border: 1px solid var(--gr-border);
+        box-shadow: 0 20px 25px -5px rgba(15, 23, 42, .12), 0 8px 10px -6px rgba(15, 23, 42, .06);
+        padding: 1.5rem;
+        text-align: center;
+    }
+
+    .gr-modal-icon {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 1rem;
+        border-radius: 9999px;
+        background: var(--gr-danger-bg);
+        color: var(--gr-danger);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .gr-modal-icon .material-symbols-outlined {
+            font-size: 1.625rem;
+        }
+
+    .gr-modal-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--gr-primary);
+        margin: 0 0 .5rem;
+    }
+
+    .gr-modal-body {
+        font-size: .9375rem;
+        color: var(--gr-text-muted);
+        line-height: 1.5;
+        margin: 0 0 1.5rem;
+    }
+
+    .gr-modal-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .75rem;
+    }
+
+        .gr-modal-actions form {
+            flex: 1;
+            margin: 0;
+        }
+
+    .gr-btn-cancel, .gr-btn-danger {
+        width: 100%;
+        flex: 1;
+        height: 42px;
+        border-radius: .5rem;
+        font-family: 'Hanken Grotesk', sans-serif;
+        font-size: .875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color .15s ease;
+    }
+
+    .gr-btn-cancel {
+        border: 1px solid var(--gr-border);
+        background: var(--gr-surface);
+        color: var(--gr-text-main);
+    }
+
+        .gr-btn-cancel:hover {
+            background: #f8fafc;
+        }
+
+    .gr-btn-danger {
+        border: none;
+        background: var(--gr-danger);
+        color: #fff;
+    }
+
+        .gr-btn-danger:hover {
+            background: var(--gr-danger-text);
+        }
+</style>
+
+<main class="w-full pt-16 min-h-screen bg-surface">
+    <div class="gr-user-mgmt">
+
+        <!-- Header -->
+        <div class="gr-page-header">
+            <nav aria-label="breadcrumb" class="gr-breadcrumb">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                <span>/</span>
+                <span class="gr-breadcrumb-current">User Management</span>
+            </nav>
+            <h1 class="gr-page-title">User Management</h1>
+            <p class="gr-page-subtitle">Manage registered users and review their account information.</p>
+        </div>
+
+        <!-- KPIs -->
+        <section aria-label="User Statistics" class="gr-kpi-grid">
+            <div class="gr-kpi-card">
+                <div>
+                    <div class="gr-kpi-label">Total Users</div>
+                    <div class="gr-kpi-value">@total</div>
+                    <div class="gr-kpi-meta">@thisMonth registered this month</div>
+                </div>
+                <div class="gr-kpi-icon"><span class="material-symbols-outlined">group</span></div>
+            </div>
+
+            <div class="gr-kpi-card gr-kpi-card--admin">
+                <div>
+                    <div class="gr-kpi-label">Administrator Accounts</div>
+                    <div class="gr-kpi-value">@adminCount</div>
+                    <div class="gr-kpi-meta">Privileged system operators</div>
+                </div>
+                <div class="gr-kpi-icon"><span class="material-symbols-outlined">admin_panel_settings</span></div>
+            </div>
+
+            <div class="gr-kpi-card gr-kpi-card--users">
+                <div>
+                    <div class="gr-kpi-label">Regular Users</div>
+                    <div class="gr-kpi-value">@regularCount</div>
+                    <div class="gr-kpi-meta">@withPhone of @total with a phone number</div>
+                </div>
+                <div class="gr-kpi-icon"><span class="material-symbols-outlined">person</span></div>
+            </div>
+        </section>
+
+        @if (users.Any())
+        {
+            <!-- Filters -->
+            <section aria-label="Filter Users" class="gr-filter-card">
+                <div class="gr-filter-bar">
+                    <div class="gr-search-wrap">
+                        <span class="material-symbols-outlined gr-search-icon">search</span>
+                        <input id="filterSearch" type="text" class="gr-input" aria-label="Search users"
+                               placeholder="Search by name, email, phone or ID..." />
+                    </div>
+                    <div class="gr-filter-group">
+                        <select id="filterRole" class="gr-select" aria-label="Filter by role">
+                            <option value="">All Roles</option>
+                            <option value="Admin">Admin</option>
+                            <option value="User">User</option>
+                        </select>
+                    </div>
+                    <div class="gr-filter-group">
+                        <select id="filterVerified" class="gr-select" aria-label="Filter by email verification">
+                            <option value="">All Email Statuses</option>
+                            <option value="Verified">Verified</option>
+                            <option value="Unverified">Not verified</option>
+                        </select>
+                    </div>
+                    <div class="gr-filter-date">
+                        <input id="filterDate" type="date" class="gr-input" aria-label="Filter by registration date" />
+                    </div>
+                    <button id="btnClearFilters" type="button" class="gr-btn-clear">
+                        <span class="material-symbols-outlined" style="font-size:1.125rem;">filter_alt_off</span> Clear Filters
+                    </button>
+                </div>
+            </section>
+
+            <!-- Table -->
+            <section aria-label="User Directory" class="gr-table-card">
+                <div class="gr-table-responsive" id="tableWrap">
+                    <table class="gr-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Email Address</th>
+                                <th>Phone Number</th>
+                                <th>Role</th>
+                                <th>Account Status</th>
+                                <th>Registration Date</th>
+                                <th>Email Status</th>
+                                <th style="text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTableBody">
+                            @foreach (var u in users)
+                            {
+                                var isAdmin = adminIds.Contains(u.Id);
+                                var created = u.CreatedDate.ToLocalTime();
+                                var name = string.IsNullOrWhiteSpace(u.FullName) ? "Unnamed user" : u.FullName;
+                                var phone = string.IsNullOrWhiteSpace(u.PhoneNumber) ? null : u.PhoneNumber;
+                                var isSelf = u.Id == currentUserId;
+                                var inactive = IsInactive(u);
+
+                                <tr class="user-row @(isAdmin ? "gr-row-admin" : "")"
+                                    data-search="@($"{name} {u.Email} {phone} {u.Id}".ToLowerInvariant())"
+                                    data-role="@(isAdmin ? "Admin" : "User")"
+                                    data-verified="@(u.EmailConfirmed ? "Verified" : "Unverified")"
+                                    data-date="@created.ToString("yyyy-MM-dd", inv)">
+
+                                    <td>
+                                        <div class="gr-user-cell">
+                                            <div class="gr-avatar">@Initials(name)</div>
+                                            <div>
+                                                <div class="gr-user-name">@name</div>
+                                                <div class="gr-user-id" title="@u.Id">ID: @ShortId(u.Id)</div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="gr-email-cell">@u.Email</td>
+
+                                    <td class="gr-mono-cell">
+                                        @if (phone != null)
+                                        {
+                                            @phone
+                                        }
+                                        else
+                                        {
+                                            <span class="gr-muted">Not provided</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (isAdmin)
+                                        {
+                                            <span class="gr-badge gr-badge-admin">
+                                                <span class="material-symbols-outlined">shield</span> ADMIN
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="gr-badge gr-badge-user">USER</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (inactive)
+                                        {
+                                            <span class="gr-badge gr-badge-warn">
+                                                <span class="gr-status-dot"></span> Inactive
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="gr-badge gr-badge-active">
+                                                <span class="gr-status-dot"></span> Active
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="gr-mono-cell">@created.ToString("yyyy-MM-dd", inv)</td>
+
+                                    <td>
+                                        @if (u.EmailConfirmed)
+                                        {
+                                            <span class="gr-badge gr-badge-active"><span class="gr-status-dot"></span> Verified</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="gr-badge gr-badge-warn"><span class="gr-status-dot"></span> Not verified</span>
+                                        }
+                                    </td>
+                                    <td class="gr-actions-cell">
+                                        <div class="gr-dropdown">
+                                            <button type="button" class="gr-action-trigger" aria-haspopup="true" aria-expanded="false" aria-label="Actions for @name">
+                                                <span class="material-symbols-outlined">more_vert</span>
+                                            </button>
+
+                                            <div class="gr-dropdown-menu" role="menu">
+                                                <a class="gr-dropdown-item" asp-area="Admin" asp-controller="User" asp-action="Detail" asp-route-id="@u.Id">
+                                                    <span class="material-symbols-outlined">visibility</span> View Details
+                                                </a>
+                                                <a class="gr-dropdown-item" asp-area="Admin" asp-controller="User" asp-action="Edit" asp-route-id="@u.Id">
+                                                    <span class="material-symbols-outlined">edit</span> Edit User
+                                                </a>
+                                                <a class="gr-dropdown-item" asp-area="Admin" asp-controller="User" asp-action="ManageRoles" asp-route-id="@u.Id">
+                                                    <span class="material-symbols-outlined">manage_accounts</span> Manage Role
+                                                </a>
+
+                                                <form asp-area="Admin" asp-controller="User" asp-action="ToggleStatus" method="post">
+                                                    <input type="hidden" name="id" value="@u.Id" />
+                                                    <button type="submit" class="gr-dropdown-item">
+                                                        <span class="material-symbols-outlined">@(inactive ? "check_circle" : "block")</span>
+                                                        @(inactive ? "Activate Account" : "Deactivate Account")
+                                                    </button>
+                                                </form>
+
+                                                <div class="gr-dropdown-divider"></div>
+
+                                                <button type="button"
+                                                        class="gr-dropdown-item gr-dropdown-item--danger js-delete-user"
+                                                        data-id="@u.Id"
+                                                        data-name="@name">
+                                                    <span class="material-symbols-outlined">delete</span>
+                                                    Delete User
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                    </td>
+                                </tr>
+
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Delete confirmation modal -->
+                <div id="deleteModal"
+                     class="gr-modal-backdrop"
+                     role="dialog"
+                     aria-modal="true"
+                     aria-labelledby="deleteModalTitle">
+
+                    <div class="gr-modal-dialog">
+
+                        <div class="gr-modal-icon">
+                            <span class="material-symbols-outlined">warning</span>
+                        </div>
+
+                        <h2 id="deleteModalTitle" class="gr-modal-title">
+                            Delete User?
+                        </h2>
+
+                        <p id="deleteModalBody" class="gr-modal-body"></p>
+
+                        <div class="gr-modal-actions">
+
+                            <button type="button"
+                                    id="btnCancelDelete"
+                                    class="gr-btn-cancel">
+                                Cancel
+                            </button>
+
+                            <form asp-area="Admin"
+                                  asp-controller="User"
+                                  asp-action="Delete"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="id"
+                                       id="deleteUserId" />
+
+                                <button type="submit" class="gr-btn-danger">
+                                    <span class="material-symbols-outlined">delete</span>
+                                    Delete User
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+                <!-- No matches -->
+                <div class="gr-empty-state" id="emptyState">
+                    <div class="gr-empty-icon"><span class="material-symbols-outlined">person_search</span></div>
+                    <h3 class="gr-empty-title">No matching users found</h3>
+                    <p class="gr-empty-text">No accounts match your current search or filters. Try adjusting or clearing them.</p>
+                    <button id="btnEmptyClear" type="button" class="gr-btn-clear">
+                        <span class="material-symbols-outlined" style="font-size:1.125rem;">filter_alt_off</span> Clear Filters
+                    </button>
+                </div>
+
+                <!-- Pagination -->
+                <div class="gr-pagination-footer" id="paginationFooter">
+                    <div class="gr-pagination-info" id="paginationInfo"></div>
+                    <div class="gr-pagination-controls">
+                        <div class="gr-page-size">
+                            <label for="pageSizeSelect">Rows per page:</label>
+                            <select id="pageSizeSelect" class="gr-select">
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                            </select>
+                        </div>
+                        <div id="pageButtons" class="gr-page-buttons" role="navigation" aria-label="Pagination"></div>
+                    </div>
+                </div>
+            </section>
+        }
+        else
+        {
+            <section class="gr-table-card">
+                <div class="gr-empty-state always">
+                    <div class="gr-empty-icon"><span class="material-symbols-outlined">group</span></div>
+                    <h3 class="gr-empty-title">No registered users yet</h3>
+                    <p class="gr-empty-text">Registered users will appear here.</p>
+                </div>
+            </section>
+        }
+        
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        (function() {
+            const rows = Array.from(document.querySelectorAll('#userTableBody tr.user-row'));
+            if (!rows.length) return;
+
+            const searchInput = document.getElementById('filterSearch');
+            const roleSelect = document.getElementById('filterRole');
+            const verifiedSelect = document.getElementById('filterVerified');
+            const dateInput = document.getElementById('filterDate');
+            const emptyState = document.getElementById('emptyState');
+            const tableWrap = document.getElementById('tableWrap');
+            const footer = document.getElementById('paginationFooter');
+            const info = document.getElementById('paginationInfo');
+            const pageSizeSelect = document.getElementById('pageSizeSelect');
+            const pageButtons = document.getElementById('pageButtons');
+
+            let filtered = rows;
+            let page = 1;
+
+            function matches(row) {
+                const q = searchInput.value.trim().toLowerCase();
+                return (!q || row.dataset.search.includes(q))
+                    && (!roleSelect.value || row.dataset.role === roleSelect.value)
+                    && (!verifiedSelect.value || row.dataset.verified === verifiedSelect.value)
+                    && (!dateInput.value || row.dataset.date === dateInput.value);
+            }
+
+            function addButton(label, targetPage, opts) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'gr-page-btn' + (opts && opts.active ? ' active' : '');
+                btn.textContent = label;
+                btn.disabled = !!(opts && opts.disabled);
+                if (opts && opts.active) btn.setAttribute('aria-current', 'page');
+                btn.addEventListener('click', () => { page = targetPage; render(); });
+                pageButtons.appendChild(btn);
+            }
+
+            function addGap() {
+                const gap = document.createElement('span');
+                gap.className = 'gr-page-gap';
+                gap.textContent = '...';
+                pageButtons.appendChild(gap);
+            }
+
+            function renderButtons(totalPages) {
+                pageButtons.replaceChildren();
+                addButton('Previous', page - 1, { disabled: page <= 1 });
+
+                const start = Math.max(1, page - 2);
+                const end = Math.min(totalPages, page + 2);
+
+                if (start > 1) {
+                    addButton('1', 1);
+                    if (start > 2) addGap();
+                }
+                for (let p = start; p <= end; p++) {
+                    addButton(String(p), p, { active: p === page });
+                }
+                if (end < totalPages) {
+                    if (end < totalPages - 1) addGap();
+                    addButton(String(totalPages), totalPages);
+                }
+
+                addButton('Next', page + 1, { disabled: page >= totalPages });
+            }
+
+            function render() {
+                const size = parseInt(pageSizeSelect.value, 10) || 10;
+                const totalPages = Math.max(1, Math.ceil(filtered.length / size));
+                page = Math.min(Math.max(1, page), totalPages);
+
+                const start = (page - 1) * size;
+                const end = start + size;
+
+                rows.forEach(r => r.style.display = 'none');
+                filtered.slice(start, end).forEach(r => r.style.display = '');
+
+                const none = filtered.length === 0;
+                emptyState.classList.toggle('show', none);
+                tableWrap.style.display = none ? 'none' : '';
+                footer.style.display = none ? 'none' : 'flex';
+
+                info.textContent = none
+                    ? ''
+                    : 'Showing ' + (start + 1) + ' to ' + Math.min(end, filtered.length) + ' of ' + filtered.length + ' users';
+
+                renderButtons(totalPages);
+            }
+
+            function applyFilters() {
+                filtered = rows.filter(matches);
+                page = 1;
+                render();
+            }
+
+            function clearFilters() {
+                searchInput.value = '';
+                roleSelect.value = '';
+                verifiedSelect.value = '';
+                dateInput.value = '';
+                applyFilters();
+            }
+
+            searchInput.addEventListener('input', applyFilters);
+            roleSelect.addEventListener('change', applyFilters);
+            verifiedSelect.addEventListener('change', applyFilters);
+            dateInput.addEventListener('change', applyFilters);
+            pageSizeSelect.addEventListener('change', () => { page = 1; render(); });
+            document.getElementById('btnClearFilters').addEventListener('click', clearFilters);
+            document.getElementById('btnEmptyClear').addEventListener('click', clearFilters);
+
+            render();
+        })();
+    </script>
+    <script>
+        (function() {
+            const modal = document.getElementById('deleteModal');
+            if (!modal) return;
+
+            const modalBody = document.getElementById('deleteModalBody');
+            const idInput = document.getElementById('deleteUserId');
+
+            function closeAllMenus() {
+                document.querySelectorAll('.gr-dropdown-menu.show').forEach(menu => {
+                    menu.classList.remove('show');
+                    const trigger = menu.parentElement.querySelector('.gr-action-trigger');
+                    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+                });
+            }
+
+            function openMenu(trigger) {
+                const menu = trigger.parentElement.querySelector('.gr-dropdown-menu');
+                closeAllMenus();
+                menu.classList.add('show');
+                trigger.setAttribute('aria-expanded', 'true');
+
+                // Menü tablonun overflow'una takılmasın: konumu tetikleyiciye göre hesapla
+                const r = trigger.getBoundingClientRect();
+                const h = menu.offsetHeight;
+                const w = menu.offsetWidth;
+
+                let top = r.bottom + 4;
+                if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 4);
+
+                menu.style.top = top + 'px';
+                menu.style.left = Math.max(8, r.right - w) + 'px';
+            }
+
+            function closeModal() { modal.classList.remove('show'); }
+
+            document.addEventListener('click', e => {
+                const trigger = e.target.closest('.gr-action-trigger');
+                if (trigger) {
+                    const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+                    if (isOpen) closeAllMenus(); else openMenu(trigger);
+                    return;
+                }
+
+                const del = e.target.closest('.js-delete-user');
+                if (del) {
+                    idInput.value = del.dataset.id;
+                    modalBody.textContent = 'Are you sure you want to permanently delete ' + del.dataset.name +
+                        '? This action cannot be undone.';
+                    closeAllMenus();
+                    modal.classList.add('show');
+                    return;
+                }
+
+                if (!e.target.closest('.gr-dropdown-menu')) closeAllMenus();
+            });
+
+            document.getElementById('btnCancelDelete').addEventListener('click', closeModal);
+            modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') { closeAllMenus(); closeModal(); }
+            });
+
+            // Sabit konumlu menü kayarken yanlış yerde kalmasın
+            window.addEventListener('scroll', closeAllMenus, true);
+            window.addEventListener('resize', closeAllMenus);
+        })();
+    </script>
+}

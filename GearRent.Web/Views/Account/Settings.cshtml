@@ -1,0 +1,248 @@
+﻿@model AccountSettingsViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Account Settings";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var inv = CultureInfo.InvariantCulture;
+}
+
+<style>
+    /* jQuery Unobtrusive Validation hatalı inputu işaretler */
+    .input-validation-error {
+        border-color: #ba1a1a !important;
+    }
+</style>
+
+<main class="w-full min-h-[calc(100vh-80px)] pt-28 pb-space-xl px-margin-mobile md:px-margin bg-surface">
+    <div class="w-full max-w-4xl mx-auto space-y-8">
+
+        <!-- Page header -->
+        <div class="space-y-2">
+            <h1 class="font-headline-lg-mobile sm:font-headline-lg text-headline-lg-mobile sm:text-headline-lg text-primary tracking-tight">Account Settings</h1>
+            <p class="font-body-lg text-body-lg text-on-surface-variant">Manage your personal information and account security.</p>
+        </div>
+
+        <!-- Profile information -->
+        <section class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+            <div class="px-6 py-5 border-b border-outline-variant/60">
+                <h2 class="font-headline-sm text-headline-sm text-primary">Profile Information</h2>
+                <p class="font-body-md text-body-md text-on-surface-variant mt-1">Update your contact details and review your account credentials.</p>
+            </div>
+
+            <form asp-controller="Account" asp-action="UpdateProfile" method="post" class="p-6 space-y-6">
+
+                @if (TempData["SettingsSuccess"] != null)
+                {
+                    <div role="alert" class="flex items-start gap-3 p-4 rounded-lg bg-secondary-container/30 border border-secondary/30 text-on-secondary-fixed-variant">
+                        <span class="material-symbols-outlined text-secondary shrink-0">check_circle</span>
+                        <div class="flex-1">
+                            <p class="font-body-md text-body-md font-semibold">Profile updated</p>
+                            <p class="font-body-sm text-body-sm mt-0.5">@TempData["SettingsSuccess"]</p>
+                        </div>
+                        <button type="button" aria-label="Dismiss" onclick="this.parentElement.remove()" class="text-on-secondary-fixed-variant hover:text-primary">
+                            <span class="material-symbols-outlined text-body-lg">close</span>
+                        </button>
+                    </div>
+                }
+
+                @if (TempData["SettingsError"] != null)
+                {
+                    <div role="alert" class="flex items-start gap-3 p-4 rounded-lg bg-error-container/60 border border-error/30 text-on-error-container">
+                        <span class="material-symbols-outlined text-error shrink-0">error</span>
+                        <div class="flex-1">
+                            <p class="font-body-md text-body-md font-semibold">Unable to update profile</p>
+                            <p class="font-body-sm text-body-sm mt-0.5">@TempData["SettingsError"]</p>
+                        </div>
+                        <button type="button" aria-label="Dismiss" onclick="this.parentElement.remove()" class="text-on-error-container hover:text-error">
+                            <span class="material-symbols-outlined text-body-lg">close</span>
+                        </button>
+                    </div>
+                }
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="space-y-1.5">
+                        <label asp-for="FullName" class="block font-body-md text-body-md font-medium text-on-surface">Full Name</label>
+                        <input asp-for="FullName" autocomplete="name" maxlength="100"
+                               class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-shadow" />
+                        <span asp-validation-for="FullName" class="block mt-1 font-label-mono text-label-mono text-error min-h-[16px]"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="PhoneNumber" class="block font-body-md text-body-md font-medium text-on-surface">Phone Number</label>
+                        <input asp-for="PhoneNumber" autocomplete="tel" placeholder="(555) 234-5678"
+                               class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-shadow" />
+                        <span asp-validation-for="PhoneNumber" class="block mt-1 font-label-mono text-label-mono text-error min-h-[16px]"></span>
+                    </div>
+                </div>
+
+                <!-- Read-only account info -->
+                <div class="pt-4 border-t border-outline-variant/50 space-y-5">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="email-address" class="block font-body-md text-body-md font-medium text-on-surface-variant">Email Address</label>
+                            @if (Model.EmailConfirmed)
+                            {
+                                <span class="inline-flex items-center gap-1 font-label-mono-sm text-label-mono-sm text-on-secondary-container bg-secondary-container/40 px-2 py-0.5 rounded-full">
+                                    <span class="material-symbols-outlined text-[13px]">verified</span> Verified • Read-only
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="inline-flex items-center gap-1 font-label-mono-sm text-label-mono-sm text-on-error-container bg-error-container px-2 py-0.5 rounded-full">
+                                    <span class="material-symbols-outlined text-[13px]">warning</span> Not verified • Read-only
+                                </span>
+                            }
+                        </div>
+                        <input id="email-address" type="email" value="@Model.Email" readonly disabled
+                               class="w-full rounded-lg border border-outline-variant/70 bg-surface-container-low px-3.5 py-2.5 font-body-md text-body-md text-on-surface-variant cursor-not-allowed" />
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50 min-w-0">
+                            <span class="block font-body-sm text-body-sm text-on-surface-variant">Account ID</span>
+                            <span class="block font-label-mono text-label-mono text-primary font-semibold mt-1 break-all">@Model.AccountId</span>
+                        </div>
+                        <div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50">
+                            <span class="block font-body-sm text-body-sm text-on-surface-variant">Member Since</span>
+                            <span class="block font-label-mono text-label-mono text-primary font-semibold mt-1">@Model.CreatedDate.ToString("MMMM dd, yyyy", inv)</span>
+                        </div>
+                        <div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50">
+                            <span class="block font-body-sm text-body-sm text-on-surface-variant">Account Role</span>
+                            <span class="block font-label-mono text-label-mono text-primary font-semibold mt-1">@Model.Role</span>
+                        </div>
+                        <div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/50">
+                            <span class="block font-body-sm text-body-sm text-on-surface-variant">Email Verification</span>
+                            @if (Model.EmailConfirmed)
+                            {
+                                <span class="block font-label-mono text-label-mono text-secondary font-semibold mt-1">Verified</span>
+                            }
+                            else
+                            {
+                                <span class="block font-label-mono text-label-mono text-error font-semibold mt-1">Not Verified</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end">
+                    <button type="submit"
+                            class="px-5 py-2.5 min-h-[44px] rounded-lg bg-secondary text-on-secondary font-body-md text-body-md font-semibold hover:bg-on-secondary-container transition-colors duration-200 active:scale-95 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-body-lg">save</span>
+                        <span>Save Changes</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Security & password -->
+        <section class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+            <div class="px-6 py-5 border-b border-outline-variant/60">
+                <h2 class="font-headline-sm text-headline-sm text-primary">Security &amp; Password</h2>
+                <p class="font-body-md text-body-md text-on-surface-variant mt-1">Ensure your account stays protected with a strong, unique password.</p>
+            </div>
+
+            <form asp-controller="Account" asp-action="ChangePassword" method="post" class="p-6 space-y-6">
+
+                @if (TempData["PasswordError"] != null)
+                {
+                    <div role="alert" class="flex items-start gap-3 p-4 rounded-lg bg-error-container/60 border border-error/30 text-on-error-container">
+                        <span class="material-symbols-outlined text-error shrink-0">error</span>
+                        <div class="flex-1">
+                            <p class="font-body-md text-body-md font-semibold">Unable to update password</p>
+                            <p class="font-body-sm text-body-sm mt-0.5">@TempData["PasswordError"]</p>
+                        </div>
+                        <button type="button" aria-label="Dismiss" onclick="this.parentElement.remove()" class="text-on-error-container hover:text-error">
+                            <span class="material-symbols-outlined text-body-lg">close</span>
+                        </button>
+                    </div>
+                }
+
+                @if (TempData["PasswordSuccess"] != null)
+                {
+                    <div role="alert" class="flex items-start gap-3 p-4 rounded-lg bg-secondary-container/30 border border-secondary/30 text-on-secondary-fixed-variant">
+                        <span class="material-symbols-outlined text-secondary shrink-0">check_circle</span>
+                        <div class="flex-1">
+                            <p class="font-body-md text-body-md font-semibold">Password updated</p>
+                            <p class="font-body-sm text-body-sm mt-0.5">@TempData["PasswordSuccess"]</p>
+                        </div>
+                        <button type="button" aria-label="Dismiss" onclick="this.parentElement.remove()" class="text-on-secondary-fixed-variant hover:text-primary">
+                            <span class="material-symbols-outlined text-body-lg">close</span>
+                        </button>
+                    </div>
+                }
+
+                <div class="space-y-5 max-w-md">
+
+                    <div class="space-y-1.5">
+                        <label asp-for="CurrentPassword" class="block font-body-md text-body-md font-medium text-on-surface">Current Password</label>
+                        <div class="relative">
+                            <input asp-for="CurrentPassword" type="password" autocomplete="current-password" placeholder="Enter current password" required
+                                   class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest pl-3.5 pr-11 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-shadow" />
+                            <button type="button" aria-label="Toggle current password visibility" data-target="CurrentPassword"
+                                    class="toggle-password absolute inset-y-0 right-0 px-3 flex items-center text-on-surface-variant hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined text-title-md">visibility</span>
+                            </button>
+                        </div>
+                        <span asp-validation-for="CurrentPassword" class="block mt-1 font-label-mono text-label-mono text-error min-h-[16px]"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="NewPassword" class="block font-body-md text-body-md font-medium text-on-surface">New Password</label>
+                        <div class="relative">
+                            <input asp-for="NewPassword" type="password" autocomplete="new-password" placeholder="Enter new password" required
+                                   class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest pl-3.5 pr-11 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-shadow" />
+                            <button type="button" aria-label="Toggle new password visibility" data-target="NewPassword"
+                                    class="toggle-password absolute inset-y-0 right-0 px-3 flex items-center text-on-surface-variant hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined text-title-md">visibility</span>
+                            </button>
+                        </div>
+                        <p class="font-label-mono text-label-mono text-on-surface-variant">Minimum 8 characters.</p>
+                        <span asp-validation-for="NewPassword" class="block font-label-mono text-label-mono text-error min-h-[16px]"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="ConfirmNewPassword" class="block font-body-md text-body-md font-medium text-on-surface">Confirm New Password</label>
+                        <div class="relative">
+                            <input asp-for="ConfirmNewPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password" required
+                                   class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest pl-3.5 pr-11 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-shadow" />
+                            <button type="button" aria-label="Toggle confirm password visibility" data-target="ConfirmNewPassword"
+                                    class="toggle-password absolute inset-y-0 right-0 px-3 flex items-center text-on-surface-variant hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined text-title-md">visibility</span>
+                            </button>
+                        </div>
+                        <span asp-validation-for="ConfirmNewPassword" class="block mt-1 font-label-mono text-label-mono text-error min-h-[16px]"></span>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end">
+                    <button type="submit"
+                            class="px-5 py-2.5 min-h-[44px] rounded-lg bg-primary-container text-on-primary font-body-md text-body-md font-semibold hover:bg-primary transition-colors duration-200 active:scale-95 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-body-lg">lock_reset</span>
+                        <span>Update Password</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Password visibility toggle
+        document.querySelectorAll('.toggle-password').forEach(function(button) {
+            button.addEventListener('click', function() {
+                var input = document.getElementById(button.getAttribute('data-target'));
+                var icon = button.querySelector('.material-symbols-outlined');
+                if (!input || !icon) return;
+
+                var isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+                icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+            });
+        });
+    </script>
+}

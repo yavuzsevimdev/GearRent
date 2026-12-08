@@ -1,0 +1,439 @@
+:root {
+      --gr-bg-canvas: #F8F9FF;
+      --gr-surface: #FFFFFF;
+      --gr-surface-subtle: #EFF4FF;
+      --gr-primary: #172554;
+      --gr-primary-dark: #000F3F;
+      --gr-primary-tint: #DCE1FF;
+      --gr-emerald: #006C49;
+      --gr-emerald-hover: #005236;
+      --gr-emerald-tint: #ECFDF5;
+      --gr-text-main: #0B1C30;
+      --gr-text-muted: #45464F;
+      --gr-text-subtle: #64748B;
+      --gr-border: #E2E8F0;
+      --gr-border-strong: #CBD5E1;
+      --gr-warning-bg: #FFFBEB;
+      --gr-warning-border: #FDE68A;
+      --gr-warning-text: #92400E;
+      --gr-warning-icon: #D97706;
+      --gr-error-bg: #FEF2F2;
+      --gr-error-border: #FECACA;
+      --gr-error-text: #991B1B;
+      --gr-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      --gr-shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.07), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+    }
+
+    .gr-manage-roles-page {
+      background-color: var(--gr-bg-canvas);
+      color: var(--gr-text-main);
+      font-family: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+      vertical-align: middle;
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* Page Container */
+    .gr-main-content {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3rem;
+    }
+
+    /* Breadcrumb */
+    .gr-breadcrumb {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--gr-text-subtle);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .gr-breadcrumb a {
+      color: var(--gr-text-subtle);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .gr-breadcrumb a:hover {
+      color: var(--gr-primary);
+    }
+
+    .gr-breadcrumb .gr-breadcrumb-current {
+      color: var(--gr-primary);
+      font-weight: 600;
+    }
+
+    /* Page Header */
+    .gr-page-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gr-primary-dark);
+      letter-spacing: -0.02em;
+      margin: 0 0 0.25rem 0;
+    }
+
+    .gr-page-subtitle {
+      font-size: 14px;
+      color: var(--gr-text-muted);
+      margin: 0;
+    }
+
+    /* Cards */
+    .gr-card {
+      background-color: var(--gr-surface);
+      border: 1px solid var(--gr-border);
+      border-radius: 12px;
+      box-shadow: var(--gr-shadow-sm);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .gr-card-header-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--gr-primary-dark);
+      margin: 0 0 0.25rem 0;
+    }
+
+    .gr-card-header-subtitle {
+      font-size: 13px;
+      color: var(--gr-text-subtle);
+      margin: 0;
+    }
+
+    /* Buttons */
+    .gr-btn-primary {
+      background-color: var(--gr-emerald);
+      border: 1px solid var(--gr-emerald);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 0.625rem 1.25rem;
+      border-radius: 8px;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .gr-btn-primary:hover {
+      background-color: var(--gr-emerald-hover);
+      border-color: var(--gr-emerald-hover);
+      color: #FFFFFF;
+    }
+
+    .gr-btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .gr-btn-outline {
+      background-color: #FFFFFF;
+      border: 1px solid var(--gr-border);
+      color: var(--gr-text-main);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 0.625rem 1.125rem;
+      border-radius: 8px;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .gr-btn-outline:hover {
+      background-color: var(--gr-bg-canvas);
+      border-color: var(--gr-border-strong);
+      color: var(--gr-primary-dark);
+    }
+
+    /* User Profile Summary */
+    .gr-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      background-color: var(--gr-primary);
+      color: #FFFFFF;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.04em;
+    }
+
+    .gr-user-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--gr-primary-dark);
+      margin: 0;
+    }
+
+    .gr-user-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem 1.5rem;
+      padding-top: 1rem;
+      margin-top: 1rem;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .gr-meta-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gr-text-subtle);
+      margin-bottom: 0.25rem;
+    }
+
+    .gr-meta-value {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gr-text-main);
+      word-break: break-all;
+    }
+
+    /* Role Badges */
+    .gr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .gr-badge-admin {
+      background-color: var(--gr-primary-tint);
+      color: var(--gr-primary);
+      border: 1px solid rgba(23, 37, 84, 0.15);
+    }
+
+    .gr-badge-user {
+      background-color: var(--gr-emerald-tint);
+      color: var(--gr-emerald);
+      border: 1px solid rgba(0, 108, 73, 0.18);
+    }
+
+    .gr-badge-neutral {
+      background-color: #F1F5F9;
+      color: var(--gr-text-subtle);
+      border: 1px solid var(--gr-border);
+    }
+
+    /* Role Selection Cards */
+    .gr-role-card {
+      background-color: var(--gr-surface);
+      border: 1.5px solid var(--gr-border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      height: 100%;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      position: relative;
+    }
+
+    .gr-role-card:hover {
+      border-color: var(--gr-border-strong);
+      box-shadow: var(--gr-shadow-md);
+    }
+
+    .gr-role-card.is-selected {
+      border-color: var(--gr-primary);
+      background-color: #F8FAFF;
+      box-shadow: 0 0 0 1px var(--gr-primary), var(--gr-shadow-sm);
+    }
+
+    .gr-role-card.is-admin-card.is-selected {
+      background-color: #F5F7FF;
+    }
+
+    .gr-role-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #F1F5F9;
+      color: var(--gr-text-muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .gr-role-card.is-selected .gr-role-icon-box {
+      background-color: var(--gr-primary);
+      color: #FFFFFF;
+    }
+
+    .gr-role-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--gr-primary-dark);
+      margin: 0;
+    }
+
+    .gr-role-desc {
+      font-size: 13px;
+      color: var(--gr-text-muted);
+      margin: 0.75rem 0 1.25rem 0;
+      line-height: 1.5;
+    }
+
+    .gr-role-footer {
+      padding-top: 0.875rem;
+      border-top: 1px solid #F1F5F9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Custom Checkbox */
+    .gr-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gr-primary);
+      cursor: pointer;
+    }
+
+    /* Security Info Panel */
+    .gr-security-panel {
+      background-color: var(--gr-warning-bg);
+      border: 1px solid var(--gr-warning-border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.875rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .gr-security-panel .material-symbols-outlined {
+      color: var(--gr-warning-icon);
+      font-size: 20px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .gr-security-text {
+      font-size: 13px;
+      color: var(--gr-warning-text);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Notification / Validation Area */
+    .gr-notification-area {
+      min-height: 0;
+      margin-bottom: 1rem;
+    }
+
+    .gr-alert {
+      border-radius: 8px;
+      padding: 0.875rem 1rem;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .gr-alert-success {
+      background-color: var(--gr-emerald-tint);
+      border: 1px solid rgba(0, 108, 73, 0.25);
+      color: var(--gr-emerald);
+    }
+
+    .gr-alert-error {
+      background-color: var(--gr-error-bg);
+      border: 1px solid var(--gr-error-border);
+      color: var(--gr-error-text);
+    }
+
+    /* Action Bar */
+    .gr-action-bar {
+      background-color: var(--gr-surface);
+      border: 1px solid var(--gr-border);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      box-shadow: var(--gr-shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+/* Backend validation and notification messages */
+.gr-manage-roles-page .validation-summary-errors,
+.gr-manage-roles-page .field-validation-error {
+    color: var(--gr-error-text);
+    font-size: 13px;
+}
+.gr-manage-roles-page .validation-summary-errors ul {
+    margin: 0;
+    padding-left: 1.2rem;
+}
+.gr-manage-roles-page .gr-role-card input[type="radio"] {
+    appearance: none;
+    border: 1px solid var(--gr-border-strong);
+    border-radius: 4px;
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    position: relative;
+}
+.gr-manage-roles-page .gr-role-card input[type="radio"]:checked {
+    border-color: var(--gr-primary);
+    background: var(--gr-primary);
+}
+.gr-manage-roles-page .gr-role-card input[type="radio"]:checked::after {
+    content: "";
+    position: absolute;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    top: 2px;
+    left: 6px;
+    transform: rotate(45deg);
+}
+.gr-manage-roles-page .gr-role-card:focus-within {
+    outline: 2px solid rgba(23, 37, 84, .18);
+    outline-offset: 2px;
+}

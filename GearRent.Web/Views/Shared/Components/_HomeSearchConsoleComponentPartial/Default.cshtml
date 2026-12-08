@@ -1,0 +1,134 @@
+﻿@model List<EquipmentCategoryFilterViewModel>
+
+<section class="relative w-full overflow-hidden bg-primary-container -mt-20 pt-28 pb-20 px-gutter">
+    <!-- Ambient Industrial Grid & Glow -->
+    <div class="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#dce1ff_1px,transparent_1px),linear-gradient(to_bottom,#dce1ff_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none"></div>
+    <div class="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-secondary/20 blur-3xl pointer-events-none"></div>
+    <div class="relative max-w-7xl mx-auto flex flex-col items-center text-center">
+        <!-- Live Ops Status Pill -->
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-highest/20 text-primary-fixed border border-primary-fixed/20 shadow-sm mb-6">
+            <span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
+            <span class="font-label-mono-sm text-label-mono-sm tracking-wider uppercase">Regional Yards Online • 420+ Heavy Assets Deployed Today</span>
+        </div>
+        <!-- Main Headline -->
+        <h1 class="font-headline-xl text-headline-xl text-on-primary max-w-4xl tracking-tight leading-none mb-6"> Industrial Equipment Rental, Streamlined for Job Site Performance. </h1>
+        <p class="font-body-lg text-body-lg text-primary-fixed max-w-2xl font-light mb-12"> Browse certified heavy machinery, earthmoving equipment, and power tools. Transparent daily rates, real-time availability, and same-day dispatch. </p>
+        <!-- SEARCH / FILTER CONSOLE CARD -->
+        <form asp-controller="Equipment"
+              asp-action="Index"
+              method="get"
+              class="w-full max-w-5xl bg-surface-container-lowest rounded-2xl shadow-2xl p-4 sm:p-6 text-left">
+            <!-- Filter Fields Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+                <!-- Text Search Field -->
+                <div class="lg:col-span-3 flex flex-col gap-1.5">
+                    <label class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider font-semibold">Equipment / Spec</label>
+                    <div class="relative flex items-center">
+                        <span class="material-symbols-outlined absolute left-3 text-outline text-[20px]">search</span>
+                        <input name="Search"
+                               class="w-full pl-10 pr-3 py-2.5 bg-surface rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+                               placeholder="CAT 308, Boom Lift, 45kVA..."
+                               type="text" />
+                    </div>
+                </div>
+                <!-- Category Select -->
+                <div class="lg:col-span-4 flex flex-col gap-1.5">
+                    <label class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider font-semibold">Classification</label>
+                    <div class="relative flex items-center">
+                        <span class="material-symbols-outlined absolute left-3 text-outline text-[20px]">category</span>
+                        <select name="CategoryId"
+                                class="w-full pl-10 pr-8 py-2.5 bg-surface rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary appearance-none shadow-sm cursor-pointer">
+
+                            <option value="">All Categories</option>
+
+                            @foreach (var category in Model)
+                            {
+                                <option value="@category.Id">
+                                    @category.Name
+                                </option>
+                            }
+
+                        </select>
+                        <span class="material-symbols-outlined absolute right-2.5 text-outline text-[18px] pointer-events-none">expand_more</span>
+                    </div>
+                </div>
+                <!-- Rental Window Selector -->
+                <div class="lg:col-span-5 flex flex-col gap-1.5 min-w-0">
+                    <label class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase tracking-wider font-semibold">
+                        Deployment Window
+                    </label>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <!-- Start Date -->
+                        <div class="relative flex items-center">
+                            <span class="material-symbols-outlined absolute left-3 text-outline text-[20px] pointer-events-none">
+                                calendar_today
+                            </span>
+
+                            <input name="StartDate"
+                                   type="date"
+                                   min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                   class="w-full min-w-0 pl-10 pr-2 py-2.5 bg-surface rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-sm text-sm" />
+                        </div>
+
+                        <!-- End Date -->
+                        <div class="relative flex items-center">
+                            <span class="material-symbols-outlined absolute left-3 text-outline text-[20px] pointer-events-none">
+                                event
+                            </span>
+
+                            <input name="EndDate"
+                                   type="date"
+                                   min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                   class="w-full min-w-0 pl-10 pr-2 py-2.5 bg-surface rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-sm text-sm" />
+                        </div>
+
+                    </div>
+                </div>
+                <!-- Search Button Full Span on Small, Inline on Desktop -->
+                <div class="lg:col-span-12 mt-2">
+                    <button type="submit"
+                            class="w-full py-3.5 px-6 rounded-lg bg-secondary hover:bg-secondary-container hover:text-on-secondary-container text-on-secondary font-title-md text-title-md font-bold transition-all shadow-md flex items-center justify-center gap-2 group">
+                        <span>Search Available Fleet Assets</span>
+                        <span class="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">arrow_forward</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+        <!-- Trust Badges Strip -->
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-y-3 gap-x-8 text-primary-fixed font-label-mono text-label-mono">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary-container text-[18px]">verified_user</span>
+                <span>99.4% Uptime Guarantee</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary-container text-[18px]">verified</span>
+                <span>OSHA &amp; ANSI Inspected</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary-container text-[18px]">local_shipping</span>
+                <span>Flexible Job-site Delivery</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary-container text-[18px]">credit_card_off</span>
+                <span>Zero Upfront Prepayment Needed</span>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const startDateInput = document.querySelector('input[name="StartDate"]');
+        const endDateInput = document.querySelector('input[name="EndDate"]');
+
+        if (!startDateInput || !endDateInput) return;
+
+        startDateInput.addEventListener("change", function () {
+            endDateInput.min = this.value;
+
+            if (endDateInput.value && endDateInput.value < this.value) {
+                endDateInput.value = "";
+            }
+        });
+    });
+</script>

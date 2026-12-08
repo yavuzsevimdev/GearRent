@@ -1,0 +1,14 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+@await Component.InvokeAsync("_LayoutHeadComponentPartial")
+<body class="bg-surface font-body-md text-on-surface antialiased">
+    @await Component.InvokeAsync("_LayoutHeaderComponentPartial")
+    @RenderBody()
+    @await Component.InvokeAsync("_LayoutFooterComponentPartial")
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

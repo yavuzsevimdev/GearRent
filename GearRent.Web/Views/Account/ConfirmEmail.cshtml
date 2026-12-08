@@ -1,0 +1,36 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Email Confirmed";
+}
+
+<main class="w-full min-h-[calc(100vh-80px)] pt-28 pb-space-xl px-margin-mobile md:px-margin bg-surface flex items-start justify-center">
+    <section aria-labelledby="confirm-email-heading"
+             class="w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm p-8 md:p-10 text-center">
+
+        <!-- Success icon -->
+        <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-secondary-container/25 text-secondary">
+            <span aria-hidden="true" class="material-symbols-outlined text-4xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+        </div>
+
+        <!-- Status badge -->
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container/20 text-on-secondary-container font-label-mono-sm text-label-mono-sm mb-4">
+            <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-secondary"></span>
+            <span>STATUS: VERIFIED</span>
+        </div>
+
+        <h1 id="confirm-email-heading" class="font-headline-md md:font-headline-lg text-headline-md md:text-headline-lg text-primary mb-3">
+            Email Confirmed
+        </h1>
+
+        <p class="font-body-md text-body-md text-on-surface-variant mb-8 leading-relaxed">
+            Your email address has been verified and your GearRent account is now activated.
+            You are ready to browse our industrial fleet and manage equipment reservations.
+        </p>
+
+        <a asp-controller="Account" asp-action="Login"
+           class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-secondary px-6 py-3 min-h-[44px] font-body-md text-body-md font-semibold text-on-secondary hover:bg-on-secondary-container transition-all duration-200 active:scale-95">
+            <span>Login to Your Account</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-lg">arrow_forward</span>
+        </a>
+    </section>
+</main>

@@ -1,0 +1,417 @@
+﻿@model EquipmentInventoryAnalyticsViewModel
+
+@{
+    var circumference = 2 * Math.PI * 56;
+    var categoryColors = new[]
+    {
+        "#172554",
+        "#006c49",
+        "#4f5c8e",
+        "#ffb95f",
+        "#b45309",
+        "#64748b",
+        "#7c3aed",
+        "#0891b2",
+        "#be123c",
+        "#65a30d"
+    };
+
+    var categoryOffset = 0.0;
+}
+
+<!-- 5. Equipment & Inventory Analytics Section -->
+<section class="space-y-5" id="stock-alerts">
+
+    <div>
+        <h2 class="font-headline-sm text-headline-sm text-primary">
+            Equipment &amp; Inventory Analytics
+        </h2>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">
+            Fleet utilization, category distribution, and critical stock monitoring
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Equipment Utilization Rate -->
+        <div class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 level-1 flex flex-col justify-between">
+
+            <div>
+                <h3 class="font-title-md text-title-md text-primary">
+                    Equipment Utilization Rate
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Active fleet deployed on contracts
+                </p>
+            </div>
+
+            <div class="flex flex-col items-center my-4">
+
+                @{
+                    var utilizationCircumference = 251.2;
+
+                    var utilizationDash = (double)Model.UtilizationRate
+                        / 100 * utilizationCircumference;
+
+                    var utilizationTargetDifference =
+                        Model.UtilizationRate - Model.TargetUtilizationRate;
+                }
+
+                <svg class="w-48 h-28" viewBox="0 0 200 115">
+                    <path d="M 20 100 A 80 80 0 0 1 180 100"
+                          fill="none"
+                          stroke="#eff4ff"
+                          stroke-linecap="round"
+                          stroke-width="18">
+                    </path>
+
+                    <path d="M 20 100 A 80 80 0 0 1 180 100"
+                          fill="none"
+                          stroke="#006c49"
+                          stroke-dasharray="@utilizationDash.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) @utilizationCircumference"
+                          stroke-linecap="round"
+                          stroke-width="18">
+                    </path>
+                </svg>
+
+                <p class="font-headline-lg text-headline-lg text-primary -mt-8">
+                    @Model.UtilizationRate.ToString("0.0")%
+                </p>
+
+                <p class="font-label-mono-sm text-label-mono-sm text-secondary mt-1">
+                    @(utilizationTargetDifference >= 0 ? "+" : "")@utilizationTargetDifference.ToString("0.0")% vs target (@Model.TargetUtilizationRate.ToString("0.0")%)
+                </p>
+
+                <div class="grid grid-cols-3 gap-2 pt-3 border-t border-outline-variant/50 text-center">
+
+                    <div>
+                        <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                            Total
+                        </p>
+                        <p class="font-headline-sm text-body-lg font-semibold text-primary">
+                            @Model.TotalEquipment
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                            Stock Qty
+                        </p>
+                        <p class="font-headline-sm text-body-lg font-semibold text-primary">
+                            @Model.TotalStockQuantity
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                            Low / Out
+                        </p>
+                        <p class="font-headline-sm text-body-lg font-semibold text-error">
+                            @Model.LowStockCount / @Model.OutOfStockCount
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Equipment Distribution by Category -->
+        <div class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 level-1 flex flex-col justify-between">
+
+            <div>
+                <h3 class="font-title-md text-title-md text-primary">
+                    Equipment by Category
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Fleet composition across @Model.TotalEquipment models
+                </p>
+            </div>
+
+            <div class="flex items-center justify-center my-4">
+
+                <svg class="w-36 h-36 -rotate-90" viewBox="0 0 160 160">
+
+                    @if (Model.CategoryDistribution.Any(x => x.EquipmentCount > 0))
+                    {
+                        @foreach (var category in Model.CategoryDistribution
+                            .Where(x => x.EquipmentCount > 0))
+                        {
+                            var dashLength = (double)category.EquipmentCount
+                                / Model.TotalEquipment * circumference;
+
+                            var color = categoryColors[
+                                Model.CategoryDistribution
+                                    .Where(x => x.EquipmentCount > 0)
+                                    .ToList()
+                                    .IndexOf(category) % categoryColors.Length
+                            ];
+
+                            <circle cx="80"
+                                    cy="80"
+                                    r="56"
+                                    fill="none"
+                                    stroke="@color"
+                                    stroke-dasharray="@($"{dashLength.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)} {circumference.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}")"
+                                    stroke-dashoffset="@((-categoryOffset).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))"
+                                    stroke-width="22">
+                            </circle>
+
+                            categoryOffset += dashLength;
+                        }
+                    }
+                    else
+                    {
+                        <circle cx="80"
+                                cy="80"
+                                r="56"
+                                fill="none"
+                                stroke="#e2e8f0"
+                                stroke-width="22">
+                        </circle>
+                    }
+
+                </svg>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 font-body-sm text-body-sm">
+
+                @if (Model.CategoryDistribution.Any())
+                {
+                    @foreach (var category in Model.CategoryDistribution)
+                    {
+                        var categoryIndex = Model.CategoryDistribution.IndexOf(category);
+                        var color = categoryColors[categoryIndex % categoryColors.Length];
+
+                        <span class="inline-flex items-center gap-1.5 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0"
+                                  style="background-color: @color">
+                            </span>
+
+                            <span class="truncate">
+                                @category.CategoryName (@category.EquipmentCount)
+                            </span>
+                        </span>
+                    }
+                }
+                else
+                {
+                    <p class="text-on-surface-variant col-span-2">
+                        No category data available.
+                    </p>
+                }
+
+            </div>
+        </div>
+
+        <!-- Most & Least Rented Equipment -->
+        <div class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 level-1 flex flex-col justify-between">
+
+            <div>
+
+                <h3 class="font-title-md text-title-md text-primary mb-3">
+                    Most &amp; Least Rented
+                </h3>
+
+                <!-- Top Performers -->
+                <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase mb-2">
+                    Top Performers
+                </p>
+
+                <div class="space-y-2 mb-4">
+
+                    @if (Model.MostRentedEquipment.Any())
+                    {
+                        @for (int i = 0; i < Model.MostRentedEquipment.Count; i++)
+                        {
+                            var equipment = Model.MostRentedEquipment[i];
+
+                            <div class="flex items-center justify-between gap-2 text-body-sm">
+
+                                <span class="font-medium text-on-surface truncate">
+                                    @(i + 1). @equipment.EquipmentName
+                                </span>
+
+                                <span class="font-label-mono-sm text-secondary whitespace-nowrap">
+                                    @equipment.RentalCount x • @equipment.TotalRentalDays d
+                                </span>
+
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-body-sm text-on-surface-variant">
+                            No rental performance data available.
+                        </p>
+                    }
+
+                </div>
+
+                <!-- Least Rented -->
+                <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase mb-2 pt-2 border-t border-outline-variant/50">
+                    Least Rented
+                </p>
+
+                <div class="space-y-1.5">
+
+                    @if (Model.LeastRentedEquipment.Any())
+                    {
+                        @foreach (var equipment in Model.LeastRentedEquipment)
+                        {
+                            <div class="flex items-center justify-between gap-2 text-body-sm text-on-surface-variant">
+
+                                <span class="truncate">
+                                    @equipment.EquipmentName
+                                </span>
+
+                                <span class="font-label-mono-sm whitespace-nowrap">
+                                    @equipment.RentalCount x • @equipment.TotalRentalDays d
+                                </span>
+
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-body-sm text-on-surface-variant">
+                            No equipment data available.
+                        </p>
+                    }
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Alerts Table -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden level-1">
+
+        <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between">
+
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-error text-[20px]">
+                    inventory
+                </span>
+
+                <h3 class="font-title-md text-title-md text-primary">
+                    Stock Alerts
+                </h3>
+            </div>
+
+            <span class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                @Model.StockAlerts.Count items require attention
+            </span>
+
+        </div>
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-left border-collapse">
+
+                <thead>
+                    <tr class="bg-surface-container-low/70 border-b border-outline-variant/60 font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase">
+
+                        <th class="py-3 px-5">Equipment</th>
+                        <th class="py-3 px-4">Category</th>
+                        <th class="py-3 px-4 text-right">Total Stock</th>
+                        <th class="py-3 px-4 text-right">Available</th>
+                        <th class="py-3 px-4">Status</th>
+                        <th class="py-3 px-5 text-right">Action</th>
+
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-outline-variant/40 font-body-md text-body-md">
+
+                    @if (Model.StockAlerts.Any())
+                    {
+                        @foreach (var item in Model.StockAlerts)
+                        {
+                            var isOutOfStock = item.TotalStock == 0;
+
+                            <tr class="hover:bg-surface-container-low/40">
+
+                                <td class="py-3 px-5">
+                                    <div class="flex items-center gap-3">
+
+                                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                        {
+                                            <img class="w-10 h-10 rounded-lg object-cover border border-outline-variant"
+                                                 src="@item.ImageUrl"
+                                                 alt="@item.EquipmentName">
+                                        }
+                                        else
+                                        {
+                                            <div class="w-10 h-10 rounded-lg border border-outline-variant flex items-center justify-center bg-surface-container-low">
+                                                <span class="material-symbols-outlined text-on-surface-variant">
+                                                    construction
+                                                </span>
+                                            </div>
+                                        }
+
+                                        <span class="font-semibold text-primary">
+                                            @item.EquipmentName
+                                        </span>
+
+                                    </div>
+                                </td>
+
+                                <td class="py-3 px-4 text-on-surface-variant">
+                                    @item.CategoryName
+                                </td>
+
+                                <td class="py-3 px-4 text-right font-label-mono text-label-mono">
+                                    @item.TotalStock
+                                </td>
+
+                                <td class="py-3 px-4 text-right font-label-mono text-label-mono @(item.AvailableStock == 0 ? "text-error" : "text-on-tertiary-fixed-variant") font-semibold">
+                                    @item.AvailableStock
+                                </td>
+
+                                <td class="py-3 px-4">
+
+                                    @if (isOutOfStock)
+                                    {
+                                        <span class="px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-mono-sm text-label-mono-sm">
+                                            Out of Stock
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-mono-sm text-label-mono-sm">
+                                            Low Stock
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td class="py-3 px-5 text-right">
+                                    <a class="text-primary font-semibold hover:underline"
+                                       asp-area="Admin"
+                                       asp-controller="Equipment"
+                                       asp-action="Index">
+                                        Manage
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="py-8 text-center text-on-surface-variant">
+                                No stock alerts. All equipment stock levels are healthy.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</section>

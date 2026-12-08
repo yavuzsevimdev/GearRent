@@ -1,0 +1,283 @@
+﻿@model ManageRolesViewModel
+
+@{
+    ViewData["Title"] = "Manage User Roles";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var selectedRole = Model.SelectedRole ?? "User";
+    var isAdminSelected = selectedRole == "Admin";
+    var isUserSelected = selectedRole == "User";
+    var initials = string.Join("", (Model.FullName ?? "U")
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(x => char.ToUpperInvariant(x[0])));
+}
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="~/css/admin/manage-roles.css" asp-append-version="true" />
+
+<main class="gr-manage-roles-page gr-main-content">
+    <!-- Breadcrumb & Page Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb" class="gr-breadcrumb">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin</a>
+                <span>/</span>
+                <a asp-area="Admin" asp-controller="User" asp-action="Index">Users</a>
+                <span>/</span>
+                <span class="gr-breadcrumb-current">Manage Roles</span>
+            </nav>
+            <h1 class="gr-page-title">Manage User Roles</h1>
+            <p class="gr-page-subtitle">Manage access permissions and roles assigned to this user.</p>
+        </div>
+        <div>
+            <a class="gr-btn-outline" asp-area="Admin" asp-controller="User" asp-action="Detail" asp-route-id="@Model.UserId">
+                <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+                Back to User Details
+            </a>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="gr-notification-area" aria-live="polite">
+        @if (TempData["Success"] != null)
+        {
+            <div class="gr-alert gr-alert-success" role="status">
+                <span class="material-symbols-outlined" style="font-size: 18px;">check_circle</span>
+                <span>@TempData["Success"]</span>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="gr-alert gr-alert-error" role="alert">
+                <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+                <span>@TempData["Error"]</span>
+            </div>
+        }
+        @if (TempData["Info"] != null)
+        {
+            <div class="gr-alert" role="status">
+                <span class="material-symbols-outlined" style="font-size: 18px;">info</span>
+                <span>@TempData["Info"]</span>
+            </div>
+        }
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="gr-alert gr-alert-error" role="alert">
+                <div asp-validation-summary="All"></div>
+            </div>
+        }
+    </div>
+
+    <!-- User Profile Summary -->
+    <section aria-label="User Profile Summary" class="gr-card">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div aria-hidden="true" class="gr-avatar">@initials</div>
+                <div>
+                    <h2 class="gr-user-name">@Model.FullName</h2>
+                    <div class="font-mono text-muted" style="font-size: 12px;">@Model.Email</div>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2" id="profileRoleBadges">
+                @if (Model.CurrentRoles.Contains("Admin"))
+                {
+                    <span class="gr-badge gr-badge-admin">
+                        <span class="material-symbols-outlined" style="font-size: 14px;">shield</span>
+                        ADMIN
+                    </span>
+                }
+                @if (Model.CurrentRoles.Contains("User"))
+                {
+                    <span class="gr-badge gr-badge-user">USER</span>
+                }
+                @if (!Model.CurrentRoles.Any())
+                {
+                    <span class="gr-badge gr-badge-neutral">NO ROLE</span>
+                }
+            </div>
+        </div>
+        <div class="gr-user-meta-grid">
+            <div>
+                <div class="gr-meta-label">Email Address</div>
+                <div class="gr-meta-value">@Model.Email</div>
+            </div>
+            <div>
+                <div class="gr-meta-label">User ID</div>
+                <div class="gr-meta-value font-mono">@Model.UserId</div>
+            </div>
+            <div>
+                <div class="gr-meta-label">Current Role</div>
+                <div class="gr-meta-value">@(Model.CurrentRoles.Any() ? string.Join(", ", Model.CurrentRoles) : "No role assigned")</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Role Assignment -->
+    <form id="manageRolesForm" asp-area="Admin" asp-controller="User" asp-action="ManageRoles" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="UserId" />
+
+        <section aria-label="Role Assignment" class="gr-card">
+            <div class="mb-4">
+                <h2 class="gr-card-header-title">Role Assignment</h2>
+                <p class="gr-card-header-subtitle">Select one role for this account. The selected role will replace the user's current role.</p>
+            </div>
+
+            <div class="row g-3">
+                <!-- Admin Role Card -->
+                <div class="col-md-6">
+                    <label class="gr-role-card is-admin-card @(isAdminSelected ? "is-selected" : "")" id="cardAdmin" for="roleAdmin">
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="gr-role-icon-box">
+                                        <span class="material-symbols-outlined" style="font-size: 22px;">verified_user</span>
+                                    </div>
+                                    <h3 class="gr-role-title">Admin</h3>
+                                </div>
+                                <input class="gr-checkbox" id="roleAdmin" name="SelectedRole" type="radio" value="Admin" checked="@isAdminSelected" />
+                            </div>
+                            <p class="gr-role-desc">
+                                Provides access to the GearRent administration panel and user management features.
+                            </p>
+                        </div>
+                        <div class="gr-role-footer">
+                            <span class="font-mono" style="font-size: 11px; color: var(--gr-text-subtle);">PRIVILEGED ACCESS</span>
+                            <span class="gr-badge @(isAdminSelected ? "gr-badge-admin" : "gr-badge-neutral")" id="adminStateBadge">@(isAdminSelected ? "Selected" : "Not Selected")</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- User Role Card -->
+                <div class="col-md-6">
+                    <label class="gr-role-card @(isUserSelected ? "is-selected" : "")" id="cardUser" for="roleUser">
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="gr-role-icon-box">
+                                        <span class="material-symbols-outlined" style="font-size: 22px;">person</span>
+                                    </div>
+                                    <h3 class="gr-role-title">User</h3>
+                                </div>
+                                <input class="gr-checkbox" id="roleUser" name="SelectedRole" type="radio" value="User" checked="@isUserSelected" />
+                            </div>
+                            <p class="gr-role-desc">
+                                Standard customer access for browsing equipment and creating rental requests.
+                            </p>
+                        </div>
+                        <div class="gr-role-footer">
+                            <span class="font-mono" style="font-size: 11px; color: var(--gr-text-subtle);">STANDARD ACCESS</span>
+                            <span class="gr-badge @(isUserSelected ? "gr-badge-user" : "gr-badge-neutral")" id="userStateBadge">@(isUserSelected ? "Selected" : "Not Selected")</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Current Permissions Summary / Selection Preview -->
+        <section aria-label="Current Permissions" class="gr-card">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                <h2 class="gr-card-header-title mb-0">Selected Role Permissions</h2>
+                <span class="font-mono fw-semibold" id="assignedCountLabel" style="font-size: 12px; color: var(--gr-primary);">1 Selected Role</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3" id="summaryBadges">
+                @if (isAdminSelected)
+                {
+                    <span class="gr-badge gr-badge-admin">
+                        <span class="material-symbols-outlined" style="font-size: 14px;">shield</span>
+                        ADMIN
+                    </span>
+                }
+                else
+                {
+                    <span class="gr-badge gr-badge-user">USER</span>
+                }
+            </div>
+            <ul class="list-unstyled mb-0 d-flex flex-column gap-2" id="permissionsList" style="font-size: 13px; color: var(--gr-text-muted);">
+                @if (isAdminSelected)
+                {
+                    <li class="d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined" style="font-size: 16px; color: var(--gr-primary);">check_circle</span>
+                        <span><strong>Admin:</strong> Full access to GearRent administration panel, fleet operations, and user role management.</span>
+                    </li>
+                }
+                else
+                {
+                    <li class="d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined" style="font-size: 16px; color: var(--gr-emerald);">check_circle</span>
+                        <span><strong>User:</strong> Standard customer access for browsing equipment catalog and submitting rental requests.</span>
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <!-- Security Information -->
+        <aside aria-label="Security Information" class="gr-security-panel" role="note">
+            <span class="material-symbols-outlined">shield</span>
+            <p class="gr-security-text">
+                Changing a user's role may affect their access to the GearRent platform. Admin permissions should only be assigned to trusted accounts.
+            </p>
+        </aside>
+
+        <!-- Form Actions -->
+        <div class="gr-action-bar">
+            <a class="gr-btn-outline" asp-area="Admin" asp-controller="User" asp-action="Detail" asp-route-id="@Model.UserId">
+                <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+                Back to User Details
+            </a>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a class="gr-btn-outline" asp-area="Admin" asp-controller="User" asp-action="Detail" asp-route-id="@Model.UserId">Cancel</a>
+                <button class="gr-btn-primary" id="saveBtn" type="submit">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">save</span>
+                    Save Role Changes
+                </button>
+            </div>
+        </div>
+    </form>
+</main>
+
+<script>
+    (function() {
+        const roleAdmin = document.getElementById('roleAdmin');
+        const roleUser = document.getElementById('roleUser');
+        const cardAdmin = document.getElementById('cardAdmin');
+        const cardUser = document.getElementById('cardUser');
+        const adminStateBadge = document.getElementById('adminStateBadge');
+        const userStateBadge = document.getElementById('userStateBadge');
+        const assignedCountLabel = document.getElementById('assignedCountLabel');
+        const summaryBadges = document.getElementById('summaryBadges');
+        const permissionsList = document.getElementById('permissionsList');
+
+        function updateUI() {
+            const isAdmin = roleAdmin.checked;
+            const isUser = roleUser.checked;
+
+            cardAdmin.classList.toggle('is-selected', isAdmin);
+            cardUser.classList.toggle('is-selected', isUser);
+
+            adminStateBadge.textContent = isAdmin ? 'Selected' : 'Not Selected';
+            adminStateBadge.className = isAdmin ? 'gr-badge gr-badge-admin' : 'gr-badge gr-badge-neutral';
+
+            userStateBadge.textContent = isUser ? 'Selected' : 'Not Selected';
+            userStateBadge.className = isUser ? 'gr-badge gr-badge-user' : 'gr-badge gr-badge-neutral';
+
+            assignedCountLabel.textContent = '1 Selected Role';
+
+            if (isAdmin) {
+                summaryBadges.innerHTML = '<span class="gr-badge gr-badge-admin"><span class="material-symbols-outlined" style="font-size:14px;">shield</span> ADMIN</span>';
+                permissionsList.innerHTML = '<li class="d-flex align-items-center gap-2"><span class="material-symbols-outlined" style="font-size:16px;color:var(--gr-primary);">check_circle</span><span><strong>Admin:</strong> Full access to GearRent administration panel, fleet operations, and user role management.</span></li>';
+            } else if (isUser) {
+                summaryBadges.innerHTML = '<span class="gr-badge gr-badge-user">USER</span>';
+                permissionsList.innerHTML = '<li class="d-flex align-items-center gap-2"><span class="material-symbols-outlined" style="font-size:16px;color:var(--gr-emerald);">check_circle</span><span><strong>User:</strong> Standard customer access for browsing equipment catalog and submitting rental requests.</span></li>';
+            }
+        }
+
+        roleAdmin.addEventListener('change', updateUI);
+        roleUser.addEventListener('change', updateUI);
+        updateUI();
+    })();
+</script>

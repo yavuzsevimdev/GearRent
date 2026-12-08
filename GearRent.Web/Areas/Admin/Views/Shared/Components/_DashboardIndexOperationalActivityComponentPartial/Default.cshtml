@@ -1,0 +1,304 @@
+﻿@model OperationalActivityViewModel
+
+@{
+    Layout = null;
+}
+
+<!-- 7. Operational Activity Section -->
+<section class="space-y-6">
+
+    <!-- Recent Rental Requests Table -->
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden level-1">
+        <div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between">
+            <div>
+                <h2 class="font-title-md text-title-md text-primary">Recent Rental Requests</h2>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Latest fleet reservation submissions</p>
+            </div>
+            <a class="font-body-sm text-body-sm font-semibold text-primary hover:underline"
+               asp-area="Admin"
+               asp-controller="Rental"
+               asp-action="Index">
+                View All Requests
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-surface-container-low/70 border-b border-outline-variant/60 font-label-mono-sm text-label-mono-sm text-on-surface-variant uppercase">
+                        <th class="py-3 px-5">Rental ID</th>
+                        <th class="py-3 px-4">Customer</th>
+                        <th class="py-3 px-4">Equipment</th>
+                        <th class="py-3 px-4">Dates</th>
+                        <th class="py-3 px-4 text-right">Qty</th>
+                        <th class="py-3 px-4 text-right">Total Price</th>
+                        <th class="py-3 px-4">Status</th>
+                        <th class="py-3 px-5 text-right">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-outline-variant/40 font-body-sm text-body-sm">
+
+                    @if (Model.RecentRentals.Any())
+                    {
+                        @foreach (var rental in Model.RecentRentals)
+                        {
+                            var statusClass = rental.Status switch
+                            {
+                                "Pending" => "bg-tertiary-fixed text-on-tertiary-fixed-variant",
+                                "Approved" => "bg-secondary-container text-on-secondary-container",
+                                "Completed" => "bg-primary-fixed text-on-primary-fixed-variant",
+                                "Rejected" => "bg-error-container text-on-error-container",
+                                "Cancelled" => "bg-surface-container-high text-on-surface-variant",
+                                _ => "bg-surface-container-high text-on-surface-variant"
+                            };
+
+                            <tr class="hover:bg-surface-container-low/40">
+                                <td class="py-3 px-5 font-label-mono text-label-mono font-semibold text-primary">
+                                    #@(rental.RentalId.Length > 6 ? rental.RentalId[^6..] : rental.RentalId)
+                                </td>
+
+                                <td class="py-3 px-4 font-medium text-on-surface">
+                                    @rental.CustomerName
+                                </td>
+
+                                <td class="py-3 px-4 text-on-surface-variant">
+                                    @rental.EquipmentName
+                                </td>
+
+                                <td class="py-3 px-4 font-label-mono-sm text-on-surface-variant">
+                                    @rental.StartDate.ToString("dd MMM") – @rental.EndDate.ToString("dd MMM")
+                                </td>
+
+                                <td class="py-3 px-4 text-right font-label-mono-sm">
+                                    @rental.Quantity
+                                </td>
+
+                                <td class="py-3 px-4 text-right font-label-mono text-label-mono font-semibold text-primary">
+                                    @rental.TotalPrice.ToString("C2", new System.Globalization.CultureInfo("tr-TR"))
+                                </td>
+
+                                <td class="py-3 px-4">
+                                    <span class="px-2.5 py-1 rounded-full @statusClass font-label-mono-sm text-label-mono-sm">
+                                        @rental.Status
+                                    </span>
+                                </td>
+
+                                <td class="py-3 px-5 text-right">
+                                    <a class="text-primary font-semibold hover:underline"
+                                       asp-area="Admin"
+                                       asp-controller="Rental"
+                                       asp-action="Details"
+                                       asp-route-id="@rental.RentalId">
+                                        View Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="py-8 text-center text-on-surface-variant">
+                                No rental requests found.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 3-Column Operational Panels -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Pending Approval Queue -->
+        <div class="bg-surface-container-lowest border border-tertiary-fixed-dim rounded-xl p-5 level-1" id="pending-queue">
+
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-title-md text-title-md text-primary">Pending Approval Queue</h3>
+
+                <span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-mono-sm text-label-mono-sm">
+                    @Model.PendingCount Waiting
+                </span>
+            </div>
+
+            <div class="space-y-3">
+
+                @if (Model.PendingRentals.Any())
+                {
+                    @foreach (var rental in Model.PendingRentals)
+                    {
+                        <div class="p-3 rounded-lg bg-surface-container-low/60 border border-outline-variant/50">
+
+                            <div class="flex justify-between items-start mb-1">
+                                <span class="font-body-sm text-body-sm font-semibold text-primary">
+                                    @rental.CustomerName
+                                </span>
+
+                                <span class="font-label-mono-sm text-label-mono-sm text-on-tertiary-fixed-variant">
+                                    @rental.StartDate.ToString("dd MMM")
+                                </span>
+                            </div>
+
+                            <p class="font-body-sm text-body-sm text-on-surface-variant">
+                                @rental.EquipmentName (x@(rental.Quantity))
+                                • @rental.StartDate.ToString("dd MMM") – @rental.EndDate.ToString("dd MMM")
+                            </p>
+
+                            <div class="flex justify-between items-center mt-2 pt-2 border-t border-outline-variant/40">
+                                <span class="font-label-mono text-label-mono font-semibold text-primary">
+                                    @rental.TotalPrice.ToString("C2", new System.Globalization.CultureInfo("tr-TR"))
+                                </span>
+
+                                <a class="font-body-sm text-body-sm font-semibold text-primary hover:underline"
+                                   asp-area="Admin"
+                                   asp-controller="Rental"
+                                   asp-action="Details"
+                                   asp-route-id="@rental.RentalId">
+                                    View Details
+                                </a>
+                            </div>
+
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-sm text-on-surface-variant py-4 text-center">
+                        No pending rental requests.
+                    </p>
+                }
+
+            </div>
+        </div>
+
+        <!-- Recent Activities Feed -->
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 level-1">
+
+            <h3 class="font-title-md text-title-md text-primary mb-4">Recent Activities</h3>
+
+            <div class="space-y-4">
+
+                @if (Model.RecentActivities.Any())
+                {
+                    @foreach (var activity in Model.RecentActivities)
+                    {
+                        var activityColor = activity.ActivityType switch
+                        {
+                            "RentalApproved" => "bg-secondary",
+                            "RentalCreated" => "bg-tertiary-fixed-dim",
+                            "CustomerRegistered" => "bg-primary-container",
+                            "RentalRejected" => "bg-error",
+                            "RentalCancelled" => "bg-error",
+                            "RentalCompleted" => "bg-primary",
+                            _ => "bg-outline"
+                        };
+
+                        var activityDescription = activity.ActivityType switch
+                        {
+                            "RentalApproved" => "rental request approved",
+                            "RentalCreated" => "new rental request submitted",
+                            "CustomerRegistered" => "new customer registered",
+                            "RentalRejected" => "rental request rejected",
+                            "RentalCancelled" => "rental request cancelled",
+                            "RentalCompleted" => "rental marked as completed",
+                            _ => "activity recorded"
+                        };
+
+                        var elapsed = DateTime.UtcNow - activity.CreatedDate.ToUniversalTime();
+
+                        var timeText = elapsed.TotalMinutes < 1
+                            ? "Just now"
+                            : elapsed.TotalMinutes < 60
+                                ? $"{(int)elapsed.TotalMinutes} minutes ago"
+                                : elapsed.TotalHours < 24
+                                    ? $"{(int)elapsed.TotalHours} hours ago"
+                                    : $"{(int)elapsed.TotalDays} days ago";
+
+                        <div class="flex gap-3">
+                            <span class="w-2 h-2 rounded-full @activityColor mt-2 shrink-0"></span>
+
+                            <div>
+                                <p class="font-body-sm text-body-sm text-on-surface">
+                                    <span class="font-semibold">
+                                        @(activity.CustomerName ?? activity.ActorName ?? "Unknown")
+                                    </span>
+
+                                    @activityDescription
+
+                                    @if (!string.IsNullOrEmpty(activity.EquipmentName))
+                                    {
+                                        <span> • @activity.EquipmentName</span>
+                                    }
+
+                                    @if (activity.Quantity.HasValue)
+                                    {
+                                        <span> (x@(activity.Quantity))</span>
+                                    }
+                                </p>
+
+                                <p class="font-label-mono-sm text-label-mono-sm text-on-surface-variant">
+                                    @timeText
+                                </p>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-sm text-on-surface-variant py-4 text-center">
+                        No recent activities found.
+                    </p>
+                }
+
+            </div>
+        </div>
+
+        <!-- Upcoming Rentals -->
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 level-1">
+
+            <h3 class="font-title-md text-title-md text-primary mb-4">Upcoming Rentals</h3>
+
+            <div class="space-y-3">
+
+                @if (Model.UpcomingRentals.Any())
+                {
+                    @foreach (var rental in Model.UpcomingRentals)
+                    {
+                        <div class="p-3 rounded-lg bg-surface-container-low/60 border border-outline-variant/50">
+
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-body-sm text-body-sm font-semibold text-primary">
+                                    @rental.EquipmentName
+                                </span>
+
+                                <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-mono-sm text-label-mono-sm">
+                                    Qty: @rental.Quantity
+                                </span>
+                            </div>
+
+                            <p class="font-body-sm text-body-sm text-on-surface-variant">
+                                @rental.CustomerName
+                            </p>
+
+                            <p class="font-label-mono-sm text-label-mono-sm text-primary mt-1.5">
+                                Starts: @rental.StartDate.ToString("dd MMM yyyy") → @rental.EndDate.ToString("dd MMM yyyy")
+                            </p>
+
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-sm text-on-surface-variant py-4 text-center">
+                        No upcoming rentals.
+                    </p>
+                }
+
+            </div>
+        </div>
+
+    </div>
+</section>

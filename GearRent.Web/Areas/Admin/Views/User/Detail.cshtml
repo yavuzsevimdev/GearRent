@@ -1,0 +1,1128 @@
+﻿@model UserDetailViewModel
+@using GearRent.Web.Entities
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "User Details";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var us = CultureInfo.GetCultureInfo("en-US");
+    var inv = CultureInfo.InvariantCulture;
+
+    var user = Model.User;
+    var name = string.IsNullOrWhiteSpace(user.FullName) ? "Unnamed user" : user.FullName;
+    var phone = string.IsNullOrWhiteSpace(user.PhoneNumber) ? null : user.PhoneNumber;
+
+    var rentals = (Model.Rentals ?? new List<GearRent.Web.DTOs.Rental.AdminRentalDto>())
+        .OrderByDescending(x => x.RequestDate).ToList();
+    var activities = (Model.Activities ?? new List<ActivityLog>())
+        .OrderByDescending(x => x.CreatedDate).ToList();
+    var roles = Model.Roles ?? new List<string>();
+
+    string Initials(string n)
+    {
+        var parts = (n ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return "?";
+        if (parts.Length == 1) return char.ToUpperInvariant(parts[0][0]).ToString();
+        return $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[^1][0])}";
+    }
+
+    string ShortId(string id) =>
+        string.IsNullOrEmpty(id) ? "-" : (id.Length > 6 ? id[^6..] : id).ToUpperInvariant();
+
+    string Money(decimal v) => "$" + v.ToString("#,##0.00", us);
+
+    (string Css, string Label) StatusInfo(RentalStatus s) => s switch
+    {
+        RentalStatus.Pending => ("status-pending", "Pending"),
+        RentalStatus.Approved => ("status-approved", "Approved"),
+        RentalStatus.Rejected => ("status-rejected", "Rejected"),
+        RentalStatus.Cancelled => ("status-cancelled", "Cancelled"),
+        RentalStatus.Completed => ("status-completed", "Completed"),
+        _ => ("status-cancelled", s.ToString())
+    };
+
+    (string Css, string Icon) Marker(string type)
+    {
+        var t = (type ?? "").ToLowerInvariant();
+        if (t.Contains("regist")) return ("marker-registered", "person_add");
+        if (t.Contains("approv")) return ("marker-approved", "check_circle");
+        if (t.Contains("reject")) return ("marker-rejected", "cancel");
+        if (t.Contains("cancel")) return ("marker-cancelled", "block");
+        if (t.Contains("complet")) return ("marker-completed", "task_alt");
+        if (t.Contains("creat")) return ("marker-created", "add_shopping_cart");
+        return ("marker-registered", "history");
+    }
+}
+
+<style>
+    .gr-admin-content {
+        --gr-surface: #FFFFFF;
+        --gr-surface-alt: #EFF4FF;
+        --gr-surface-muted: #F8FAFC;
+        --gr-navy: #172554;
+        --gr-navy-dark: #000F3F;
+        --gr-navy-soft: #DCE1FF;
+        --gr-emerald: #006C49;
+        --gr-emerald-bg: #ECFDF5;
+        --gr-amber: #B45309;
+        --gr-amber-bg: #FFFBEB;
+        --gr-amber-border: #FDE68A;
+        --gr-red: #BA1A1A;
+        --gr-red-bg: #FEF2F2;
+        --gr-teal: #0F766E;
+        --gr-teal-bg: #F0FDFA;
+        --gr-slate: #45464F;
+        --gr-slate-muted: #64748B;
+        --gr-slate-bg: #F1F5F9;
+        --gr-ink: #0B1C30;
+        --gr-border: #E2E8F0;
+        --gr-border-strong: #CBD5E1;
+        --gr-font-display: 'Space Grotesk', sans-serif;
+        --gr-font-body: 'Hanken Grotesk', sans-serif;
+        --gr-font-mono: 'JetBrains Mono', monospace;
+        --gr-radius-sm: 6px;
+        --gr-radius-md: 8px;
+        --gr-radius-lg: 12px;
+        --gr-radius-pill: 9999px;
+        --gr-shadow-sm: 0 1px 3px rgba(15,23,42,.04), 0 1px 2px rgba(15,23,42,.02);
+        --gr-shadow-md: 0 10px 15px -3px rgba(15,23,42,.07), 0 4px 6px -4px rgba(15,23,42,.04);
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 2rem;
+        font-family: var(--gr-font-body);
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--gr-ink);
+    }
+
+        .gr-admin-content *, .gr-admin-content *::before, .gr-admin-content *::after {
+            box-sizing: border-box;
+        }
+
+        .gr-admin-content .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+            font-size: 18px;
+            line-height: 1;
+            vertical-align: middle;
+        }
+
+        .gr-admin-content .icon-filled {
+            font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+        }
+
+    @@media (max-width: 767.98px) {
+        .gr-admin-content {
+            padding: 1rem;
+        }
+    }
+
+    /* Breadcrumb + header */
+    .gr-breadcrumb {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .5rem;
+        margin-bottom: 1rem;
+        font-family: var(--gr-font-mono);
+        font-size: 12px;
+        color: var(--gr-slate-muted);
+    }
+
+        .gr-breadcrumb a {
+            color: var(--gr-slate-muted);
+            text-decoration: none;
+            transition: color .15s ease;
+        }
+
+            .gr-breadcrumb a:hover {
+                color: var(--gr-navy);
+            }
+
+    .gr-breadcrumb-sep {
+        color: var(--gr-border-strong);
+        user-select: none;
+    }
+
+    .gr-breadcrumb-current {
+        color: var(--gr-navy);
+        font-weight: 600;
+    }
+
+    .gr-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .gr-page-title {
+        margin: 0 0 .375rem;
+        font-family: var(--gr-font-display);
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--gr-navy-dark);
+        letter-spacing: -.02em;
+    }
+
+    .gr-page-subtitle {
+        margin: 0;
+        font-size: 15px;
+        color: var(--gr-slate);
+    }
+
+    .gr-header-actions {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .gr-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        min-height: 42px;
+        padding: .5rem 1.125rem;
+        border-radius: var(--gr-radius-md);
+        font-family: var(--gr-font-body);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all .18s ease;
+        white-space: nowrap;
+    }
+
+    .gr-btn-outline {
+        background: var(--gr-surface);
+        border-color: var(--gr-border);
+        color: var(--gr-ink);
+        box-shadow: var(--gr-shadow-sm);
+    }
+
+        .gr-btn-outline:hover {
+            background: var(--gr-surface-muted);
+            border-color: var(--gr-border-strong);
+            color: var(--gr-ink);
+        }
+
+    .gr-btn-secondary {
+        background: var(--gr-surface-alt);
+        border-color: var(--gr-navy-soft);
+        color: var(--gr-navy);
+    }
+
+        .gr-btn-secondary:hover {
+            background: var(--gr-navy-soft);
+            color: var(--gr-navy);
+        }
+
+    .gr-btn-primary {
+        background: var(--gr-navy);
+        color: #fff;
+        box-shadow: var(--gr-shadow-sm);
+    }
+
+        .gr-btn-primary:hover {
+            background: var(--gr-navy-dark);
+            color: #fff;
+        }
+
+    /* Cards + sections */
+    .gr-card {
+        background: var(--gr-surface);
+        border: 1px solid var(--gr-border);
+        border-radius: var(--gr-radius-lg);
+        box-shadow: var(--gr-shadow-sm);
+    }
+
+    .gr-section {
+        margin-bottom: 2rem;
+    }
+
+    .gr-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .gr-section-title {
+        margin: 0;
+        font-family: var(--gr-font-display);
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--gr-navy-dark);
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .gr-count {
+        font-family: var(--gr-font-mono);
+        font-size: 12px;
+        color: var(--gr-slate-muted);
+    }
+
+    /* Profile */
+    .gr-profile-card {
+        padding: 1.75rem;
+        margin-bottom: 2rem;
+    }
+
+    .gr-profile-layout {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 1.75rem;
+        align-items: start;
+    }
+
+    @@media (max-width: 767.98px) {
+        .gr-profile-layout {
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+    }
+
+    .gr-avatar-lg {
+        width: 84px;
+        height: 84px;
+        border-radius: var(--gr-radius-lg);
+        background: linear-gradient(135deg, var(--gr-navy) 0%, var(--gr-navy-dark) 100%);
+        color: #fff;
+        font-family: var(--gr-font-display);
+        font-size: 28px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        letter-spacing: .04em;
+        box-shadow: var(--gr-shadow-sm);
+        flex-shrink: 0;
+    }
+
+    .gr-profile-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--gr-border);
+        margin-bottom: 1.25rem;
+    }
+
+    .gr-profile-name {
+        margin: 0 0 .25rem;
+        font-family: var(--gr-font-display);
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--gr-navy-dark);
+    }
+
+    .gr-profile-username {
+        font-family: var(--gr-font-mono);
+        font-size: 13px;
+        color: var(--gr-slate-muted);
+        word-break: break-all;
+    }
+
+    .gr-profile-badges {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        flex-wrap: wrap;
+    }
+
+    .gr-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .375rem;
+        padding: .3rem .75rem;
+        border-radius: var(--gr-radius-pill);
+        font-family: var(--gr-font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        line-height: 1.2;
+    }
+
+    .gr-badge-admin {
+        background: var(--gr-navy);
+        color: #fff;
+    }
+
+    .gr-badge-user {
+        background: var(--gr-slate-bg);
+        color: var(--gr-slate);
+        border: 1px solid var(--gr-border);
+    }
+
+    .gr-badge-verified {
+        background: var(--gr-emerald-bg);
+        color: var(--gr-emerald);
+        border: 1px solid #A7F3D0;
+    }
+
+    .gr-badge-unverified {
+        background: var(--gr-amber-bg);
+        color: var(--gr-amber);
+        border: 1px solid var(--gr-amber-border);
+    }
+
+    .gr-profile-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .gr-meta-item {
+        display: flex;
+        flex-direction: column;
+        gap: .25rem;
+        min-width: 0;
+    }
+
+    .gr-meta-label {
+        font-family: var(--gr-font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--gr-slate-muted);
+    }
+
+    .gr-meta-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gr-ink);
+        word-break: break-word;
+    }
+
+        .gr-meta-value.mono {
+            font-family: var(--gr-font-mono);
+            font-size: 13px;
+        }
+
+    .gr-muted {
+        color: var(--gr-slate-muted);
+        font-weight: 500;
+    }
+
+    /* KPI cards */
+    .gr-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+    }
+
+    @@media (max-width: 1199.98px) {
+        .gr-kpi-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .gr-kpi-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .gr-kpi-card {
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: .75rem;
+        transition: box-shadow .2s ease, border-color .2s ease;
+    }
+
+        .gr-kpi-card:hover {
+            box-shadow: var(--gr-shadow-md);
+            border-color: var(--gr-border-strong);
+        }
+
+    .gr-kpi-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .gr-kpi-label {
+        font-family: var(--gr-font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: var(--gr-slate-muted);
+    }
+
+    .gr-kpi-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--gr-radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .gr-kpi-value {
+        font-family: var(--gr-font-display);
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--gr-ink);
+    }
+
+    .gr-kpi-sub {
+        font-size: 12px;
+        color: var(--gr-slate-muted);
+    }
+
+    .kpi-navy .gr-kpi-icon {
+        background: var(--gr-navy-soft);
+        color: var(--gr-navy);
+    }
+
+    .kpi-navy .gr-kpi-value {
+        color: var(--gr-navy);
+    }
+
+    .kpi-amber .gr-kpi-icon {
+        background: var(--gr-amber-bg);
+        color: var(--gr-amber);
+    }
+
+    .kpi-amber .gr-kpi-value {
+        color: var(--gr-amber);
+    }
+
+    .kpi-emerald .gr-kpi-icon {
+        background: var(--gr-emerald-bg);
+        color: var(--gr-emerald);
+    }
+
+    .kpi-emerald .gr-kpi-value {
+        color: var(--gr-emerald);
+    }
+
+    .kpi-red .gr-kpi-icon {
+        background: var(--gr-red-bg);
+        color: var(--gr-red);
+    }
+
+    .kpi-red .gr-kpi-value {
+        color: var(--gr-red);
+    }
+
+    .kpi-neutral .gr-kpi-icon {
+        background: var(--gr-slate-bg);
+        color: var(--gr-slate);
+    }
+
+    .kpi-neutral .gr-kpi-value {
+        color: var(--gr-slate);
+    }
+
+    .kpi-teal .gr-kpi-icon {
+        background: var(--gr-teal-bg);
+        color: var(--gr-teal);
+    }
+
+    .kpi-teal .gr-kpi-value {
+        color: var(--gr-teal);
+    }
+
+    .gr-kpi-card-highlight {
+        grid-column: span 2;
+        background: linear-gradient(135deg, var(--gr-navy) 0%, var(--gr-navy-dark) 100%);
+        color: #fff;
+        border-color: var(--gr-navy-dark);
+    }
+
+    @@media (max-width: 575.98px) {
+        .gr-kpi-card-highlight {
+            grid-column: span 1;
+        }
+    }
+
+    .gr-kpi-card-highlight .gr-kpi-label {
+        color: var(--gr-navy-soft);
+    }
+
+    .gr-kpi-card-highlight .gr-kpi-icon {
+        background: rgba(255,255,255,.14);
+        color: #fff;
+    }
+
+    .gr-kpi-card-highlight .gr-kpi-value {
+        color: #fff;
+        font-size: 32px;
+    }
+
+    .gr-kpi-note {
+        display: flex;
+        align-items: flex-start;
+        gap: .4rem;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #CBD5E1;
+        background: rgba(255,255,255,.08);
+        padding: .5rem .75rem;
+        border-radius: var(--gr-radius-sm);
+    }
+
+    /* Rental table */
+    .gr-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .gr-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        min-width: 960px;
+    }
+
+        .gr-table thead th {
+            background: var(--gr-surface-muted);
+            padding: .875rem 1rem;
+            font-family: var(--gr-font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--gr-slate-muted);
+            border-bottom: 1px solid var(--gr-border);
+            white-space: nowrap;
+        }
+
+        .gr-table tbody td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gr-border);
+            font-size: 13.5px;
+            color: var(--gr-ink);
+            vertical-align: middle;
+        }
+
+        .gr-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .gr-table tbody tr {
+            transition: background-color .15s ease;
+        }
+
+            .gr-table tbody tr:hover {
+                background: var(--gr-surface-alt);
+            }
+
+    .gr-mono-cell {
+        font-family: var(--gr-font-mono);
+        font-size: 12.5px;
+        white-space: nowrap;
+    }
+
+    .gr-equipment-name {
+        font-weight: 600;
+        color: var(--gr-navy-dark);
+        min-width: 180px;
+    }
+
+    .gr-admin-note {
+        max-width: 220px;
+        color: var(--gr-slate);
+        font-size: 13px;
+    }
+
+    .gr-rental-link {
+        color: var(--gr-navy);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .gr-rental-link:hover {
+            text-decoration: underline;
+        }
+
+    .gr-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .25rem .65rem;
+        border-radius: var(--gr-radius-pill);
+        font-family: var(--gr-font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .gr-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .status-approved {
+        background: var(--gr-emerald-bg);
+        color: var(--gr-emerald);
+    }
+
+    .status-pending {
+        background: var(--gr-amber-bg);
+        color: var(--gr-amber);
+    }
+
+    .status-rejected {
+        background: var(--gr-red-bg);
+        color: var(--gr-red);
+    }
+
+    .status-cancelled {
+        background: var(--gr-slate-bg);
+        color: var(--gr-slate);
+    }
+
+    .status-completed {
+        background: var(--gr-teal-bg);
+        color: var(--gr-teal);
+    }
+
+    /* Empty states */
+    .gr-empty-state {
+        padding: 3.5rem 1.5rem;
+        text-align: center;
+    }
+
+    .gr-empty-icon {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 1rem;
+        border-radius: var(--gr-radius-pill);
+        background: var(--gr-surface-alt);
+        color: var(--gr-navy);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .gr-empty-title {
+        margin: 0 0 .35rem;
+        font-family: var(--gr-font-display);
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--gr-navy-dark);
+    }
+
+    .gr-empty-desc {
+        margin: 0 auto;
+        max-width: 420px;
+        font-size: 14px;
+        color: var(--gr-slate-muted);
+    }
+
+    /* Timeline */
+    .gr-timeline-card {
+        padding: 1.75rem;
+    }
+
+    .gr-timeline {
+        position: relative;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+        .gr-timeline::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            bottom: 8px;
+            left: 19px;
+            width: 2px;
+            background: var(--gr-border);
+        }
+
+    .gr-timeline-item {
+        position: relative;
+        padding-left: 3.25rem;
+        padding-bottom: 1.5rem;
+    }
+
+        .gr-timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+    .gr-timeline-marker {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--gr-radius-pill);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 3px solid var(--gr-surface);
+        box-shadow: var(--gr-shadow-sm);
+        z-index: 1;
+    }
+
+    .marker-created {
+        background: var(--gr-navy-soft);
+        color: var(--gr-navy);
+    }
+
+    .marker-approved {
+        background: var(--gr-emerald-bg);
+        color: var(--gr-emerald);
+    }
+
+    .marker-rejected {
+        background: var(--gr-red-bg);
+        color: var(--gr-red);
+    }
+
+    .marker-cancelled {
+        background: var(--gr-slate-bg);
+        color: var(--gr-slate);
+    }
+
+    .marker-completed {
+        background: var(--gr-teal-bg);
+        color: var(--gr-teal);
+    }
+
+    .marker-registered {
+        background: var(--gr-surface-alt);
+        color: var(--gr-navy-dark);
+    }
+
+    .gr-timeline-content {
+        background: var(--gr-surface-muted);
+        border: 1px solid var(--gr-border);
+        border-radius: var(--gr-radius-md);
+        padding: 1rem 1.25rem;
+    }
+
+    .gr-timeline-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: .75rem;
+        flex-wrap: wrap;
+        margin-bottom: .5rem;
+    }
+
+    .gr-timeline-type {
+        font-family: var(--gr-font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--gr-navy-dark);
+    }
+
+    .gr-timeline-date {
+        font-family: var(--gr-font-mono);
+        font-size: 12px;
+        color: var(--gr-slate-muted);
+    }
+
+    .gr-timeline-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem 1.25rem;
+        font-size: 13.5px;
+        color: var(--gr-slate);
+    }
+
+    .gr-timeline-detail strong {
+        color: var(--gr-ink);
+        font-weight: 600;
+    }
+</style>
+
+<main class="w-full pt-16 min-h-screen bg-surface">
+    <div class="gr-admin-content">
+
+        <!-- Breadcrumb + header -->
+        <nav aria-label="Breadcrumb" class="gr-breadcrumb">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin</a>
+            <span class="gr-breadcrumb-sep">/</span>
+            <a asp-area="Admin" asp-controller="User" asp-action="Index">Users</a>
+            <span class="gr-breadcrumb-sep">/</span>
+            <span aria-current="page" class="gr-breadcrumb-current">User Details</span>
+        </nav>
+
+        <header class="gr-page-header">
+            <div>
+                <h1 class="gr-page-title">User Profile</h1>
+                <p class="gr-page-subtitle">View customer information, rental performance and account activity.</p>
+            </div>
+            <div class="gr-header-actions">
+                <a class="gr-btn gr-btn-outline" asp-area="Admin" asp-controller="User" asp-action="Index">
+                    <span class="material-symbols-outlined">arrow_back</span> Back to Users
+                </a>
+                <a class="gr-btn gr-btn-secondary" asp-area="Admin" asp-controller="User" asp-action="Edit" asp-route-id="@user.Id">
+                    <span class="material-symbols-outlined">edit</span> Edit User
+                </a>
+                <a class="gr-btn gr-btn-primary" asp-area="Admin" asp-controller="User" asp-action="ManageRoles" asp-route-id="@user.Id">
+                    <span class="material-symbols-outlined">admin_panel_settings</span> Manage Roles
+                </a>
+            </div>
+        </header>
+
+        <!-- Profile overview -->
+        <section aria-label="User Profile Overview" class="gr-card gr-profile-card">
+            <div class="gr-profile-layout">
+                <div aria-hidden="true" class="gr-avatar-lg">@Initials(name)</div>
+                <div>
+                    <div class="gr-profile-top">
+                        <div class="min-w-0">
+                            <h2 class="gr-profile-name">@name</h2>
+                            <div class="gr-profile-username">@user.UserName</div>
+                        </div>
+                        <div class="gr-profile-badges">
+                            @if (user.EmailConfirmed)
+                            {
+                                <span class="gr-badge gr-badge-verified">
+                                    <span class="material-symbols-outlined icon-filled" style="font-size:14px;">verified</span> Email Verified
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="gr-badge gr-badge-unverified">
+                                    <span class="material-symbols-outlined icon-filled" style="font-size:14px;">warning</span> Email Not Verified
+                                </span>
+                            }
+
+                            @foreach (var role in roles)
+                            {
+                                if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="gr-badge gr-badge-admin">
+                                        <span class="material-symbols-outlined icon-filled" style="font-size:14px;">shield</span> @role
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="gr-badge gr-badge-user">@role</span>
+                                }
+                            }
+                            @if (!roles.Any())
+                            {
+                                <span class="gr-badge gr-badge-user">No role</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="gr-profile-meta-grid">
+                        <div class="gr-meta-item">
+                            <span class="gr-meta-label">Email Address</span>
+                            <span class="gr-meta-value">@user.Email</span>
+                        </div>
+                        <div class="gr-meta-item">
+                            <span class="gr-meta-label">Phone Number</span>
+                            @if (phone != null)
+                            {
+                                <span class="gr-meta-value mono">@phone</span>
+                            }
+                            else
+                            {
+                                <span class="gr-meta-value gr-muted">Not provided</span>
+                            }
+                        </div>
+                        <div class="gr-meta-item">
+                            <span class="gr-meta-label">User ID</span>
+                            <span class="gr-meta-value mono">@user.Id</span>
+                        </div>
+                        <div class="gr-meta-item">
+                            <span class="gr-meta-label">Registration Date</span>
+                            <span class="gr-meta-value mono">@user.CreatedDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm", inv)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rental statistics -->
+        <section aria-label="Rental Statistics" class="gr-section">
+            <div class="gr-section-header">
+                <h2 class="gr-section-title"><span class="material-symbols-outlined">analytics</span> Rental Statistics</h2>
+            </div>
+
+            <div class="gr-kpi-grid">
+                <div class="gr-card gr-kpi-card kpi-navy">
+                    <div class="gr-kpi-header"><span class="gr-kpi-label">Total Rentals</span><div class="gr-kpi-icon"><span class="material-symbols-outlined">inventory_2</span></div></div>
+                    <div class="gr-kpi-value">@Model.TotalRentals</div>
+                    <div class="gr-kpi-sub">All-time rental requests</div>
+                </div>
+                <div class="gr-card gr-kpi-card kpi-amber">
+                    <div class="gr-kpi-header"><span class="gr-kpi-label">Pending Rentals</span><div class="gr-kpi-icon"><span class="material-symbols-outlined">hourglass_top</span></div></div>
+                    <div class="gr-kpi-value">@Model.PendingRentals</div>
+                    <div class="gr-kpi-sub">Awaiting admin review</div>
+                </div>
+                <div class="gr-card gr-kpi-card kpi-emerald">
+                    <div class="gr-kpi-header"><span class="gr-kpi-label">Approved Rentals</span><div class="gr-kpi-icon"><span class="material-symbols-outlined">check_circle</span></div></div>
+                    <div class="gr-kpi-value">@Model.ApprovedRentals</div>
+                    <div class="gr-kpi-sub">Active or scheduled</div>
+                </div>
+                <div class="gr-card gr-kpi-card kpi-red">
+                    <div class="gr-kpi-header"><span class="gr-kpi-label">Rejected Rentals</span><div class="gr-kpi-icon"><span class="material-symbols-outlined">cancel</span></div></div>
+                    <div class="gr-kpi-value">@Model.RejectedRentals</div>
+                    <div class="gr-kpi-sub">Declined by operations</div>
+                </div>
+                <div class="gr-card gr-kpi-card kpi-neutral">
+                    <div class="gr-kpi-header"><span class="gr-kpi-label">Cancelled Rentals</span><div class="gr-kpi-icon"><span class="material-symbols-outlined">block</span></div></div>
+                    <div class="gr-kpi-value">@Model.CancelledRentals</div>
+                    <div class="gr-kpi-sub">Withdrawn by customer</div>
+                </div>
+                <div class="gr-card gr-kpi-card kpi-teal">
+                    <div class="gr-kpi-header"><span class="gr-kpi-label">Completed Rentals</span><div class="gr-kpi-icon"><span class="material-symbols-outlined">task_alt</span></div></div>
+                    <div class="gr-kpi-value">@Model.CompletedRentals</div>
+                    <div class="gr-kpi-sub">Returned &amp; completed</div>
+                </div>
+
+                <div class="gr-card gr-kpi-card gr-kpi-card-highlight">
+                    <div class="gr-kpi-header"><span class="gr-kpi-label">Total Rental Request Amount</span><div class="gr-kpi-icon"><span class="material-symbols-outlined">payments</span></div></div>
+                    <div class="gr-kpi-value">@Money(Model.TotalRentalAmount)</div>
+                    <div class="gr-kpi-note">
+                        <span class="material-symbols-outlined" style="font-size:16px;flex-shrink:0;margin-top:1px;">info</span>
+                        <span>Represents the combined value of all rental requests submitted by this user, not confirmed payments or collected revenue.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rental history -->
+        <section aria-label="Rental History" class="gr-section">
+            <div class="gr-section-header">
+                <h2 class="gr-section-title"><span class="material-symbols-outlined">receipt_long</span> Rental History</h2>
+                <span class="gr-count">@rentals.Count @(rentals.Count == 1 ? "record" : "records")</span>
+            </div>
+
+            <div class="gr-card">
+                @if (rentals.Any())
+                {
+                    <div class="gr-table-wrapper">
+                        <table class="gr-table">
+                            <thead>
+                                <tr>
+                                    <th>Equipment</th>
+                                    <th>Rental Period</th>
+                                    <th>Quantity</th>
+                                    <th>Daily Price</th>
+                                    <th>Total Price</th>
+                                    <th>Status</th>
+                                    <th>Request Date</th>
+                                    <th>Admin Note</th>
+                                    <th>Rental ID</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in rentals)
+                                {
+                                    var st = StatusInfo(r.Status);
+                                    <tr>
+                                        <td class="gr-equipment-name">@r.EquipmentName</td>
+                                        <td class="gr-mono-cell">@r.StartDate.ToString("yyyy-MM-dd", inv) – @r.EndDate.ToString("yyyy-MM-dd", inv)</td>
+                                        <td class="gr-mono-cell">@r.Quantity</td>
+                                        <td class="gr-mono-cell">@Money(r.DailyPrice)</td>
+                                        <td class="gr-mono-cell"><strong>@Money(r.TotalPrice)</strong></td>
+                                        <td>
+                                            <span class="gr-status-pill @st.Css"><span class="gr-status-dot"></span> @st.Label</span>
+                                        </td>
+                                        <td class="gr-mono-cell">@r.RequestDate.ToLocalTime().ToString("yyyy-MM-dd", inv)</td>
+                                        <td class="gr-admin-note">@(string.IsNullOrWhiteSpace(r.AdminNote) ? "—" : r.AdminNote)</td>
+                                        <td class="gr-mono-cell">
+                                            <a class="gr-rental-link" asp-area="Admin" asp-controller="Rental" asp-action="Details" asp-route-id="@r.RentalId" title="@r.RentalId">#@ShortId(r.RentalId)</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="gr-empty-state">
+                        <div class="gr-empty-icon"><span class="material-symbols-outlined" style="font-size:28px;">inbox</span></div>
+                        <h3 class="gr-empty-title">No Rental Records Found</h3>
+                        <p class="gr-empty-desc">This user has not submitted any equipment rental requests yet. New requests will appear here automatically.</p>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <!-- Activity timeline -->
+        <section aria-label="Activity Timeline" class="gr-section">
+            <div class="gr-section-header">
+                <h2 class="gr-section-title"><span class="material-symbols-outlined">history</span> Activity Timeline</h2>
+                <span class="gr-count">@activities.Count @(activities.Count == 1 ? "event" : "events")</span>
+            </div>
+
+            <div class="gr-card gr-timeline-card">
+                @if (activities.Any())
+                {
+                    <ul class="gr-timeline">
+                        @foreach (var a in activities)
+                        {
+                            var type = Convert.ToString(a.ActivityType) ?? "";
+                            var mk = Marker(type);
+
+                            <li class="gr-timeline-item">
+                                <div class="gr-timeline-marker @mk.Css">
+                                    <span class="material-symbols-outlined">@mk.Icon</span>
+                                </div>
+                                <div class="gr-timeline-content">
+                                    <div class="gr-timeline-top">
+                                        <span class="gr-timeline-type">@type</span>
+                                        <span class="gr-timeline-date">@a.CreatedDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm", inv)</span>
+                                    </div>
+                                    <div class="gr-timeline-details">
+                                        <span class="gr-timeline-detail">Actor: <strong>@a.ActorName</strong></span>
+                                        <span class="gr-timeline-detail">Customer: <strong>@a.CustomerName</strong></span>
+                                        @if (!string.IsNullOrWhiteSpace(a.EquipmentName))
+                                        {
+                                            <span class="gr-timeline-detail">Equipment: <strong>@a.EquipmentName</strong></span>
+                                        }
+                                        @if (a.Quantity.HasValue)
+                                        {
+                                            <span class="gr-timeline-detail">Qty: <strong>@a.Quantity.Value</strong></span>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(a.RentalId))
+                                        {
+                                            <span class="gr-timeline-detail">Rental: <strong>#@ShortId(a.RentalId)</strong></span>
+                                        }
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <div class="gr-empty-state" style="padding:2rem 1rem;">
+                        <div class="gr-empty-icon"><span class="material-symbols-outlined" style="font-size:28px;">history</span></div>
+                        <h3 class="gr-empty-title">No Activity Yet</h3>
+                        <p class="gr-empty-desc">No activity records were found for this user.</p>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</main>

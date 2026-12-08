@@ -1,0 +1,21 @@
+﻿@model HomeQuickMetricsViewModel
+<section class="w-full bg-surface-container-low py-6 px-gutter">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-x-0 md:divide-x divide-outline-variant/30">
+        <div class="flex flex-col items-center">
+            <span class="font-headline-lg text-headline-lg font-bold text-primary">@Model.TotalFleetUnits.ToString("N0")</span>
+            <span class="font-label-mono text-label-mono text-on-surface-variant uppercase mt-1">Fleet Units in Yard</span>
+        </div>
+        <div class="flex flex-col items-center">
+            <span class="font-headline-lg text-headline-lg font-bold text-secondary">@Model.TotalCategories.ToString("N0")</span>
+            <span class="font-label-mono text-label-mono text-on-surface-variant uppercase mt-1">Equipment Categories</span>
+        </div>
+        <div class="flex flex-col items-center">
+            <span class="font-headline-lg text-headline-lg font-bold text-primary">@Model.TotalEquipmentModels.ToString("N0")</span>
+            <span class="font-label-mono text-label-mono text-on-surface-variant uppercase mt-1">Equipment Models</span>
+        </div>
+        <div class="flex flex-col items-center">
+            <span class="font-headline-lg text-headline-lg font-bold text-on-surface">$ @Model.AverageDailyRate.ToString("N2")</span>
+            <span class="font-label-mono text-label-mono text-on-surface-variant uppercase mt-1">Average Daily Rate ($)</span>
+        </div>
+    </div>
+</section>
